@@ -4,6 +4,8 @@ import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createDayBookingAction, createSlotBookingAction } from '@/app/[tenant]/book/actions';
+import { Field, inputClass } from './field';
+import { FlowHeader } from './flow-header';
 import {
   busyOn,
   dayOptions,
@@ -37,8 +39,6 @@ type Step = 'service' | 'staff' | 'day' | 'time' | 'details';
 const RETRY_ERRORS = new Set(['day_full', 'day_closed', 'slot_taken', 'too_late', 'outside_working_hours', 'date_out_of_range']);
 const PAGE = 14;
 
-const inputClass =
-  'min-h-11 w-full rounded-brand border border-border bg-bg px-3 py-2 text-fg placeholder:text-muted focus:border-primary focus:outline-2 focus:outline-primary';
 
 function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -60,6 +60,7 @@ export function BookingFlow({
   staff,
   dayData,
   slotData,
+  quoteHref,
 }: {
   slug: string;
   basePath: string;
@@ -72,9 +73,11 @@ export function BookingFlow({
   staff: StaffOption[];
   dayData: DayModeData | null;
   slotData: SlotModeData | null;
+  quoteHref: string | null;
 }) {
   const t = useTranslations('booking');
   const tErrors = useTranslations('errors');
+  const tQuote = useTranslations('quote');
   const tDays = useTranslations('weekdays');
   const tDaysLong = useTranslations('weekdaysLong');
   const tMonths = useTranslations('months');
@@ -207,38 +210,13 @@ export function BookingFlow({
 
   return (
     <div>
-      <div className="bg-primary text-primary-fg">
-        <div className="mx-auto max-w-xl px-4 pt-4 pb-5">
-          <div className="flex items-center gap-3">
-            {stepIndex === 0 || done ? (
-              <a
-                href={basePath || '/'}
-                aria-label={t('backHome')}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-brand border border-primary-fg/70 hover:bg-primary-fg/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-fg"
-              >
-                <BackIcon />
-              </a>
-            ) : (
-              <button
-                type="button"
-                onClick={back}
-                aria-label={t('back')}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-brand border border-primary-fg/70 hover:bg-primary-fg/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-fg"
-              >
-                <BackIcon />
-              </button>
-            )}
-            <p className="font-heading text-lg font-bold">{tenantName}</p>
-          </div>
-          {done ? null : <p className="mt-5 text-[13px]">{t('stepOf', { step: stepIndex + 1, total: steps.length })}</p>}
-          <h1 className={`text-[26px] leading-tight font-bold ${done ? 'mt-5' : 'mt-1'}`}>{title}</h1>
-          <div className="mt-4 flex gap-1.5" aria-hidden="true">
-            {steps.map((s, i) => (
-              <span key={s} className={`h-1.5 flex-1 rounded-full ${done || i <= stepIndex ? 'bg-primary-fg' : 'bg-primary-fg/30'}`} />
-            ))}
-          </div>
-        </div>
-      </div>
+      <FlowHeader
+        tenantName={tenantName}
+        title={title}
+        back={stepIndex === 0 || done ? { href: basePath || '/', label: t('backHome') } : { onClick: back, label: t('back') }}
+        stepLabel={done ? undefined : t('stepOf', { step: stepIndex + 1, total: steps.length })}
+        progress={{ total: steps.length, done: done ? steps.length : stepIndex + 1 }}
+      />
 
       <div className="mx-auto max-w-xl px-4 py-6">
         {error ? (
@@ -267,34 +245,41 @@ export function BookingFlow({
         ) : null}
 
         {!done && step === 'service' ? (
-          <ul className="flex flex-col gap-3">
-            {services.map((s) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  aria-pressed={s.id === serviceId}
-                  onClick={() => {
-                    if (s.id !== serviceId) {
-                      setDate(null);
-                      setSlotStart(null);
-                    }
-                    setServiceId(s.id);
-                    next();
-                  }}
-                  className={`w-full rounded-brand border-2 bg-bg p-4 text-left transition-colors hover:border-primary ${
-                    s.id === serviceId ? 'border-primary' : 'border-border'
-                  }`}
-                >
-                  <span className="block text-lg font-semibold">{s.name}</span>
-                  {s.description ? <span className="mt-1 block text-sm text-muted">{s.description}</span> : null}
-                  <span className="mt-3 flex items-center justify-between gap-3">
-                    <span className="rounded-full bg-surface px-3 py-1 text-[13px] font-medium">{s.duration}</span>
-                    <span className="font-bold">{s.price}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="flex flex-col gap-3">
+              {services.map((s) => (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    aria-pressed={s.id === serviceId}
+                    onClick={() => {
+                      if (s.id !== serviceId) {
+                        setDate(null);
+                        setSlotStart(null);
+                      }
+                      setServiceId(s.id);
+                      next();
+                    }}
+                    className={`w-full rounded-brand border-2 bg-bg p-4 text-left transition-colors hover:border-primary ${
+                      s.id === serviceId ? 'border-primary' : 'border-border'
+                    }`}
+                  >
+                    <span className="block text-lg font-semibold">{s.name}</span>
+                    {s.description ? <span className="mt-1 block text-sm text-muted">{s.description}</span> : null}
+                    <span className="mt-3 flex items-center justify-between gap-3">
+                      <span className="rounded-full bg-surface px-3 py-1 text-[13px] font-medium">{s.duration}</span>
+                      <span className="font-bold">{s.price}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {quoteHref ? (
+              <a href={quoteHref} className="mt-6 inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+                {tQuote('link')}
+              </a>
+            ) : null}
+          </>
         ) : null}
 
         {!done && step === 'staff' ? (
@@ -539,29 +524,5 @@ function Summary({ heading, title, rows }: { heading?: string; title: string; ro
         ))}
       </dl>
     </div>
-  );
-}
-
-function Field({ label, htmlFor, hint, children }: { label: string; htmlFor: string; hint?: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="font-medium">
-        {label}
-      </label>
-      {children}
-      {hint ? (
-        <p id={`${htmlFor}-hint`} className="text-sm text-muted">
-          {hint}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-function BackIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M15 18l-6-6 6-6" />
-    </svg>
   );
 }

@@ -67,7 +67,11 @@
     "date_out_of_range": "That date can't be booked.",
     "invalid_name": "Please enter your full name.",
     "invalid_phone": "Please enter a valid phone number.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "quotes_disabled": "Quote requests are not available right now. Please call us.",
+    "invalid_photo_path": "A photo did not upload. Please try again.",
+    "too_many_photos": "You can send at most 5 photos.",
+    "photo_upload": "A photo did not upload. Check your connection and try again."
   },
   "pwa": {
     "install": {
@@ -203,5 +207,25 @@
     "10": "October",
     "11": "November",
     "12": "December"
+  },
+  "quote": {
+    "title": "Request a quote",
+    "intro": "Send photos and a short description. We reply with a price and how many days the job takes.",
+    "vehicle": "Vehicle",
+    "vehiclePlaceholder": "e.g. Golf 7, 2016",
+    "message": "What needs doing?",
+    "messagePlaceholder": "e.g. sagging headliner, stains on the front seats",
+    "photos": "Photos (up to {max})",
+    "photosHint": "Take a close-up of the damage and one of the whole part, in daylight if you can.",
+    "addPhotos": "Add photos",
+    "removePhoto": "Remove photo {n}",
+    "photoAlt": "Photo {n}",
+    "tooManyPhotos": "You can send at most {max} photos.",
+    "wrongType": "That file is not a photo (JPG, PNG, WEBP or HEIC).",
+    "uploading": "Uploading photos… {done}/{total}",
+    "submit": "Send request",
+    "done": "Request sent",
+    "doneBody": "We will call you on {phone} with a price.",
+    "link": "Not sure what you need? Send photos for a quote."
   }
 }

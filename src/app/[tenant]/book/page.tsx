@@ -53,6 +53,7 @@ export default async function BookPage({ params }: Props) {
         weekdays: messages.weekdays,
         weekdaysLong: messages.weekdaysLong,
         months: messages.months,
+        quote: messages.quote,
       }}>
       <BookingFlow
         slug={slug}
@@ -66,6 +67,7 @@ export default async function BookPage({ params }: Props) {
         staff={staff.map((s) => ({ id: s.id, name: s.name, bio: s.bio }))}
         dayData={dayData}
         slotData={slotData}
+        quoteHref={config.features.quoteRequests ? `${basePath}/quote` : null}
       />
     </NextIntlClientProvider>
   );

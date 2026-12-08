@@ -3,8 +3,9 @@ import { getServices } from '@/lib/tenant/get-tenant';
 import { serviceFormatters } from './service-meta';
 import { container, sectionTitle, sectionY, type SectionProps } from './types';
 
-export async function Services({ tenant }: SectionProps) {
+export async function Services({ tenant, basePath }: SectionProps) {
   const tSections = await getTranslations({ locale: tenant.config.defaultLocale, namespace: 'sections' });
+  const tQuote = await getTranslations({ locale: tenant.config.defaultLocale, namespace: 'quote' });
   const [services, fmt] = await Promise.all([getServices(tenant.id), serviceFormatters(tenant)]);
   if (services.length === 0) return null;
 
@@ -23,6 +24,11 @@ export async function Services({ tenant }: SectionProps) {
           </li>
         ))}
       </ul>
+      {tenant.config.features.quoteRequests ? (
+        <a href={`${basePath}/quote`} className="mt-8 inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+          {tQuote('link')}
+        </a>
+      ) : null}
     </section>
   );
 }

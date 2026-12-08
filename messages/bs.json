@@ -67,7 +67,11 @@
     "date_out_of_range": "Taj datum nije dostupan za rezervaciju.",
     "invalid_name": "Upišite ime i prezime.",
     "invalid_phone": "Upišite ispravan broj telefona.",
-    "generic": "Nešto nije u redu. Pokušajte ponovo."
+    "generic": "Nešto nije u redu. Pokušajte ponovo.",
+    "quotes_disabled": "Upiti trenutno nisu dostupni. Nazovite nas.",
+    "invalid_photo_path": "Fotografija se nije poslala. Pokušajte ponovo.",
+    "too_many_photos": "Možete poslati najviše 5 fotografija.",
+    "photo_upload": "Fotografija se nije poslala. Provjerite internet i pokušajte ponovo."
   },
   "pwa": {
     "install": {
@@ -203,5 +207,25 @@
     "10": "oktobar",
     "11": "novembar",
     "12": "decembar"
+  },
+  "quote": {
+    "title": "Zatražite ponudu",
+    "intro": "Pošaljite fotografije i kratak opis. Javimo se s cijenom i koliko dana traje posao.",
+    "vehicle": "Vozilo",
+    "vehiclePlaceholder": "npr. Golf 7, 2016",
+    "message": "Šta treba uraditi?",
+    "messagePlaceholder": "npr. nebo se opustilo, mrlje na prednjim sjedištima",
+    "photos": "Fotografije (do {max})",
+    "photosHint": "Slikajte oštećenje izbliza i cijeli dio, po danu ako možete.",
+    "addPhotos": "Dodaj fotografije",
+    "removePhoto": "Ukloni fotografiju {n}",
+    "photoAlt": "Fotografija {n}",
+    "tooManyPhotos": "Možete poslati najviše {max} fotografija.",
+    "wrongType": "Ta datoteka nije fotografija (JPG, PNG, WEBP ili HEIC).",
+    "uploading": "Šaljem fotografije… {done}/{total}",
+    "submit": "Pošalji upit",
+    "done": "Upit je poslan",
+    "doneBody": "Javit ćemo vam se s cijenom na {phone}.",
+    "link": "Niste sigurni šta treba? Pošaljite fotografije za ponudu."
   }
 }
