@@ -8,6 +8,8 @@ Two modes cover most small service businesses. Pick per tenant in `config.bookin
   Closed days are skipped: a 2-day job dropped off on Friday occupies Friday + Monday.
 - The shop has `capacityPerDay` (cars that fit). A day is **full** when the jobs occupying it reach capacity.
 - A drop-off day is offered only if **every** day of the job has room (`canStart`).
+- Today can be booked only until `dropOffTime` (tenant timezone). After that the first offered day is
+  tomorrow, and `create_day_booking` refuses today with `too_late`.
 - Statuses for the calendar: `closed`, `full`, `few` (≤ `fewThreshold` spots left), `free`.
 
 Database: `create_day_booking` takes a transaction-level advisory lock per tenant, re-counts usage
@@ -19,6 +21,7 @@ and inserts. Two customers racing for the last spot are served one after the oth
 - A service has `duration_minutes`. Staff have working ranges per weekday (a break = two ranges).
 - Start times sit on a grid (`stepMinutes`), must fit fully inside a range, must not overlap busy
   blocks (plus `bufferMinutes` on both sides) and must be after now + `minNoticeMinutes`.
+- Times are computed in the tenant's timezone (`src/lib/booking/zoned.ts`), never the phone's.
 - "Bilo ko" (any staff): slots merge all staff; on booking, `pickStaffForAny` gives it to the person with the least work that day.
 
 Database: the `no_overlapping_slots` exclusion constraint (btree_gist) makes overlapping bookings

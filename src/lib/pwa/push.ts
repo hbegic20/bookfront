@@ -1,5 +1,5 @@
 import 'server-only';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { createSupabaseAdminClient } from '../supabase/admin';
 import type { PushPayload } from './notifications';
 

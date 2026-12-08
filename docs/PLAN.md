@@ -29,7 +29,7 @@ About 10 weeks part-time. One PR per checkbox. Tick boxes as you go.
 ## Week 5: Public site
 - [x] Section components: Hero, Process, Services, Gallery, Team, Cta, Contact
 - [x] Section registry rendering `config.sections`
-- [ ] Booking flow for both modes (service → [staff] → day/slot → details → done)
+- [x] Booking flow for both modes (service → [staff] → day/slot → details → done)
 - [ ] Quote request with photo upload (Storage bucket `quote-photos`)
 - [ ] next-intl: `bs` + `en`
 

@@ -11,7 +11,10 @@
     "next": "Dalje",
     "back": "Nazad",
     "submit": "Pošalji zahtjev",
-    "chooseService": "Šta radimo na vašem autu?",
+    "chooseService": {
+      "day_capacity": "Šta radimo na vašem autu?",
+      "time_slots": "Koju uslugu želite?"
+    },
     "chooseDay": "Kada donosite auto?",
     "chooseStaff": "Kod koga?",
     "chooseTime": "Izaberi termin",
@@ -21,9 +24,39 @@
     "status": {
       "closed": "zatvoreno",
       "full": "popunjeno",
-      "few": "još 1 mjesto",
+      "few": "još {count, plural, one {# mjesto} few {# mjesta} other {# mjesta}}",
       "free": "slobodno"
-    }
+    },
+    "backHome": "Nazad na početnu",
+    "stepOf": "Korak {step} od {total}",
+    "anyStaffHint": "Prvi slobodan termin",
+    "sending": "Šaljem…",
+    "name": "Ime i prezime",
+    "phone": "Broj telefona",
+    "phoneHint": "Na ovaj broj javljamo ako nešto ne štima.",
+    "email": "Email (nije obavezno)",
+    "note": "Napomena (nije obavezno)",
+    "notePlaceholder": {
+      "day_capacity": "npr. marka i model auta, šta tačno treba",
+      "time_slots": "npr. kratko sa strane, duže gore"
+    },
+    "noDays": "Trenutno nema slobodnih dana. Nazovite nas.",
+    "noSlots": "Nema slobodnih termina tog dana.",
+    "showMore": "Prikaži još dana",
+    "dropOffAt": "Auto donosite do {time}",
+    "pickDay": "Dan",
+    "pickTime": "Vrijeme",
+    "summaryTitle": "Vaša rezervacija",
+    "summary": {
+      "service": "Usluga",
+      "day": "Dan",
+      "time": "Termin",
+      "staff": "Kod"
+    },
+    "doneDay": "Očekujemo vas {date} do {time}.",
+    "doneSlot": "Vidimo se {date} u {time}.",
+    "doneContact": "Ako nešto ne štima, javit ćemo vam se na {phone}.",
+    "dayLong": "{weekday}, {day}. {month}"
   },
   "errors": {
     "day_full": "Taj dan se upravo popunio. Izaberite drugi.",
@@ -147,5 +180,28 @@
         }
       ]
     }
+  },
+  "weekdaysLong": {
+    "0": "nedjelja",
+    "1": "ponedjeljak",
+    "2": "utorak",
+    "3": "srijeda",
+    "4": "četvrtak",
+    "5": "petak",
+    "6": "subota"
+  },
+  "months": {
+    "1": "januar",
+    "2": "februar",
+    "3": "mart",
+    "4": "april",
+    "5": "maj",
+    "6": "juni",
+    "7": "juli",
+    "8": "august",
+    "9": "septembar",
+    "10": "oktobar",
+    "11": "novembar",
+    "12": "decembar"
   }
 }
