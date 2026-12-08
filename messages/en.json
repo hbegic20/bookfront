@@ -1,0 +1,59 @@
+{
+  "nav": {
+    "book": "Book now",
+    "services": "Services",
+    "gallery": "Gallery",
+    "contact": "Contact"
+  },
+  "booking": {
+    "next": "Next",
+    "back": "Back",
+    "submit": "Send request",
+    "chooseService": "What should we do?",
+    "chooseDay": "When will you drop off the car?",
+    "chooseStaff": "With whom?",
+    "chooseTime": "Pick a time",
+    "anyStaff": "Anyone",
+    "yourDetails": "Your details",
+    "done": "Request sent",
+    "status": {
+      "closed": "closed",
+      "full": "full",
+      "few": "1 spot left",
+      "free": "available"
+    }
+  },
+  "errors": {
+    "day_full": "That day just filled up. Please pick another.",
+    "day_closed": "We are closed that day.",
+    "slot_taken": "Someone just took that time. Please pick another.",
+    "outside_working_hours": "That time is outside working hours.",
+    "too_late": "That is too soon. Please pick a later time.",
+    "date_out_of_range": "That date can't be booked.",
+    "invalid_name": "Please enter your full name.",
+    "invalid_phone": "Please enter a valid phone number.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "pwa": {
+    "install": {
+      "title": "Add {app} to your home screen",
+      "body": "Faster booking and job status in one tap.",
+      "button": "Install",
+      "notNow": "Not now",
+      "iosStep1": "Tap Share at the bottom of Safari",
+      "iosStep2": "Choose “Add to Home Screen”"
+    },
+    "push": {
+      "turnOn": "Turn on notifications",
+      "turnOff": "Turn off notifications",
+      "on": "Notifications are on for this device.",
+      "denied": "Notifications are blocked. Allow them for this app in your phone settings.",
+      "unsupported": "This browser doesn't support notifications.",
+      "needsInstall": "On iPhone, notifications only work in the app: Share → Add to Home Screen, then open the app."
+    },
+    "offline": {
+      "title": "You are offline",
+      "retry": "Try again"
+    }
+  }
+}

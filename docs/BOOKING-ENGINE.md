@@ -1,0 +1,44 @@
+# Booking engine
+
+Two modes cover most small service businesses. Pick per tenant in `config.booking.mode`.
+
+## `day_capacity`: things that stay for days (car upholstery, repair, car wash with pickup)
+
+- A service has `duration_days`. A job occupies that many **working** days from the drop-off day.
+  Closed days are skipped: a 2-day job dropped off on Friday occupies Friday + Monday.
+- The shop has `capacityPerDay` (cars that fit). A day is **full** when the jobs occupying it reach capacity.
+- A drop-off day is offered only if **every** day of the job has room (`canStart`).
+- Statuses for the calendar: `closed`, `full`, `few` (≤ `fewThreshold` spots left), `free`.
+
+Database: `create_day_booking` takes a transaction-level advisory lock per tenant, re-counts usage
+and inserts. Two customers racing for the last spot are served one after the other; the second gets
+`day_full`. This is tested in `supabase/tests/booking_rules.sql`.
+
+## `time_slots`: appointments with a person (barber, salon, physio)
+
+- A service has `duration_minutes`. Staff have working ranges per weekday (a break = two ranges).
+- Start times sit on a grid (`stepMinutes`), must fit fully inside a range, must not overlap busy
+  blocks (plus `bufferMinutes` on both sides) and must be after now + `minNoticeMinutes`.
+- "Bilo ko" (any staff): slots merge all staff; on booking, `pickStaffForAny` gives it to the person with the least work that day.
+
+Database: the `no_overlapping_slots` exclusion constraint (btree_gist) makes overlapping bookings
+for the same staff member impossible. `create_slot_booking` turns that into `slot_taken`.
+
+## Error codes from the RPCs (map these to translated messages)
+
+| Code | Meaning for the customer |
+|---|---|
+| `day_full` | That day just filled up, pick another |
+| `day_closed` | The shop is closed that day |
+| `slot_taken` | Someone just took that time |
+| `outside_working_hours` | That time is outside working hours |
+| `too_late` | Too close to now; pick a later time |
+| `date_out_of_range` | Too far ahead or in the past |
+| `invalid_name`, `invalid_phone` | Form validation |
+| `quotes_disabled`, `invalid_photo_path`, `too_many_photos` | Quote request problems |
+
+## Adding a new mode later
+
+Only if a business really cannot be expressed as one of the two (e.g. table reservations with
+party size). Add: a schema variant in `bookingSchema`, a pure engine + tests, a DB function with its
+own concurrency guarantee, and a booking flow. Everything else (theme, sections, admin) stays the same.

@@ -1,0 +1,59 @@
+{
+  "nav": {
+    "book": "Rezerviši termin",
+    "services": "Usluge",
+    "gallery": "Galerija",
+    "contact": "Kontakt"
+  },
+  "booking": {
+    "next": "Dalje",
+    "back": "Nazad",
+    "submit": "Pošalji zahtjev",
+    "chooseService": "Šta radimo na vašem autu?",
+    "chooseDay": "Kada donosite auto?",
+    "chooseStaff": "Kod koga?",
+    "chooseTime": "Izaberi termin",
+    "anyStaff": "Bilo ko",
+    "yourDetails": "Vaši podaci",
+    "done": "Zahtjev je poslan",
+    "status": {
+      "closed": "zatvoreno",
+      "full": "popunjeno",
+      "few": "još 1 mjesto",
+      "free": "slobodno"
+    }
+  },
+  "errors": {
+    "day_full": "Taj dan se upravo popunio. Izaberite drugi.",
+    "day_closed": "Taj dan ne radimo.",
+    "slot_taken": "Taj termin je upravo zauzet. Izaberite drugi.",
+    "outside_working_hours": "To vrijeme je van radnog vremena.",
+    "too_late": "Termin je preblizu. Izaberite kasnije vrijeme.",
+    "date_out_of_range": "Taj datum nije dostupan za rezervaciju.",
+    "invalid_name": "Upišite ime i prezime.",
+    "invalid_phone": "Upišite ispravan broj telefona.",
+    "generic": "Nešto nije u redu. Pokušajte ponovo."
+  },
+  "pwa": {
+    "install": {
+      "title": "Dodaj {app} na početni ekran",
+      "body": "Brže zakazivanje i status posla na jedan dodir.",
+      "button": "Instaliraj",
+      "notNow": "Ne sada",
+      "iosStep1": "Dodirni Podijeli na dnu Safarija",
+      "iosStep2": "Izaberi „Dodaj na početni ekran”"
+    },
+    "push": {
+      "turnOn": "Uključi obavještenja",
+      "turnOff": "Isključi obavještenja",
+      "on": "Obavještenja su uključena na ovom uređaju.",
+      "denied": "Obavještenja su blokirana. Uključi ih u postavkama telefona za ovu aplikaciju.",
+      "unsupported": "Ovaj preglednik ne podržava obavještenja.",
+      "needsInstall": "Na iPhoneu obavještenja rade samo iz aplikacije: Podijeli → Dodaj na početni ekran, pa otvori aplikaciju."
+    },
+    "offline": {
+      "title": "Nema internet konekcije",
+      "retry": "Pokušaj ponovo"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+/*
+ * Tenant theming (Tailwind CSS v4).
+ * The tenant layout sets --brand-* variables from tenants.config (themeToCssVars).
+ * Components only use the utilities below, never raw colours:
+ *   bg-bg  bg-surface  text-fg  text-muted  bg-primary  text-primary-fg
+ *   border-border  rounded-brand  font-heading  font-body
+ * Import this file from app/globals.css after `@import "tailwindcss";`.
+ */
+
+@theme inline {
+  --color-bg: var(--brand-bg);
+  --color-surface: var(--brand-surface);
+  --color-fg: var(--brand-fg);
+  --color-muted: var(--brand-muted);
+  --color-primary: var(--brand-primary);
+  --color-primary-fg: var(--brand-primary-fg);
+  --color-border: var(--brand-border);
+  --radius-brand: var(--brand-radius);
+  --font-heading: var(--brand-font-heading);
+  --font-body: var(--brand-font-body);
+}
+
+/* Fallback values so the admin shell and error pages still render without a tenant. */
+:root {
+  --brand-bg: #ffffff;
+  --brand-surface: #f6f6f6;
+  --brand-fg: #111111;
+  --brand-muted: #5c5c5c;
+  --brand-primary: #111111;
+  --brand-primary-fg: #ffffff;
+  --brand-border: #e2e2e2;
+  --brand-radius: 8px;
+  --brand-font-heading: system-ui, sans-serif;
+  --brand-font-body: system-ui, sans-serif;
+  --brand-heading-case: none;
+}
+
+body {
+  background: var(--brand-bg);
+  color: var(--brand-fg);
+  font-family: var(--brand-font-body);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--brand-font-heading);
+  text-transform: var(--brand-heading-case);
+}

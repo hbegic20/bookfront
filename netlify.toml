@@ -1,0 +1,7 @@
+# Next.js is detected automatically; Netlify installs the OpenNext adapter.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
