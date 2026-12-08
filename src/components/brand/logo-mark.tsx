@@ -1,9 +1,7 @@
+import Image from 'next/image';
 import { monogram } from '@/lib/pwa/manifest';
+import { publicStorageUrl } from '@/lib/supabase/storage-url';
 import type { TenantConfig } from '@/lib/tenant/schema';
-
-export function brandingUrl(path: string): string {
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/branding/${path}`;
-}
 
 export function LogoMark({
   config,
@@ -15,7 +13,16 @@ export function LogoMark({
   size?: number;
 }) {
   if (config.logo) {
-    return <img src={brandingUrl(config.logo.path)} alt={config.logo.alt} height={size} className="w-auto" style={{ height: size }} />;
+    return (
+      <Image
+        src={publicStorageUrl('branding', config.logo.path)}
+        alt={config.logo.alt}
+        width={size * 4}
+        height={size}
+        className="w-auto"
+        style={{ height: size }}
+      />
+    );
   }
 
   const text = monogram(config.name);

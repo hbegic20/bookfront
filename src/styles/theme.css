@@ -38,15 +38,17 @@
   --brand-heading-case: none;
 }
 
-body {
-  background: var(--brand-bg);
-  color: var(--brand-fg);
-  font-family: var(--brand-font-body);
-}
+@layer base {
+  body {
+    background: var(--brand-bg);
+    color: var(--brand-fg);
+    font-family: var(--brand-font-body);
+  }
 
-h1,
-h2,
-h3 {
-  font-family: var(--brand-font-heading);
-  text-transform: var(--brand-heading-case);
+  h1,
+  h2,
+  h3 {
+    font-family: var(--brand-font-heading);
+    text-transform: var(--brand-heading-case);
+  }
 }

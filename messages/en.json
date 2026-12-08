@@ -4,7 +4,8 @@
     "services": "Services",
     "gallery": "Gallery",
     "contact": "Contact",
-    "bookSlot": "Book a time"
+    "bookSlot": "Book a time",
+    "menu": "Main navigation"
   },
   "booking": {
     "next": "Next",
@@ -92,5 +93,59 @@
   "platform": {
     "title": "Booking platform",
     "body": "Each business has its own page, e.g. /msdesign or /ostrica."
+  },
+  "home": {
+    "viewServices": "See services",
+    "call": "Call {phone}",
+    "map": "Open map",
+    "priceOnRequest": "Price on request",
+    "priceFrom": "from {price}",
+    "priceRange": "{from} – {to}",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "minutes": "{count} min",
+    "before": "Before",
+    "after": "After",
+    "galleryIntro": "Work from our workshop.",
+    "galleryEmpty": "Photos of our work coming soon.",
+    "beforeAfterAlt": "{label}: job {key}",
+    "ctaTitle": "Ready to book?",
+    "ctaBody": "Book online in a minute or give us a call.",
+    "contactHours": "Opening hours",
+    "contactAddress": "Address",
+    "contactPhone": "Phone",
+    "processSteps": {
+      "day_capacity": [
+        {
+          "title": "Send a request",
+          "body": "Describe the job or send photos and we reply with a price."
+        },
+        {
+          "title": "Pick a day",
+          "body": "Book the day you bring the car, online in a minute."
+        },
+        {
+          "title": "Drop off the car",
+          "body": "Bring the car in the morning and follow the job on your phone."
+        },
+        {
+          "title": "Pick it up",
+          "body": "We let you know when it is ready. Pay on pickup."
+        }
+      ],
+      "time_slots": [
+        {
+          "title": "Pick a service",
+          "body": "See services and how long they take."
+        },
+        {
+          "title": "Pick a time",
+          "body": "Free times are always up to date."
+        },
+        {
+          "title": "Come on time",
+          "body": "No waiting in line."
+        }
+      ]
+    }
   }
 }

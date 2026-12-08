@@ -15,7 +15,7 @@ export function themeToCssVars(theme: Theme): Record<string, string> {
     '--brand-font-heading': `'${theme.fontHeading}', system-ui, sans-serif`,
     '--brand-font-body': `'${theme.fontBody}', system-ui, sans-serif`,
     '--brand-heading-case': theme.headingCase === 'uppercase' ? 'uppercase' : 'none',
-    'color-scheme': theme.mode,
+    colorScheme: theme.mode,
   };
 }
 

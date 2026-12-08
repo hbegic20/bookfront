@@ -1,0 +1,22 @@
+import type { ComponentType } from 'react';
+import type { SectionId } from '@/lib/tenant/schema';
+import { Contact } from './contact';
+import { Cta } from './cta';
+import { Gallery } from './gallery';
+import { Hero } from './hero';
+import { PriceList } from './price-list';
+import { Process } from './process';
+import { Services } from './services';
+import { Team } from './team';
+import type { SectionProps } from './types';
+
+export const sectionRegistry: Partial<Record<SectionId, ComponentType<SectionProps>>> = {
+  hero: Hero,
+  process: Process,
+  services: Services,
+  priceList: PriceList,
+  gallery: Gallery,
+  team: Team,
+  cta: Cta,
+  contact: Contact,
+};

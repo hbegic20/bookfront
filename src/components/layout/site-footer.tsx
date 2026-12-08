@@ -1,9 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 import { LogoMark } from '@/components/brand/logo-mark';
-import { openingHoursGroups, type WorkingHoursRow } from '@/lib/tenant/opening-hours';
-import type { SectionId, TenantConfig } from '@/lib/tenant/schema';
-
-const LINKABLE: SectionId[] = ['process', 'services', 'priceList', 'gallery', 'team', 'reviews', 'contact'];
+import { OpeningHoursList } from '@/components/layout/opening-hours-list';
+import type { WorkingHoursRow } from '@/lib/tenant/opening-hours';
+import { bookLabelKey, fullAddress, linkableSections, mapHref, telHref } from '@/lib/tenant/display';
+import type { TenantConfig } from '@/lib/tenant/schema';
 
 const headingClass = 'mb-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-bg';
 const linkClass =
@@ -23,19 +23,15 @@ export async function SiteFooter({
   const locale = config.defaultLocale;
   const t = await getTranslations({ locale, namespace: 'footer' });
   const tSections = await getTranslations({ locale, namespace: 'sections' });
-  const tDays = await getTranslations({ locale, namespace: 'weekdays' });
   const tNav = await getTranslations({ locale, namespace: 'nav' });
 
   const { name, contact, social, content } = config;
   const home = basePath || '/';
-  const links = config.sections.filter((s) => LINKABLE.includes(s));
-  const day = (d: number) => tDays(String(d) as '0');
-  const groups = openingHoursGroups(hours);
+  const links = linkableSections(config);
 
   const messaging = contact.viber && contact.whatsapp ? t('viberAndWhatsapp') : contact.viber ? 'Viber' : contact.whatsapp ? 'WhatsApp' : '';
-  const address = [contact.address, contact.city].filter(Boolean).join(', ');
-  const mapHref =
-    contact.mapUrl || (address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : '');
+  const address = fullAddress(contact);
+  const map = mapHref(contact);
   const socials = (
     [
       ['Facebook', social.facebook, FacebookIcon],
@@ -77,7 +73,7 @@ export async function SiteFooter({
             <address className="flex flex-col gap-2 text-sm not-italic">
               {address ? <span>{address}</span> : null}
               {contact.phone ? (
-                <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className={`${linkClass} font-semibold text-bg`}>
+                <a href={telHref(contact.phone)} className={`${linkClass} font-semibold text-bg`}>
                   {contact.phone}
                 </a>
               ) : null}
@@ -87,8 +83,8 @@ export async function SiteFooter({
                   {contact.email}
                 </a>
               ) : null}
-              {mapHref ? (
-                <a href={mapHref} target="_blank" rel="noopener noreferrer" className={`${linkClass} underline`}>
+              {map ? (
+                <a href={map} target="_blank" rel="noopener noreferrer" className={`${linkClass} underline`}>
                   {t('map')}
                 </a>
               ) : null}
@@ -97,16 +93,7 @@ export async function SiteFooter({
 
           <div>
             <h2 className={headingClass}>{t('hours')}</h2>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-              {groups.map((g) => (
-                <div key={g.from} className="contents">
-                  <dt>{g.from === g.to ? day(g.from) : `${day(g.from)}–${day(g.to)}`}</dt>
-                  <dd className="text-bg">
-                    {g.ranges.length === 0 ? t('closed') : g.ranges.map((r) => `${r.opens}–${r.closes}`).join(', ')}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <OpeningHoursList hours={hours} locale={locale} className="text-sm" valueClassName="text-bg" />
           </div>
 
           <nav aria-labelledby="footer-quick-links">
@@ -126,7 +113,7 @@ export async function SiteFooter({
               href={`${basePath}/book`}
               className="inline-flex min-h-11 items-center justify-center rounded-brand bg-bg px-5 font-semibold text-primary hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg"
             >
-              {config.booking.mode === 'time_slots' ? tNav('bookSlot') : tNav('book')}
+              {tNav(bookLabelKey(config.booking.mode))}
             </a>
           </nav>
         </div>

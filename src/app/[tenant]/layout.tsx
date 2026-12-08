@@ -1,17 +1,16 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
-import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { RegisterServiceWorker } from '@/components/pwa/register-sw';
 import { iconPath } from '@/lib/pwa/manifest';
 import { getTenant, getWorkingHours } from '@/lib/tenant/get-tenant';
-import { tenantBasePath } from '@/lib/tenant/resolve';
+import { getBasePath } from '@/lib/tenant/base-path';
 import { googleFontsHref, themeToCssVars } from '@/lib/theme/theme';
 
 type Props = { params: Promise<{ tenant: string }> };
 
-const PLATFORM_HOSTS = (process.env.PLATFORM_HOSTS ?? '').split(',').filter(Boolean);
+export const instant = false;
 
 export default async function TenantLayout({ children, params }: Props & { children: ReactNode }) {
   const { tenant: slug } = await params;
@@ -19,8 +18,7 @@ export default async function TenantLayout({ children, params }: Props & { child
   if (!tenant) notFound();
 
   const { theme, timezone } = tenant.config;
-  const [hours, host] = await Promise.all([getWorkingHours(tenant.id), headers().then((h) => h.get('host'))]);
-  const basePath = tenantBasePath(host, slug, PLATFORM_HOSTS);
+  const [hours, basePath] = await Promise.all([getWorkingHours(tenant.id), getBasePath(slug)]);
   const year = Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: timezone }).format(new Date()));
 
   return (

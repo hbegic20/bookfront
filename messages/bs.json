@@ -4,7 +4,8 @@
     "services": "Usluge",
     "gallery": "Galerija",
     "contact": "Kontakt",
-    "bookSlot": "Zakaži termin"
+    "bookSlot": "Zakaži termin",
+    "menu": "Glavna navigacija"
   },
   "booking": {
     "next": "Dalje",
@@ -92,5 +93,59 @@
   "platform": {
     "title": "Platforma za rezervacije",
     "body": "Svaki salon ima svoju stranicu, npr. /msdesign ili /ostrica."
+  },
+  "home": {
+    "viewServices": "Pogledaj usluge",
+    "call": "Pozovi {phone}",
+    "map": "Otvori mapu",
+    "priceOnRequest": "Cijena na upit",
+    "priceFrom": "od {price}",
+    "priceRange": "{from} – {to}",
+    "days": "{count, plural, one {# dan} few {# dana} other {# dana}}",
+    "minutes": "{count} min",
+    "before": "Prije",
+    "after": "Poslije",
+    "galleryIntro": "Radovi iz naše radionice.",
+    "galleryEmpty": "Fotografije radova uskoro.",
+    "beforeAfterAlt": "{label}: rad {key}",
+    "ctaTitle": "Spremni za termin?",
+    "ctaBody": "Rezervišite online za minut ili nas nazovite.",
+    "contactHours": "Radno vrijeme",
+    "contactAddress": "Adresa",
+    "contactPhone": "Telefon",
+    "processSteps": {
+      "day_capacity": [
+        {
+          "title": "Pošaljite upit",
+          "body": "Opišite šta treba ili pošaljite fotografije, javimo se s cijenom."
+        },
+        {
+          "title": "Izaberite dan",
+          "body": "Rezervišite dan kada donosite auto, online za minut."
+        },
+        {
+          "title": "Ostavite auto",
+          "body": "Donesite auto ujutro i pratite status posla na telefonu."
+        },
+        {
+          "title": "Preuzmite",
+          "body": "Javimo kad je gotovo. Plaćate pri preuzimanju."
+        }
+      ],
+      "time_slots": [
+        {
+          "title": "Izaberite uslugu",
+          "body": "Pogledajte usluge i trajanje."
+        },
+        {
+          "title": "Izaberite termin",
+          "body": "Slobodni termini su uvijek ažurni."
+        },
+        {
+          "title": "Dođite na vrijeme",
+          "body": "Bez čekanja u redu."
+        }
+      ]
+    }
   }
 }

@@ -27,8 +27,8 @@ About 10 weeks part-time. One PR per checkbox. Tick boxes as you go.
 - [ ] Rate limiting / basic spam protection on public RPCs (Netlify edge or Supabase function)
 
 ## Week 5: Public site
-- [ ] Section components: Hero, Process, Services, Gallery, Team, Cta, Contact
-- [ ] Section registry rendering `config.sections`
+- [x] Section components: Hero, Process, Services, Gallery, Team, Cta, Contact
+- [x] Section registry rendering `config.sections`
 - [ ] Booking flow for both modes (service → [staff] → day/slot → details → done)
 - [ ] Quote request with photo upload (Storage bucket `quote-photos`)
 - [ ] next-intl: `bs` + `en`

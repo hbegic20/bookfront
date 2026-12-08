@@ -35,7 +35,7 @@ describe('themeToCssVars', () => {
     expect(vars['--brand-bg']).toBe('#FFFFFF');
     expect(vars['--brand-radius']).toBe('12px');
     expect(vars['--brand-font-heading']).toBe("'Space Grotesk', system-ui, sans-serif");
-    expect(vars['color-scheme']).toBe('light');
+    expect(vars.colorScheme).toBe('light');
   });
 
   it('builds one Google Fonts URL with both families', () => {

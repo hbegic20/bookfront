@@ -59,6 +59,9 @@ No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
   `bg-surface`, `bg-ink` (with matching text colour).
 - **Services:** white cards, `border-border`, duration chip, price bold.
 - **Gallery "Prije i poslije":** `bg-ink` section, before/after tiles, text `text-on-ink`, headings white.
+  Photos come from the `gallery` bucket as `<tenant_id>/<key>-before.jpg` + `<tenant_id>/<key>-after.jpg`
+  (jpg, png or webp), sorted by key. The first pair's "after" photo also fills the hero frame.
+  Without photos the section shows empty tiles and "Fotografije radova uskoro."
 - **Call to action:** rounded box `bg-primary`, white text, a white button (`bg-bg text-primary`) and a white outline button.
 - Section components render with `id="<section id>"` (`services`, `gallery`, …): the footer's quick links point there.
 

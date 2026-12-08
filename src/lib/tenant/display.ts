@@ -1,0 +1,70 @@
+import type { SectionId, TenantConfig } from './schema';
+
+const LINKABLE: SectionId[] = ['process', 'services', 'priceList', 'gallery', 'team', 'reviews', 'contact'];
+
+export function linkableSections(config: Pick<TenantConfig, 'sections' | 'features'>): SectionId[] {
+  return config.sections.filter((s) => LINKABLE.includes(s) && (s !== 'gallery' || config.features.gallery));
+}
+
+export function splitHeadline(headline: string): [string, string] {
+  const text = headline.trim();
+  const comma = text.lastIndexOf(',');
+  if (comma > 0 && comma < text.length - 1) return [text.slice(0, comma + 1) + ' ', text.slice(comma + 1).trim()];
+  const words = text.split(/\s+/);
+  if (words.length < 3) return ['', text];
+  return [words.slice(0, -2).join(' ') + ' ', words.slice(-2).join(' ')];
+}
+
+export type PriceLabel =
+  | { kind: 'exact'; price: string }
+  | { kind: 'from'; price: string }
+  | { kind: 'range'; from: string; to: string }
+  | { kind: 'onRequest' };
+
+export function priceLabel(priceFrom: number | null, priceTo: number | null, currency: string, locale: string): PriceLabel {
+  if (priceFrom === null) return { kind: 'onRequest' };
+  const fmt = new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  if (priceTo === null) return { kind: 'from', price: fmt.format(priceFrom) };
+  if (priceTo === priceFrom) return { kind: 'exact', price: fmt.format(priceFrom) };
+  return { kind: 'range', from: fmt.format(priceFrom), to: fmt.format(priceTo) };
+}
+
+export interface GalleryPair {
+  key: string;
+  before: string;
+  after: string;
+}
+
+export function galleryPairs(fileNames: string[]): GalleryPair[] {
+  const byKey = new Map<string, { before?: string; after?: string }>();
+  for (const name of fileNames) {
+    const m = /^(.+)-(before|after)\.(jpe?g|png|webp)$/i.exec(name);
+    if (!m) continue;
+    const key = m[1]!;
+    const entry = byKey.get(key) ?? {};
+    entry[m[2]!.toLowerCase() as 'before' | 'after'] = name;
+    byKey.set(key, entry);
+  }
+  return [...byKey.entries()]
+    .filter((e): e is [string, { before: string; after: string }] => Boolean(e[1].before && e[1].after))
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+    .map(([key, { before, after }]) => ({ key, before, after }));
+}
+
+export function bookLabelKey(mode: TenantConfig['booking']['mode']): 'book' | 'bookSlot' {
+  return mode === 'time_slots' ? 'bookSlot' : 'book';
+}
+
+export function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, '')}`;
+}
+
+export function fullAddress(contact: Pick<TenantConfig['contact'], 'address' | 'city'>): string {
+  return [contact.address, contact.city].filter(Boolean).join(', ');
+}
+
+export function mapHref(contact: Pick<TenantConfig['contact'], 'address' | 'city' | 'mapUrl'>): string {
+  if (contact.mapUrl) return contact.mapUrl;
+  const address = fullAddress(contact);
+  return address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : '';
+}
