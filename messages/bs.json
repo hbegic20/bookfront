@@ -56,7 +56,8 @@
     "doneDay": "Očekujemo vas {date} do {time}.",
     "doneSlot": "Vidimo se {date} u {time}.",
     "doneContact": "Ako nešto ne štima, javit ćemo vam se na {phone}.",
-    "dayLong": "{weekday}, {day}. {month}"
+    "dayLong": "{weekday}, {day}. {month}",
+    "dayMonth": "{day}. {month}"
   },
   "errors": {
     "day_full": "Taj dan se upravo popunio. Izaberite drugi.",
@@ -252,7 +253,8 @@
       "overview": "Pregled",
       "publicSite": "Javna stranica",
       "signOut": "Odjava",
-      "menu": "Admin navigacija"
+      "menu": "Admin navigacija",
+      "calendar": "Kalendar"
     },
     "dashboard": {
       "title": "Pregled",
@@ -294,7 +296,40 @@
       "completed": "Završeno",
       "cancelled": "Otkazano",
       "no_show": "Nije došao",
-      "arrivingToday": "Dolazi danas"
+      "arrivingToday": "Dolazi danas",
+      "waiting_material": "Čeka materijal"
+    },
+    "calendar": {
+      "title": "Kalendar",
+      "week": "{from} – {to}",
+      "prev": "Prethodna sedmica",
+      "next": "Sljedeća sedmica",
+      "thisWeek": "Ova sedmica",
+      "dayCount": "{used}/{capacity}",
+      "dayCountFull": "{used}/{capacity} · puno",
+      "appointments": "{count, plural, one {# termin} few {# termina} other {# termina}}",
+      "closed": "Ne radimo",
+      "empty": "Nema rezervacija.",
+      "jobDay": "dan {n}/{total}"
+    },
+    "booking": {
+      "back": "Nazad na kalendar",
+      "service": "Usluga",
+      "when": "Dan",
+      "whenSlot": "Termin",
+      "until": "do {date}",
+      "staff": "Kod",
+      "phone": "Telefon",
+      "email": "Email",
+      "customerNote": "Napomena kupca",
+      "created": "Rezervisano",
+      "status": "Status",
+      "statusHint": "Promjena se odmah vidi u kalendaru i na stranici za rezervacije.",
+      "internalNote": "Interna napomena",
+      "internalNoteHint": "Vidite je samo vi, kupac ne.",
+      "save": "Sačuvaj napomenu",
+      "saved": "Sačuvano.",
+      "freesSpot": "Otkazane rezervacije i oni koji nisu došli ne zauzimaju mjesto."
     }
   }
 }

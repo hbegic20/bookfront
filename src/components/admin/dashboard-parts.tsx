@@ -10,7 +10,7 @@ export function KpiCard({ value, label, highlight = false }: { value: number; la
   );
 }
 
-export function Panel({ title, empty, children }: { title: string; empty: string; children: ReactNode[] }) {
+export function Panel({ title, empty, children }: { title: ReactNode; empty: string; children: ReactNode[] }) {
   return (
     <section>
       <h2 className="mb-3 text-lg font-semibold">{title}</h2>
@@ -30,7 +30,9 @@ export function Row({
   badge,
   phone,
   callLabel,
+  href,
 }: {
+  href?: string;
   lead?: string;
   title: string;
   detail: string;
@@ -42,7 +44,13 @@ export function Row({
     <li className="flex items-center gap-3 px-4 py-3">
       {lead ? <span className="w-12 shrink-0 font-bold tabular-nums">{lead}</span> : null}
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold">{title}</p>
+        {href ? (
+          <a href={href} className="block truncate font-semibold underline-offset-4 hover:text-primary hover:underline">
+            {title}
+          </a>
+        ) : (
+          <p className="truncate font-semibold">{title}</p>
+        )}
         <p className="truncate text-sm text-muted">{detail}</p>
       </div>
       {badge}

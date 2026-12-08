@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { signOut } from '@/app/admin/login/actions';
 import { LogoMark } from '@/components/brand/logo-mark';
+import { AdminNav } from './admin-nav';
 import type { TenantConfig } from '@/lib/tenant/schema';
 
 export async function AdminShell({
@@ -16,8 +17,6 @@ export async function AdminShell({
   children: ReactNode;
 }) {
   const t = await getTranslations({ locale: config.defaultLocale, namespace: 'admin.nav' });
-  const items = [{ href: `/admin/${slug}`, label: t('overview'), active: true }];
-
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside className="bg-ink text-on-ink md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col">
@@ -29,31 +28,14 @@ export async function AdminShell({
           </div>
         </div>
         <nav aria-label={t('menu')} className="px-2 pb-3 md:flex-1 md:px-3">
-          <ul className="flex gap-1 overflow-x-auto md:flex-col">
-            {items.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  aria-current={item.active ? 'page' : undefined}
-                  className={`flex min-h-11 items-center gap-3 rounded-brand px-3 font-medium whitespace-nowrap ${
-                    item.active ? 'bg-primary text-primary-fg' : 'hover:bg-bg/10 hover:text-bg'
-                  }`}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a
-                href={`/${slug}`}
-                target="_blank"
-                rel="noopener"
-                className="flex min-h-11 items-center rounded-brand px-3 font-medium whitespace-nowrap hover:bg-bg/10 hover:text-bg"
-              >
-                {t('publicSite')} ↗
-              </a>
-            </li>
-          </ul>
+          <AdminNav
+            items={[
+              { href: `/admin/${slug}`, label: t('overview'), match: 'exact' },
+              { href: `/admin/${slug}/calendar`, label: t('calendar'), match: 'prefix', also: [`/admin/${slug}/bookings`] },
+            ]}
+            publicHref={`/${slug}`}
+            publicLabel={t('publicSite')}
+          />
         </nav>
         <div className="hidden border-t border-on-ink/20 px-5 py-4 text-[13px] md:block">
           <p className="truncate">{userEmail}</p>

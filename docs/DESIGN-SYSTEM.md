@@ -86,7 +86,10 @@ No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
 - KPI cards `bg-surface`; "Novi upiti za ponudu" card `bg-primary text-primary-fg`.
 - Capacity chart: bars `bg-primary`, fully booked day `bg-ink`, empty track `bg-primary-soft`. Legend next to the
   title (Zauzeto / Puno / Slobodno). A full day is labelled "4/4 · puno": never colour alone.
-- Status labels: see fixed tokens above.
+- Status labels: see fixed tokens above. "Čeka materijal" is the `waiting_material` booking status (day-capacity
+  businesses only); "Dolazi danas" is shown for pending/confirmed jobs starting today. Other statuses use the grey tone.
+- Calendar: one panel per working day with the count ("2/4", "4/4 · puno"); multi-day jobs appear on every day they
+  occupy with "dan 2/3". Status changes on the booking page are plain form buttons (work without JavaScript).
 
 ## App icons (PWA)
 

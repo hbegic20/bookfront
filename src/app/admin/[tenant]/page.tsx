@@ -4,38 +4,11 @@ import { CapacityChart } from '@/components/admin/capacity-chart';
 import { KpiCard, Panel, Row } from '@/components/admin/dashboard-parts';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { statusLabel } from '@/lib/admin/dashboard';
-import { getTenant, type Tenant } from '@/lib/tenant/get-tenant';
+import { getTenant } from '@/lib/tenant/get-tenant';
+import { dateTools } from './date-tools';
 import { loadDayDashboard, loadSlotDashboard, type QuoteRow } from './dashboard-data';
 
 export const instant = false;
-
-async function dateTools(tenant: Tenant) {
-  const locale = tenant.config.defaultLocale;
-  const [tBooking, tDays, tDaysLong, tMonths] = await Promise.all([
-    getTranslations({ locale, namespace: 'booking' }),
-    getTranslations({ locale, namespace: 'weekdays' }),
-    getTranslations({ locale, namespace: 'weekdaysLong' }),
-    getTranslations({ locale, namespace: 'months' }),
-  ]);
-  const at = (d: string) => new Date(`${d}T00:00:00Z`);
-  return {
-    long: (d: string) =>
-      tBooking('dayLong', {
-        weekday: tDaysLong(String(at(d).getUTCDay()) as '0'),
-        day: at(d).getUTCDate(),
-        month: tMonths(String(at(d).getUTCMonth() + 1) as '1'),
-      }),
-    short: (d: string) => `${tDays(String(at(d).getUTCDay()) as '0')} ${at(d).getUTCDate()}`,
-    stamp: (iso: string) =>
-      new Intl.DateTimeFormat(locale, {
-        day: 'numeric',
-        month: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: tenant.config.timezone,
-      }).format(new Date(iso)),
-  };
-}
 
 export default async function Dashboard({ params }: { params: Promise<{ tenant: string }> }) {
   const { tenant: slug } = await params;
@@ -99,6 +72,7 @@ export default async function Dashboard({ params }: { params: Promise<{ tenant: 
             {d.arrivals.map((j) => (
               <Row
                 key={j.id}
+                href={`/admin/${slug}/bookings/${j.id}`}
                 title={j.customer}
                 detail={`${j.service} · ${t('days', { count: j.days })}`}
                 badge={<StatusBadge label="arrivingToday" text={tStatus('arrivingToday')} />}
@@ -113,6 +87,7 @@ export default async function Dashboard({ params }: { params: Promise<{ tenant: 
               return (
                 <Row
                   key={j.id}
+                  href={`/admin/${slug}/bookings/${j.id}`}
                   title={j.customer}
                   detail={`${j.service} · ${dates.short(j.startDate)} · ${t('days', { count: j.days })}`}
                   badge={<StatusBadge label={label} text={tStatus(label)} />}
@@ -144,6 +119,7 @@ export default async function Dashboard({ params }: { params: Promise<{ tenant: 
         {s.appointments.map((a) => (
           <Row
             key={a.id}
+            href={`/admin/${slug}/bookings/${a.id}`}
             lead={a.time}
             title={a.customer}
             detail={`${a.service} · ${a.staff}`}

@@ -56,7 +56,8 @@
     "doneDay": "We expect you on {date} by {time}.",
     "doneSlot": "See you on {date} at {time}.",
     "doneContact": "If something is wrong, we will call you on {phone}.",
-    "dayLong": "{weekday}, {month} {day}"
+    "dayLong": "{weekday}, {month} {day}",
+    "dayMonth": "{month} {day}"
   },
   "errors": {
     "day_full": "That day just filled up. Please pick another.",
@@ -252,7 +253,8 @@
       "overview": "Overview",
       "publicSite": "Public site",
       "signOut": "Sign out",
-      "menu": "Admin navigation"
+      "menu": "Admin navigation",
+      "calendar": "Calendar"
     },
     "dashboard": {
       "title": "Overview",
@@ -294,7 +296,40 @@
       "completed": "Completed",
       "cancelled": "Cancelled",
       "no_show": "No-show",
-      "arrivingToday": "Arriving today"
+      "arrivingToday": "Arriving today",
+      "waiting_material": "Waiting for material"
+    },
+    "calendar": {
+      "title": "Calendar",
+      "week": "{from} – {to}",
+      "prev": "Previous week",
+      "next": "Next week",
+      "thisWeek": "This week",
+      "dayCount": "{used}/{capacity}",
+      "dayCountFull": "{used}/{capacity} · full",
+      "appointments": "{count, plural, one {# appointment} other {# appointments}}",
+      "closed": "Closed",
+      "empty": "No bookings.",
+      "jobDay": "day {n}/{total}"
+    },
+    "booking": {
+      "back": "Back to calendar",
+      "service": "Service",
+      "when": "Day",
+      "whenSlot": "Time",
+      "until": "until {date}",
+      "staff": "With",
+      "phone": "Phone",
+      "email": "Email",
+      "customerNote": "Customer note",
+      "created": "Booked",
+      "status": "Status",
+      "statusHint": "Changes show up right away in the calendar and on the booking page.",
+      "internalNote": "Internal note",
+      "internalNoteHint": "Only you see this, not the customer.",
+      "save": "Save note",
+      "saved": "Saved.",
+      "freesSpot": "Cancelled bookings and no-shows do not take a spot."
     }
   }
 }
