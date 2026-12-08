@@ -1,7 +1,3 @@
--- Local development data: M&S design (day capacity) and Oštrica demo barber (time slots).
--- Run with: npx supabase db reset
--- Placeholders in [BRACKETS] are replaced with real details from the client.
-
 insert into public.tenants (id, slug, config) values
 (
   '11111111-1111-4111-8111-111111111111',
@@ -11,9 +7,9 @@ insert into public.tenants (id, slug, config) values
     "preset": "car-upholstery",
     "logo": null,
     "theme": {
-      "mode": "dark",
-      "colors": { "bg": "#141210", "surface": "#1C1916", "text": "#F2EBE1", "muted": "#A39A8F",
-                  "primary": "#C9955F", "primaryText": "#141210", "border": "#2F2923" },
+      "mode": "light",
+      "colors": { "bg": "#FFFFFF", "surface": "#F5F5F4", "text": "#0F172A", "muted": "#5F5F5F",
+                  "primary": "#2563EB", "primaryText": "#FFFFFF", "border": "#E5E5E5", "ink": "#1E3A8A" },
       "radius": 12, "fontHeading": "Space Grotesk", "fontBody": "Inter", "headingCase": "normal"
     },
     "locales": ["bs", "en"], "defaultLocale": "bs", "timezone": "Europe/Sarajevo", "currency": "BAM",
@@ -37,8 +33,8 @@ insert into public.tenants (id, slug, config) values
     "logo": null,
     "theme": {
       "mode": "light",
-      "colors": { "bg": "#F7F7F5", "surface": "#FFFFFF", "text": "#16181D", "muted": "#5D6168",
-                  "primary": "#2B59C3", "primaryText": "#FFFFFF", "border": "#E3E3DE" },
+      "colors": { "bg": "#FFFFFF", "surface": "#F5F5F4", "text": "#0F172A", "muted": "#5F5F5F",
+                  "primary": "#2563EB", "primaryText": "#FFFFFF", "border": "#E5E5E5", "ink": "#1E3A8A" },
       "radius": 6, "fontHeading": "Archivo", "fontBody": "Inter", "headingCase": "uppercase"
     },
     "locales": ["bs", "en"], "defaultLocale": "bs", "timezone": "Europe/Sarajevo", "currency": "BAM",
@@ -53,7 +49,6 @@ insert into public.tenants (id, slug, config) values
   }$json$::jsonb
 );
 
--- M&S design ------------------------------------------------------------
 insert into public.services (id, tenant_id, name, description, price_from, duration_days, sort) values
   ('a1000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'Zamjena neba', 'Novo platno, uklanjanje mrlja i opuštenog neba.', null, 1, 1),
   ('a1000000-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'Presvlačenje sjedišta', 'Prednja, zadnja ili kompletna garnitura.', null, 3, 2),
@@ -64,7 +59,6 @@ insert into public.working_hours (tenant_id, weekday, opens, closes)
 select '11111111-1111-4111-8111-111111111111', d, '08:00', case when d = 6 then '13:00'::time else '17:00'::time end
 from generate_series(1, 6) as d;
 
--- Oštrica ---------------------------------------------------------------
 insert into public.services (id, tenant_id, name, price_from, duration_minutes, sort) values
   ('b1000000-0000-4000-8000-000000000001', '22222222-2222-4222-8222-222222222222', 'Šišanje', null, 30, 1),
   ('b1000000-0000-4000-8000-000000000002', '22222222-2222-4222-8222-222222222222', 'Šišanje + brada', null, 45, 2),
@@ -76,7 +70,6 @@ insert into public.staff (id, tenant_id, name, bio, sort) values
   ('c1000000-0000-4000-8000-000000000002', '22222222-2222-4222-8222-222222222222', 'Frizer 2', 'Brada, britva', 2),
   ('c1000000-0000-4000-8000-000000000003', '22222222-2222-4222-8222-222222222222', 'Frizer 3', 'Dječije frizure', 3);
 
--- Each barber: Mon–Sat 09–13 and 14–20 (lunch break 13–14)
 insert into public.working_hours (tenant_id, staff_id, weekday, opens, closes)
 select '22222222-2222-4222-8222-222222222222', s.id, d, r.opens, r.closes
 from public.staff s

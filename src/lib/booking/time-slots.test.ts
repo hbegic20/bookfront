@@ -7,7 +7,7 @@ const ben: StaffDay = {
   id: 'ben',
   hours: [
     { start: m('10:00'), end: m('13:00') },
-    { start: m('14:00'), end: m('16:00') }, // lunch 13–14
+    { start: m('14:00'), end: m('16:00') },
   ],
 };
 
@@ -21,7 +21,7 @@ describe('getTimeSlots', () => {
 
   it('never lets an appointment run past closing time', () => {
     const slots = getTimeSlots({ staff: [ana], busy: [], durationMinutes: 45, stepMinutes: 30 });
-    expect(labels(slots).at(-1)).toBe('11:00'); // 11:00–11:45 fits, 11:30–12:15 does not
+    expect(labels(slots).at(-1)).toBe('11:00');
   });
 
   it('respects breaks between working ranges', () => {
@@ -47,7 +47,7 @@ describe('getTimeSlots', () => {
       stepMinutes: 15,
       bufferMinutes: 15,
     });
-    expect(labels(slots)).not.toContain('09:30'); // would end 10:00, no 15 min gap
+    expect(labels(slots)).not.toContain('09:30');
     expect(labels(slots)).toContain('09:15');
     expect(labels(slots)).not.toContain('10:30');
     expect(labels(slots)).toContain('10:45');

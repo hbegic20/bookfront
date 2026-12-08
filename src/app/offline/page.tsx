@@ -1,9 +1,3 @@
-/**
- * Shown by the service worker when there is no connection and the page is not cached.
- * Static and brand-neutral (it is cached once for all tenants), bilingual, no external assets.
- */
-export const dynamic = 'force-static';
-
 export const metadata = { title: 'Nema interneta · Offline', robots: { index: false } };
 
 export default function OfflinePage() {

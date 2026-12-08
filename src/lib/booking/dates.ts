@@ -1,4 +1,3 @@
-/** Calendar date without time, e.g. "2026-12-08". Always in the tenant's timezone. */
 export type ISODate = string;
 
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -16,12 +15,10 @@ export function addDays(date: ISODate, days: number): ISODate {
   return d.toISOString().slice(0, 10);
 }
 
-/** 0 = Sunday … 6 = Saturday (same as JS getDay and Postgres extract(dow)). */
 export function weekday(date: ISODate): number {
   return toUTC(date).getUTCDay();
 }
 
-/** Inclusive list of dates from `from` to `to`. */
 export function dateRange(from: ISODate, to: ISODate): ISODate[] {
   const out: ISODate[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) {
@@ -31,7 +28,6 @@ export function dateRange(from: ISODate, to: ISODate): ISODate[] {
   return out;
 }
 
-/** "09:30" → 570 */
 export function toMinutes(hhmm: string): number {
   const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
   if (!m) throw new Error(`Invalid time: ${hhmm}`);
@@ -41,7 +37,6 @@ export function toMinutes(hhmm: string): number {
   return h * 60 + min;
 }
 
-/** 570 → "09:30" */
 export function formatMinutes(total: number): string {
   const h = Math.floor(total / 60);
   const m = total % 60;

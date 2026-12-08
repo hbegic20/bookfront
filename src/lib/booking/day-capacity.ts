@@ -1,36 +1,18 @@
 import { addDays, dateRange, weekday, type ISODate } from './dates';
 
-/**
- * Day-capacity booking (e.g. car upholstery).
- *
- * A job needs `jobDays` consecutive WORKING days, starting on the drop-off day.
- * Closed days (weekends, holidays) are skipped, not counted: a 2-day job dropped
- * off on Friday occupies Friday and Monday.
- * Each working day has room for `capacityPerDay` jobs (cars in the shop).
- *
- * This is used to SHOW availability. The database function `create_day_booking`
- * runs the same check inside a locked transaction and has the final word.
- */
-
 export interface ExistingDayBooking {
   startDate: ISODate;
   days: number;
 }
 
 export interface DayCapacityInput {
-  /** First and last date to report on (inclusive). */
   from: ISODate;
   to: ISODate;
   capacityPerDay: number;
-  /** Weekdays the shop is open, 0 = Sunday … 6 = Saturday. */
   openWeekdays: number[];
-  /** Extra closed dates (holidays, vacation). */
   closures?: ISODate[];
-  /** Active bookings (cancelled ones must be filtered out by the caller). */
   bookings: ExistingDayBooking[];
-  /** Working days the NEW job needs. */
   jobDays: number;
-  /** Days with this many free spots or fewer are marked "few". Default 1. */
   fewThreshold?: number;
 }
 
@@ -41,7 +23,6 @@ export interface DayAvailability {
   status: DayStatus;
   used: number;
   free: number;
-  /** True if a job of `jobDays` can be dropped off on this date. */
   canStart: boolean;
 }
 
@@ -53,7 +34,6 @@ export function makeIsOpen(openWeekdays: number[], closures: ISODate[] = []) {
   return (date: ISODate) => open.has(weekday(date)) && !closed.has(date);
 }
 
-/** The working days a job starting on `start` occupies. Empty if `start` is closed. */
 export function occupiedDays(
   start: ISODate,
   days: number,

@@ -1,13 +1,7 @@
 import { z } from 'zod';
 
-/**
- * Everything that makes one business different from another.
- * Stored in `tenants.config` (jsonb) and validated with this schema on every load
- * and on every save from the admin "Brand settings" page.
- */
-
-const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a 6-digit hex colour like #C9955F');
-const weekday = z.number().int().min(0).max(6); // 0 = Sunday
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a 6-digit hex colour like #2563EB');
+const weekday = z.number().int().min(0).max(6);
 
 export const sectionIds = [
   'hero',
@@ -30,14 +24,13 @@ export const themeSchema = z.object({
     text: hex,
     muted: hex,
     primary: hex,
-    /** Text colour on top of `primary` (buttons). */
     primaryText: hex,
     border: hex,
+    ink: hex,
   }),
   radius: z.number().int().min(0).max(32),
   fontHeading: z.string().min(1),
   fontBody: z.string().min(1),
-  /** Optional extra treatment for headings, e.g. barber uses uppercase. */
   headingCase: z.enum(['normal', 'uppercase']).default('normal'),
 });
 export type Theme = z.infer<typeof themeSchema>;
@@ -46,7 +39,6 @@ const dayCapacityBooking = z.object({
   mode: z.literal('day_capacity'),
   capacityPerDay: z.number().int().min(1).max(100),
   openWeekdays: z.array(weekday).min(1),
-  /** Shown to customers, e.g. "08:00". */
   dropOffTime: z.string().regex(/^\d{2}:\d{2}$/).default('08:00'),
   fewThreshold: z.number().int().min(0).default(1),
   maxDaysAhead: z.number().int().min(1).max(365).default(60),
@@ -56,7 +48,6 @@ const timeSlotsBooking = z.object({
   mode: z.literal('time_slots'),
   stepMinutes: z.number().int().min(5).max(120).default(15),
   bufferMinutes: z.number().int().min(0).max(60).default(0),
-  /** Customers cannot book closer than this to now. */
   minNoticeMinutes: z.number().int().min(0).default(60),
   maxDaysAhead: z.number().int().min(1).max(365).default(30),
 });
@@ -69,7 +60,6 @@ export const tenantConfigSchema = z.object({
   preset: z.enum(['car-upholstery', 'barber', 'salon', 'car-wash', 'custom']),
   logo: z
     .object({
-      /** Path in the `branding` storage bucket. */
       path: z.string(),
       alt: z.string(),
     })
@@ -88,7 +78,6 @@ export const tenantConfigSchema = z.object({
     gallery: z.boolean().default(true),
   }),
   sections: z.array(z.enum(sectionIds)).min(1),
-  /** Short texts for the hero; everything longer lives in translations/CMS later. */
   content: z
     .object({
       eyebrow: z.string().default(''),
@@ -116,7 +105,6 @@ export const tenantConfigSchema = z.object({
 
 export type TenantConfig = z.infer<typeof tenantConfigSchema>;
 
-/** Throws a readable error so a broken config fails loudly instead of rendering a broken site. */
 export function parseTenantConfig(raw: unknown, slug = 'unknown'): TenantConfig {
   const result = tenantConfigSchema.safeParse(raw);
   if (!result.success) {

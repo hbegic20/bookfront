@@ -3,7 +3,8 @@
     "book": "Book now",
     "services": "Services",
     "gallery": "Gallery",
-    "contact": "Contact"
+    "contact": "Contact",
+    "bookSlot": "Book a time"
   },
   "booking": {
     "next": "Next",
@@ -55,5 +56,41 @@
       "title": "You are offline",
       "retry": "Try again"
     }
+  },
+  "sections": {
+    "process": "How we work",
+    "services": "Services",
+    "priceList": "Prices",
+    "gallery": "Before and after",
+    "team": "Team",
+    "reviews": "Reviews",
+    "contact": "Contact"
+  },
+  "weekdays": {
+    "0": "Sun",
+    "1": "Mon",
+    "2": "Tue",
+    "3": "Wed",
+    "4": "Thu",
+    "5": "Fri",
+    "6": "Sat"
+  },
+  "footer": {
+    "label": "Site footer",
+    "contact": "Contact",
+    "hours": "Opening hours",
+    "quickLinks": "Quick links",
+    "closed": "closed",
+    "sameNumber": "{apps} on the same number",
+    "viberAndWhatsapp": "Viber and WhatsApp",
+    "map": "How to find us (map)",
+    "followOn": "{name} on {network}",
+    "rights": "© {year} {name}. All rights reserved.",
+    "privacy": "Privacy policy",
+    "terms": "Booking terms"
+  },
+  "platform": {
+    "title": "Booking platform",
+    "body": "Each business has its own page, e.g. /msdesign or /ostrica."
   }
 }

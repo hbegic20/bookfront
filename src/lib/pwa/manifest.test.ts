@@ -12,7 +12,8 @@ describe('buildManifest', () => {
     expect(m.start_url).toBe('/msdesign?source=pwa');
     expect(m.scope).toBe('/msdesign/');
     expect(m.id).toBe('/msdesign');
-    expect(m.theme_color).toBe('#141210');
+    expect(m.theme_color).toBe('#FFFFFF');
+    expect(m.background_color).toBe('#FFFFFF');
     expect(m.shortcuts[0]?.url).toBe('/msdesign/book');
   });
 
@@ -22,7 +23,6 @@ describe('buildManifest', () => {
     expect(m.scope).toBe('/');
     expect(m.id).toBe('/msdesign');
     expect(m.shortcuts[0]?.url).toBe('/book');
-    // Icons always come from the real path, which exists on every host.
     expect(m.icons[0]?.src).toBe('/msdesign/icons/192.png');
   });
 
@@ -42,7 +42,7 @@ describe('buildManifest', () => {
   it('includes a maskable icon for Android', () => {
     const m = buildManifest(ostrica, { slug: 'ostrica', basePath: '/ostrica', kind: 'public' });
     expect(m.icons.filter((i) => i.purpose === 'maskable')).toHaveLength(1);
-    expect(m.background_color).toBe('#F7F7F5');
+    expect(m.background_color).toBe('#FFFFFF');
   });
 });
 

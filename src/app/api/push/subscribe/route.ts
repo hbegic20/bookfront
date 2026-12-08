@@ -1,12 +1,6 @@
 import { z } from 'zod';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
-/**
- * Saves or removes an owner's push subscription.
- * Runs as the signed-in user, so RLS on push_subscriptions makes sure people can
- * only subscribe for tenants they belong to.
- */
-
 const subscribeBody = z.object({
   tenantId: z.string().uuid(),
   subscription: z.object({

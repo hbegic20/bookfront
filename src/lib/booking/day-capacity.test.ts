@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getDayAvailability, makeIsOpen, occupiedDays } from './day-capacity';
 
-// December 2026: Mon 7 … Fri 11, Sat 12, Sun 13, Mon 14
 const MON_TO_FRI = [1, 2, 3, 4, 5];
 const MON_TO_SAT = [1, 2, 3, 4, 5, 6];
 
@@ -40,7 +39,7 @@ describe('getDayAvailability', () => {
     const days = getDayAvailability(base);
     expect(days).toHaveLength(7);
     expect(days.find((d) => d.date === '2026-12-13')?.status).toBe('closed');
-    expect(days.filter((d) => d.status === 'free')).toHaveLength(6); // Mon–Sat, 2 of 2 spots free
+    expect(days.filter((d) => d.status === 'free')).toHaveLength(6);
   });
 
   it('uses the "few" threshold', () => {
@@ -88,11 +87,11 @@ describe('getDayAvailability', () => {
       ],
     });
     const can = Object.fromEntries(days.map((d) => [d.date, d.canStart]));
-    expect(can['2026-12-07']).toBe(true); // 7, 8, 9
-    expect(can['2026-12-08']).toBe(false); // 8, 9, 10 → 10 is full
+    expect(can['2026-12-07']).toBe(true);
+    expect(can['2026-12-08']).toBe(false);
     expect(can['2026-12-09']).toBe(false);
     expect(can['2026-12-10']).toBe(false);
-    expect(can['2026-12-11']).toBe(true); // 11, 12, (13 closed) 14
+    expect(can['2026-12-11']).toBe(true);
   });
 
   it('looks beyond the visible range when checking a long job', () => {
@@ -105,7 +104,6 @@ describe('getDayAvailability', () => {
         { startDate: '2026-12-14', days: 1 },
       ],
     });
-    // Saturday 12 + next open day Monday 14 (full) → cannot start on Saturday
     expect(days.find((d) => d.date === '2026-12-12')?.canStart).toBe(false);
   });
 

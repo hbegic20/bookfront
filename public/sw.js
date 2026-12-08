@@ -1,16 +1,3 @@
-/* Service worker for every tenant and every admin app. Plain JS, no build step.
- *
- * Caching rules (see docs/PWA.md):
- *   - Next static files (/_next/static, hashed)   → cache first
- *   - icons, images, fonts, public storage files  → stale while revalidate
- *   - public pages                                → network first, cached copy when offline
- *   - booking flow, status page, admin pages      → network only, offline page when offline
- *   - API, Supabase REST/RPC/auth, RSC requests   → network only, NEVER cached
- *     (a cached calendar would show days as free that are already full)
- *
- * Bump VERSION when these rules change; old caches are deleted on activate.
- */
-
 const VERSION = 'v1';
 const STATIC_CACHE = `static-${VERSION}`;
 const RUNTIME_CACHE = `runtime-${VERSION}`;
@@ -18,7 +5,6 @@ const PAGES_CACHE = `pages-${VERSION}`;
 const OFFLINE_URL = '/offline';
 const MAX_PAGES = 30;
 
-/** Decide how to handle a request. Exposed on self.__sw for tests. */
 function strategyFor(request) {
   const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;
@@ -28,7 +14,7 @@ function strategyFor(request) {
   if (!sameOrigin) {
     if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') return 'stale-while-revalidate';
     if (url.pathname.startsWith('/storage/v1/object/public/')) return 'stale-while-revalidate';
-    return 'network-only'; // Supabase REST, RPC, auth, anything else
+    return 'network-only';
   }
 
   const path = url.pathname;
@@ -39,7 +25,6 @@ function strategyFor(request) {
   if (/\/icons\/[^/]+\.png$/.test(path) || /\.(png|jpe?g|webp|svg|ico|woff2?)$/.test(path)) return 'stale-while-revalidate';
 
   if (request.mode === 'navigate') {
-    // Fresh data matters here, and admin pages contain customer data: never store them.
     if (path.startsWith('/admin') || /\/(book|status)(\/|$)/.test(path)) return 'network-only-offline';
     return 'network-first';
   }
@@ -120,16 +105,13 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const strategy = strategyFor(event.request);
-  if (strategy === 'network-only') return; // let the browser handle it
+  if (strategy === 'network-only') return;
   if (strategy === 'cache-first') event.respondWith(cacheFirst(event.request));
   else if (strategy === 'stale-while-revalidate') event.respondWith(staleWhileRevalidate(event.request, event));
   else if (strategy === 'network-first') event.respondWith(networkFirst(event.request, event));
   else if (strategy === 'network-only-offline') event.respondWith(networkOnlyOffline(event.request));
 });
 
-/* ---------- Push notifications (owners) ---------- */
-
-/** Payload from src/lib/pwa/notifications.ts: { title, body, url, tag, icon?, badge?, badgeCount? } */
 self.addEventListener('push', (event) => {
   let data = {};
   try {
@@ -137,7 +119,6 @@ self.addEventListener('push', (event) => {
   } catch {
     data = { title: 'Obavještenje', body: event.data ? event.data.text() : '' };
   }
-  // Red number on the app icon (Badging API; also on iPhone once notifications are allowed).
   if (self.navigator && 'setAppBadge' in self.navigator) {
     self.navigator.setAppBadge(typeof data.badgeCount === 'number' ? data.badgeCount : undefined).catch(() => {});
   }
@@ -167,7 +148,6 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-/* Lets an open page tell a waiting worker to take over ("Nova verzija je spremna"). */
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });

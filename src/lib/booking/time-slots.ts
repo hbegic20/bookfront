@@ -1,16 +1,5 @@
 import { formatMinutes } from './dates';
 
-/**
- * Time-slot booking (e.g. barber shop).
- *
- * Works on ONE date at a time. All times are minutes since midnight in the
- * tenant's timezone. Working hours are a list of ranges per staff member, so a
- * lunch break is simply two ranges: 09:00–13:00 and 14:00–20:00.
- *
- * The database has an exclusion constraint on (staff_id, time range), so even if
- * two people pick the same slot at the same moment, only one booking succeeds.
- */
-
 export interface MinuteRange {
   start: number;
   end: number;
@@ -18,7 +7,6 @@ export interface MinuteRange {
 
 export interface StaffDay {
   id: string;
-  /** Working ranges for this date (already resolved from weekday rules and closures). */
   hours: MinuteRange[];
 }
 
@@ -30,20 +18,15 @@ export interface TimeSlotsInput {
   staff: StaffDay[];
   busy: BusyBlock[];
   durationMinutes: number;
-  /** Grid for start times, e.g. 15 or 30. */
   stepMinutes: number;
-  /** Required gap before and after other appointments (cleanup). Default 0. */
   bufferMinutes?: number;
-  /** No slot may start before this (e.g. now + 60 min when the date is today). */
   earliestStart?: number;
-  /** A specific staff id, or "any" / undefined for anyone. */
   staffId?: string;
 }
 
 export interface Slot {
   start: number;
   label: string;
-  /** Staff who are free for this whole slot. */
   staffIds: string[];
 }
 
@@ -98,10 +81,6 @@ export function getTimeSlots(input: TimeSlotsInput): Slot[] {
     .map(([start, staffIds]) => ({ start, label: formatMinutes(start), staffIds }));
 }
 
-/**
- * For "any staff": pick who gets the booking. Spreads work evenly by choosing the
- * person with the fewest booked minutes that day; ties go to list order.
- */
 export function pickStaffForAny(slot: Slot, busy: BusyBlock[]): string | undefined {
   const load = (id: string) =>
     busy.filter((b) => b.staffId === id).reduce((sum, b) => sum + (b.end - b.start), 0);

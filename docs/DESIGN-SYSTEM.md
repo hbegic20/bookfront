@@ -7,21 +7,39 @@ Design canvas (screens for both brands): https://claude.ai/artifact/CRKcFjTc4b6q
 
 ## Tokens (the only things a tenant can change visually)
 
-| Token | CSS variable | Tailwind | M&S design | Oštrica |
-|---|---|---|---|---|
-| Background | `--brand-bg` | `bg-bg` | `#141210` | `#F7F7F5` |
-| Surface (cards) | `--brand-surface` | `bg-surface` | `#1C1916` | `#FFFFFF` |
-| Text | `--brand-fg` | `text-fg` | `#F2EBE1` | `#16181D` |
-| Muted text | `--brand-muted` | `text-muted` | `#A39A8F` | `#5D6168` |
-| Primary (buttons, accents) | `--brand-primary` | `bg-primary` / `text-primary` | `#C9955F` | `#2B59C3` |
-| Text on primary | `--brand-primary-fg` | `text-primary-fg` | `#141210` | `#FFFFFF` |
-| Border | `--brand-border` | `border-border` | `#2F2923` | `#E3E3DE` |
-| Radius | `--brand-radius` | `rounded-brand` | 12px | 6px |
-| Heading font | `--brand-font-heading` | `font-heading` | Space Grotesk | Archivo |
-| Body font | `--brand-font-body` | `font-body` | Inter | Inter |
-| Heading case | `--brand-heading-case` | (applied to h1–h3) | normal | uppercase |
+White + blue. Both presets (car-upholstery and barber) use the same colours and `mode: "light"`;
+they differ in radius, fonts and heading case.
 
-Every pair of text and background colours must reach **4.5:1** contrast (`checkThemeContrast`); both presets pass.
+| Token | CSS variable | Tailwind | M&S design | Oštrica | Use |
+|---|---|---|---|---|---|
+| Background | `--brand-bg` | `bg-bg` | `#FFFFFF` | `#FFFFFF` | page background |
+| Surface | `--brand-surface` | `bg-surface` | `#F5F5F4` | `#F5F5F4` | cards, soft sections, KPI cards |
+| Text | `--brand-fg` | `text-fg` | `#0F172A` | `#0F172A` | body text |
+| Muted text | `--brand-muted` | `text-muted` | `#5F5F5F` | `#5F5F5F` | secondary text |
+| Primary | `--brand-primary` | `bg-primary` / `text-primary` | `#2563EB` | `#2563EB` | buttons, accents, selected states |
+| Text on primary | `--brand-primary-fg` | `text-primary-fg` | `#FFFFFF` | `#FFFFFF` | always white |
+| Border | `--brand-border` | `border-border` | `#E5E5E5` | `#E5E5E5` | borders |
+| Ink | `--brand-ink` | `bg-ink` | `#1E3A8A` | `#1E3A8A` | dark bands: gallery, footer, admin sidebar, hero photo frame |
+| Radius | `--brand-radius` | `rounded-brand` | 12px | 6px | |
+| Heading font | `--brand-font-heading` | `font-heading` | Space Grotesk | Archivo | |
+| Body font | `--brand-font-body` | `font-body` | Inter | Inter | |
+| Heading case | `--brand-heading-case` | (applied to h1–h3) | normal | uppercase | |
+
+Contrast (`checkThemeContrast`, 4.5:1 minimum): text and muted text on bg and surface, primary-fg on
+primary, and **light text on dark bands** (bg on ink). Both presets pass.
+
+### Fixed tokens (same for every tenant, in `src/styles/theme.css`)
+
+| Tailwind | Value | Use |
+|---|---|---|
+| `text-on-ink` | `#DBEAFE` | body text and links on ink. Headings on ink use `text-bg` (white). Never gray on ink. |
+| `bg-primary-soft` | `#EFF6FF` | empty chart track, hover on white buttons |
+| `bg-status-progress-bg` / `text-status-progress-fg` | `#DBEAFE` / `#1E40AF` | status "U radu" |
+| `bg-status-waiting-bg` / `text-status-waiting-fg` | `#F0F0F0` / `#404040` | status "Čeka materijal" |
+| `bg-primary` / `text-primary-fg` | `#2563EB` / `#FFFFFF` | status "Gotovo" |
+| `bg-status-today-bg` / `text-status-today-fg` | `#EFF6FF` / `#1D4ED8` | status "Dolazi danas" |
+
+No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
 
 ## Fixed rules (same for every tenant)
 
@@ -32,15 +50,52 @@ Every pair of text and background colours must reach **4.5:1** contrast (`checkT
 - Icons: one stroke icon set (lucide-react, which ships with shadcn/ui). No emoji in UI.
 - Images: before/after pairs 1:1 halves; gallery uses `next/image`, `object-cover`.
 
+## Public site
+
+- **Header:** white (`bg-bg`), logo mark in primary, nav links `text-fg`, "Rezerviši termin" button `bg-primary text-primary-fg`.
+- **Hero:** label chip above the headline (`bg-primary text-primary-fg`, from `content.eyebrow`); the last words
+  of the headline in `text-primary`; photo frame `bg-ink`.
+- **Kako radimo (process):** full-width band `bg-primary`, white text; numbered circles cycle white (`bg-bg`),
+  `bg-surface`, `bg-ink` (with matching text colour).
+- **Services:** white cards, `border-border`, duration chip, price bold.
+- **Gallery "Prije i poslije":** `bg-ink` section, before/after tiles, text `text-on-ink`, headings white.
+- **Call to action:** rounded box `bg-primary`, white text, a white button (`bg-bg text-primary`) and a white outline button.
+- Section components render with `id="<section id>"` (`services`, `gallery`, …): the footer's quick links point there.
+
+## Footer (`components/layout/site-footer.tsx`, rendered by `[tenant]/layout.tsx`)
+
+- `bg-ink`, text `text-on-ink`, headings white uppercase 13px.
+- Four columns, `repeat(auto-fit, minmax(220px, 1fr))`, stack on phones:
+  1. Brand: logo mark (on-ink version), `content.subheadline`, Facebook/Instagram buttons (44px) from `config.social`, hidden when empty.
+  2. Kontakt: address, phone (`tel:`), "Viber i WhatsApp na isti broj" (from `contact.viber`/`whatsapp`), "Kako do nas (mapa)" (`contact.mapUrl`, else a Google Maps search for the address).
+  3. Radno vrijeme: from `working_hours` (shop rows, else merged staff hours), days with equal hours grouped, closed days "zatvoreno".
+  4. Brzi linkovi: anchors for the tenant's sections + white "Rezerviši termin" button ("Zakaži termin" for `time_slots`).
+- Bottom row with top border: "© <year> <name>. Sva prava zadržana." + Politika privatnosti (`/privacy`) + Uslovi rezervacije (`/terms`).
+
+## Booking flow (phone)
+
+- Header band `bg-primary`; back button white outline; progress bars white, inactive `bg-bg/30`.
+- Selected service/day/time: `border-primary` or `bg-primary text-primary-fg`. Full days greyed (`text-muted`, `bg-surface`) + label "popunjeno".
+
+## Admin
+
+- Sidebar `bg-ink`, links `text-on-ink`, active item `bg-primary text-primary-fg`, count badge `bg-bg text-fg`.
+- KPI cards `bg-surface`; "Novi upiti za ponudu" card `bg-primary text-primary-fg`.
+- Capacity chart: bars `bg-primary`, fully booked day `bg-ink`, empty track `bg-primary-soft`. Legend next to the
+  title (Zauzeto / Puno / Slobodno). A full day is labelled "4/4 · puno": never colour alone.
+- Status labels: see fixed tokens above.
+
 ## App icons (PWA)
 
-- Drawn per tenant by `app/[tenant]/icons/[file]/route.tsx`: brand `primary` background, logo or monogram in `primaryText`.
+- Drawn per tenant by `app/[tenant]/icons/[file]/route.tsx`: `primary` background, logo or monogram in `primaryText` (white).
 - Sizes: 192, 512, maskable 512 (artwork inside the middle 62%, Android crops the rest), 180 for Apple.
-- Admin icons add an "ADMIN" strip in `bg`/`text`, so owners can tell the two apps apart.
+- Admin icons add a white "ADMIN" strip (`primaryText` fill, `primary` letters), so owners can tell the two apps apart.
 - Logos for icons: upload a square PNG (min 512×512, transparent background). SVG works on the website, but PNG renders most reliably in generated icons.
 
 ## Logo
 
-M&S design: "M&S" inside a dashed (stitched) rounded square, wordmark "M&S" + "DESIGN" in spaced capitals.
+M&S design: "M&S" in white on a primary square with a dashed light "stitch" border; wordmark "M&S" + "DESIGN" in spaced capitals.
+On ink the mark is the outline version (stitch + monogram in light colours). Without an uploaded logo,
+`components/brand/logo-mark.tsx` draws this mark from the tenant's monogram.
 Versions on the logo sheet: dark, light, square/round icon, stitched label. Export SVG and upload to the
 `branding` bucket under `<tenant_id>/logo.svg`; set `config.logo.path`.

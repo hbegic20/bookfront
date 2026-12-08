@@ -8,12 +8,6 @@ import { googleFontsHref, themeToCssVars } from '@/lib/theme/theme';
 
 type Props = { params: Promise<{ tenant: string }> };
 
-/**
- * Owners' panel, installable as "<Name> admin".
- * TODO (PLAN week 6): require a Supabase session and membership in tenant_members;
- * redirect to /admin/login otherwise. Until then this layout only sets up brand + PWA.
- * The <PushToggle> goes on the admin settings page and the first-run dashboard card.
- */
 export default async function AdminLayout({ children, params }: Props & { children: ReactNode }) {
   const { tenant: slug } = await params;
   const tenant = await getTenant(slug);

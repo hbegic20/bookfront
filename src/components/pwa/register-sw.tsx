@@ -2,11 +2,6 @@
 
 import { useEffect } from 'react';
 
-/**
- * Registers /sw.js once. Put it in the tenant layout and the admin layout.
- * Skipped in development, where a caching worker makes hot reload confusing.
- * When a new version is waiting, it takes over on the next navigation.
- */
 export function RegisterServiceWorker() {
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;

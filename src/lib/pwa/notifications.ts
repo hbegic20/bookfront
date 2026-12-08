@@ -1,21 +1,13 @@
-/**
- * Texts for push notifications to owners. Pure functions, so they are easy to test
- * and the same wording is used everywhere (push, email subject, admin toast).
- */
-
 export interface PushPayload {
   title: string;
   body: string;
-  /** Where tapping the notification opens. Must be inside the admin app's scope. */
   url: string;
-  /** Same tag replaces the previous notification instead of stacking. */
   tag: string;
 }
 
 const DOW_BS = ['ned', 'pon', 'uto', 'sri', 'čet', 'pet', 'sub'];
 const DOW_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-/** "2026-12-15" → "uto 15. 12." / "Tue 15 Dec"-style short date. */
 export function shortDate(isoDate: string, locale: 'bs' | 'en'): string {
   const d = new Date(`${isoDate}T12:00:00Z`);
   const dow = (locale === 'bs' ? DOW_BS : DOW_EN)[d.getUTCDay()];
@@ -24,7 +16,6 @@ export function shortDate(isoDate: string, locale: 'bs' | 'en'): string {
   return locale === 'bs' ? `${dow} ${day}. ${month}.` : `${dow} ${day}/${month}`;
 }
 
-/** Local date (YYYY-MM-DD) and time (HH:MM) of an instant in the tenant's timezone. */
 export function localParts(instant: Date, timeZone: string): { date: string; time: string } {
   const date = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(instant);
   const time = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(instant);
@@ -62,7 +53,6 @@ export function newBookingNotification(
   };
 }
 
-/** Bosnian plural: 1 slika, 2–4 slike, 5+ slika (21 slika, 22 slike, 12 slika). */
 export function photoWordBs(n: number): string {
   const last = n % 10;
   const lastTwo = n % 100;

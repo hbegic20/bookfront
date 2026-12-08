@@ -9,7 +9,7 @@ describe('installPlatform', () => {
   it('recognises iPhone, iPad (desktop mode) and Android', () => {
     expect(installPlatform(IPHONE, false)).toBe('ios');
     expect(installPlatform(IPAD, false, 5)).toBe('ios');
-    expect(installPlatform(IPAD, false, 0)).toBe('desktop'); // a real Mac
+    expect(installPlatform(IPAD, false, 0)).toBe('desktop');
     expect(installPlatform(ANDROID, false)).toBe('android');
   });
 
@@ -20,7 +20,6 @@ describe('installPlatform', () => {
 
 describe('urlBase64ToUint8Array', () => {
   it('decodes base64url without padding', () => {
-    // "hello?" in base64 is "aGVsbG8/", base64url without padding is "aGVsbG8_"
     expect(Array.from(urlBase64ToUint8Array('aGVsbG8_'))).toEqual([104, 101, 108, 108, 111, 63]);
     expect(Array.from(urlBase64ToUint8Array('AQ'))).toEqual([1]);
   });

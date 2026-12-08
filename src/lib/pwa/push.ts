@@ -3,13 +3,6 @@ import webpush from 'web-push';
 import { createSupabaseAdminClient } from '../supabase/admin';
 import type { PushPayload } from './notifications';
 
-/**
- * Sends a push notification to every owner/staff device subscribed for a tenant.
- * Runs on the server (Netlify Function, Node runtime). Call it with `after()` from a
- * Server Action so the customer's booking response is not delayed.
- * Subscriptions that the push service reports as gone (404/410) are deleted.
- */
-
 let configured = false;
 function configure() {
   if (configured) return;

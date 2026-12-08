@@ -4,7 +4,6 @@ import { tenantBasePath } from '@/lib/tenant/resolve';
 
 const PLATFORM_HOSTS = (process.env.PLATFORM_HOSTS ?? '').split(',').filter(Boolean);
 
-/** /msdesign/manifest.webmanifest: the customer app of one business. */
 export async function GET(request: Request, { params }: { params: Promise<{ tenant: string }> }) {
   const { tenant: slug } = await params;
   const tenant = await getTenant(slug);
@@ -16,7 +15,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ tena
   return Response.json(manifest, {
     headers: {
       'Content-Type': 'application/manifest+json',
-      // Short cache: brand changes in admin should reach phones within the hour.
       'Cache-Control': 'public, max-age=3600',
     },
   });

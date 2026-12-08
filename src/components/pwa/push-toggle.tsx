@@ -2,14 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import { installPlatform, isStandalone, pushSupported, urlBase64ToUint8Array } from '@/lib/pwa/client';
+import { useBrowserValue } from './use-browser-value';
 
-type State = 'loading' | 'unsupported' | 'needs-install' | 'off' | 'on' | 'denied' | 'busy';
+type Support = 'unsupported' | 'needs-install' | 'denied' | 'ok';
+type State = 'loading' | 'off' | 'on' | 'denied' | 'busy';
 
-/**
- * "Uključi obavještenja" for owners in the admin panel.
- * iPhone: push works only inside the installed home-screen app, and the permission
- * request must come from a tap. So on iPhone in Safari we show install steps instead.
- */
+function readSupport(): Support {
+  const platform = installPlatform(navigator.userAgent, isStandalone(), navigator.maxTouchPoints);
+  if (platform === 'ios' && !isStandalone()) return 'needs-install';
+  if (!pushSupported()) return 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+  return 'ok';
+}
+
 export function PushToggle({
   tenantId,
   text,
@@ -24,23 +29,25 @@ export function PushToggle({
     needsInstall: string;
   };
 }) {
+  const support = useBrowserValue<Support | null>(readSupport, null);
   const [state, setState] = useState<State>('loading');
 
   useEffect(() => {
-    const platform = installPlatform(navigator.userAgent, isStandalone(), navigator.maxTouchPoints);
-    if (platform === 'ios' && !isStandalone()) return setState('needs-install');
-    if (!pushSupported()) return setState('unsupported');
-    if (Notification.permission === 'denied') return setState('denied');
+    if (support !== 'ok') return;
+    let cancelled = false;
     navigator.serviceWorker.ready
       .then((reg) => reg.pushManager.getSubscription())
-      .then((sub) => setState(sub ? 'on' : 'off'))
-      .catch(() => setState('off'));
-  }, []);
+      .then((sub) => !cancelled && setState(sub ? 'on' : 'off'))
+      .catch(() => !cancelled && setState('off'));
+    return () => {
+      cancelled = true;
+    };
+  }, [support]);
 
   async function turnOn() {
     setState('busy');
     try {
-      const permission = await Notification.requestPermission(); // must run inside the tap handler
+      const permission = await Notification.requestPermission();
       if (permission !== 'granted') return setState(permission === 'denied' ? 'denied' : 'off');
       const reg = await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.subscribe({
@@ -75,10 +82,11 @@ export function PushToggle({
     setState('off');
   }
 
+  if (support === null) return null;
+  if (support === 'unsupported') return <p className="text-sm text-muted">{text.unsupported}</p>;
+  if (support === 'needs-install') return <p className="text-sm text-muted">{text.needsInstall}</p>;
+  if (support === 'denied' || state === 'denied') return <p className="text-sm text-muted">{text.denied}</p>;
   if (state === 'loading') return null;
-  if (state === 'unsupported') return <p className="text-sm text-muted">{text.unsupported}</p>;
-  if (state === 'needs-install') return <p className="text-sm text-muted">{text.needsInstall}</p>;
-  if (state === 'denied') return <p className="text-sm text-muted">{text.denied}</p>;
 
   const on = state === 'on';
   return (

@@ -3,7 +3,8 @@
     "book": "Rezerviši termin",
     "services": "Usluge",
     "gallery": "Galerija",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "bookSlot": "Zakaži termin"
   },
   "booking": {
     "next": "Dalje",
@@ -55,5 +56,41 @@
       "title": "Nema internet konekcije",
       "retry": "Pokušaj ponovo"
     }
+  },
+  "sections": {
+    "process": "Kako radimo",
+    "services": "Usluge",
+    "priceList": "Cjenovnik",
+    "gallery": "Prije i poslije",
+    "team": "Tim",
+    "reviews": "Utisci",
+    "contact": "Kontakt"
+  },
+  "weekdays": {
+    "0": "Ned",
+    "1": "Pon",
+    "2": "Uto",
+    "3": "Sri",
+    "4": "Čet",
+    "5": "Pet",
+    "6": "Sub"
+  },
+  "footer": {
+    "label": "Podnožje stranice",
+    "contact": "Kontakt",
+    "hours": "Radno vrijeme",
+    "quickLinks": "Brzi linkovi",
+    "closed": "zatvoreno",
+    "sameNumber": "{apps} na isti broj",
+    "viberAndWhatsapp": "Viber i WhatsApp",
+    "map": "Kako do nas (mapa)",
+    "followOn": "{name} na mreži {network}",
+    "rights": "© {year} {name}. Sva prava zadržana.",
+    "privacy": "Politika privatnosti",
+    "terms": "Uslovi rezervacije"
+  },
+  "platform": {
+    "title": "Platforma za rezervacije",
+    "body": "Svaki salon ima svoju stranicu, npr. /msdesign ili /ostrica."
   }
 }

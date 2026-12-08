@@ -7,15 +7,9 @@ import { newBookingNotification, newQuoteNotification } from '@/lib/pwa/notifica
 import { sendPushToTenant } from '@/lib/pwa/push';
 import { getTenant } from '@/lib/tenant/get-tenant';
 
-/**
- * Customer-side booking actions. They call the database RPCs (which do the real
- * availability check) and, once the booking exists, notify the owners by push.
- * `after()` sends the push after the response, so the customer never waits for it.
- */
-
 export type BookingResult =
   | { ok: true; bookingId: string; publicToken: string }
-  | { ok: false; error: string /* key in messages/*.json → errors.* */ };
+  | { ok: false; error: string };
 
 const KNOWN_ERRORS = [
   'day_full',
@@ -158,7 +152,6 @@ const quoteInput = z.object({
   slug: z.string(),
   vehicle: z.string().max(200).default(''),
   message: z.string().max(2000).default(''),
-  /** Paths already uploaded to quote-photos/<tenant_id>/... from the browser */
   photoPaths: z.array(z.string()).max(5).default([]),
   ...customer,
 });

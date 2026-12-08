@@ -2,21 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { dismissInstallCard, installCardDismissed, installPlatform, isStandalone, type InstallPlatform } from '@/lib/pwa/client';
+import { useBrowserValue } from './use-browser-value';
 
-/** Chrome/Edge/Samsung Internet event, not in the TS DOM types yet. */
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-/**
- * "Dodaj na početni ekran" card.
- * - Android: our own button that opens the browser's install dialog.
- * - iPhone/iPad: Safari has no install dialog, so we show the two steps (Share → Add to Home Screen).
- * - Desktop and already-installed: nothing.
- * Shown after a visit has some intent (prop `when`), never on first paint, and hidden for 14 days after "Ne sada".
- * Copy comes from props so it can go through next-intl.
- */
 export function InstallPrompt({
   appName,
   iconSrc,
@@ -24,7 +16,6 @@ export function InstallPrompt({
   text,
 }: {
   appName: string;
-  /** e.g. "/msdesign/icons/192.png" (iconPath from lib/pwa/manifest) */
   iconSrc: string;
   when?: boolean;
   text: {
@@ -36,18 +27,21 @@ export function InstallPrompt({
     iosStep2: string;
   };
 }) {
-  const [platform, setPlatform] = useState<InstallPlatform | null>(null);
+  const platform = useBrowserValue<InstallPlatform | null>(
+    () => installPlatform(navigator.userAgent, isStandalone(), navigator.maxTouchPoints),
+    null,
+  );
+  const dismissed = useBrowserValue(() => installCardDismissed(), true);
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
-  const [hidden, setHidden] = useState(true);
+  const [closed, setClosed] = useState(false);
+  const hidden = dismissed || closed;
 
   useEffect(() => {
-    setPlatform(installPlatform(navigator.userAgent, isStandalone(), navigator.maxTouchPoints));
-    setHidden(installCardDismissed());
     const onPrompt = (e: Event) => {
-      e.preventDefault(); // keep the browser's mini-infobar away; we show our own card
+      e.preventDefault();
       setDeferred(e as BeforeInstallPromptEvent);
     };
-    const onInstalled = () => setHidden(true);
+    const onInstalled = () => setClosed(true);
     window.addEventListener('beforeinstallprompt', onPrompt);
     window.addEventListener('appinstalled', onInstalled);
     return () => {
@@ -61,7 +55,7 @@ export function InstallPrompt({
 
   const close = () => {
     dismissInstallCard();
-    setHidden(true);
+    setClosed(true);
   };
 
   const install = async () => {
@@ -69,7 +63,7 @@ export function InstallPrompt({
     await deferred.prompt();
     await deferred.userChoice;
     setDeferred(null);
-    setHidden(true);
+    setClosed(true);
   };
 
   return (

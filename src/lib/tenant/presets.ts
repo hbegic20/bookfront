@@ -1,22 +1,15 @@
 import type { TenantConfig } from './schema';
 
-/**
- * Starting points for new businesses. The onboarding wizard copies a preset,
- * then the owner changes name, logo, colours and services.
- * Services are created as rows in `services`, not stored in config.
- */
-
 export interface PresetService {
   name: string;
   description: string;
-  durationMinutes?: number; // time_slots
-  durationDays?: number; // day_capacity
+  durationMinutes?: number;
+  durationDays?: number;
 }
 
 export interface Preset {
   config: Omit<TenantConfig, 'name' | 'logo' | 'contact' | 'social'>;
   services: PresetService[];
-  /** Suggested default staff for time-slot businesses. */
   staffCount: number;
 }
 
@@ -24,15 +17,16 @@ export const carUpholstery: Preset = {
   config: {
     preset: 'car-upholstery',
     theme: {
-      mode: 'dark',
+      mode: 'light',
       colors: {
-        bg: '#141210',
-        surface: '#1C1916',
-        text: '#F2EBE1',
-        muted: '#A39A8F',
-        primary: '#C9955F',
-        primaryText: '#141210',
-        border: '#2F2923',
+        bg: '#FFFFFF',
+        surface: '#F5F5F4',
+        text: '#0F172A',
+        muted: '#5F5F5F',
+        primary: '#2563EB',
+        primaryText: '#FFFFFF',
+        border: '#E5E5E5',
+        ink: '#1E3A8A',
       },
       radius: 12,
       fontHeading: 'Space Grotesk',
@@ -74,13 +68,14 @@ export const barber: Preset = {
     theme: {
       mode: 'light',
       colors: {
-        bg: '#F7F7F5',
-        surface: '#FFFFFF',
-        text: '#16181D',
-        muted: '#5D6168',
-        primary: '#2B59C3',
+        bg: '#FFFFFF',
+        surface: '#F5F5F4',
+        text: '#0F172A',
+        muted: '#5F5F5F',
+        primary: '#2563EB',
         primaryText: '#FFFFFF',
-        border: '#E3E3DE',
+        border: '#E5E5E5',
+        ink: '#1E3A8A',
       },
       radius: 6,
       fontHeading: 'Archivo',

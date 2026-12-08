@@ -3,10 +3,6 @@ import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
-/**
- * Loads public/sw.js in a fake worker scope and checks the caching rules.
- * These rules decide whether customers ever see stale availability, so they are worth a test.
- */
 type Strategy = 'network-only' | 'cache-first' | 'stale-while-revalidate' | 'network-first' | 'network-only-offline';
 
 const listeners: Record<string, unknown> = {};

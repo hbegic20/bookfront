@@ -20,15 +20,22 @@ describe('preset themes', () => {
     const issues = checkThemeContrast(bad);
     expect(issues.map((i) => i.pair)).toContain('muted text on background');
   });
+
+  it('flags light text on an ink colour that is too light', () => {
+    const bad = { ...barber.config.theme, colors: { ...barber.config.theme.colors, ink: '#93C5FD' } };
+    expect(checkThemeContrast(bad).map((i) => i.pair)).toContain('light text on dark bands');
+  });
 });
 
 describe('themeToCssVars', () => {
   it('maps colours, radius and fonts to --brand-* variables', () => {
     const vars = themeToCssVars(carUpholstery.config.theme);
-    expect(vars['--brand-primary']).toBe('#C9955F');
+    expect(vars['--brand-primary']).toBe('#2563EB');
+    expect(vars['--brand-ink']).toBe('#1E3A8A');
+    expect(vars['--brand-bg']).toBe('#FFFFFF');
     expect(vars['--brand-radius']).toBe('12px');
     expect(vars['--brand-font-heading']).toBe("'Space Grotesk', system-ui, sans-serif");
-    expect(vars['color-scheme']).toBe('dark');
+    expect(vars['color-scheme']).toBe('light');
   });
 
   it('builds one Google Fonts URL with both families', () => {

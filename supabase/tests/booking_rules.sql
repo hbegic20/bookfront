@@ -1,7 +1,3 @@
--- Booking rules, checked against the real database. Runs after `supabase db reset` (needs seed.sql).
--- Everything happens in one transaction that is rolled back, so it leaves no data behind.
--- Run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/booking_rules.sql
-
 begin;
 set local role anon;
 
