@@ -1,3 +1,4 @@
+import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isPlatformHost, normalizeHost, rewritePathForDomain } from './lib/tenant/resolve';
 
@@ -26,7 +27,28 @@ async function slugForDomain(domain: string): Promise<string | null> {
   return slug;
 }
 
+async function refreshSession(request: NextRequest): Promise<NextResponse> {
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
+    },
+  });
+  await supabase.auth.getUser();
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
+  const first = request.nextUrl.pathname.split('/')[1];
+  if (first === 'admin' || first === 'auth') return refreshSession(request);
+
   const host = request.headers.get('host');
   if (!host || isPlatformHost(host, PLATFORM_HOSTS)) return NextResponse.next();
 

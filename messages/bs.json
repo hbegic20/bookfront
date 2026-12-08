@@ -227,5 +227,74 @@
     "done": "Upit je poslan",
     "doneBody": "Javit ćemo vam se s cijenom na {phone}.",
     "link": "Niste sigurni šta treba? Pošaljite fotografije za ponudu."
+  },
+  "admin": {
+    "login": {
+      "title": "Prijava u admin panel",
+      "intro": "Upišite email s kojim ste registrovani. Poslat ćemo vam kod za prijavu.",
+      "email": "Email",
+      "sendCode": "Pošalji kod",
+      "sending": "Šaljem…",
+      "codeSent": "Ako je {email} registrovan, poslali smo kod. Provjerite inbox i spam.",
+      "code": "Kod iz emaila",
+      "codeHint": "Možete i otvoriti link iz emaila na ovom uređaju.",
+      "verify": "Prijava",
+      "verifying": "Provjeravam…",
+      "resend": "Pošalji novi kod",
+      "changeEmail": "Drugi email",
+      "invalidCode": "Kod nije ispravan ili je istekao. Pošaljite novi.",
+      "rateLimited": "Previše pokušaja. Sačekajte minutu pa pokušajte ponovo.",
+      "linkFailed": "Link nije uspio (možda je otvoren u drugom pregledniku). Upišite kod iz emaila.",
+      "noAccess": "Ovaj račun nema pristup nijednom salonu.",
+      "chooseTenant": "Izaberite salon"
+    },
+    "nav": {
+      "overview": "Pregled",
+      "publicSite": "Javna stranica",
+      "signOut": "Odjava",
+      "menu": "Admin navigacija"
+    },
+    "dashboard": {
+      "title": "Pregled",
+      "today": "Danas je {date}",
+      "kpi": {
+        "arrivingToday": "Dolazi danas",
+        "inProgress": "U radu",
+        "ready": "Gotovo, čeka preuzimanje",
+        "newQuotes": "Novi upiti za ponudu",
+        "appointmentsToday": "Termina danas",
+        "appointmentsWeek": "Termina ove sedmice"
+      },
+      "capacity": "Zauzetost ove sedmice",
+      "legend": {
+        "busy": "Zauzeto",
+        "full": "Puno",
+        "free": "Slobodno"
+      },
+      "dayValue": "{used}/{capacity}",
+      "dayFull": "{used}/{capacity} · puno",
+      "closed": "ne radi",
+      "arrivals": "Dolaze danas",
+      "jobs": "Poslovi u toku",
+      "schedule": "Raspored danas",
+      "quotes": "Novi upiti",
+      "emptyArrivals": "Danas niko ne dolazi.",
+      "emptyJobs": "Nema poslova u toku.",
+      "emptySchedule": "Danas nema termina.",
+      "emptyQuotes": "Nema novih upita.",
+      "days": "{count, plural, one {# dan} few {# dana} other {# dana}}",
+      "photos": "{count, plural, one {# fotografija} few {# fotografije} other {# fotografija}}",
+      "call": "Pozovi {name}"
+    },
+    "status": {
+      "pending": "Na čekanju",
+      "confirmed": "Potvrđeno",
+      "in_progress": "U radu",
+      "ready": "Gotovo",
+      "completed": "Završeno",
+      "cancelled": "Otkazano",
+      "no_show": "Nije došao",
+      "arrivingToday": "Dolazi danas"
+    }
   }
 }

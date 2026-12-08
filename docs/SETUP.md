@@ -67,6 +67,20 @@ npm run dev
 Open http://localhost:3000/msdesign and http://localhost:3000/ostrica: two different brands
 from one codebase (once the section components from week 5 exist; until then the layout applies the theme).
 
+## 4b. Admin login
+
+Owners sign in at `/admin/login` with a 6-digit code from email (the email also has a link). Self sign-up is
+off, so add each owner once:
+
+```bash
+npm run member:add -- owner@example.com msdesign        # role owner (default)
+npm run member:add -- frizer@example.com ostrica staff
+```
+
+This needs `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (from `npx supabase status`). Locally, emails land in
+Mailpit at http://127.0.0.1:54324. A code works everywhere, including the installed iPhone admin app, where an
+email link would open in Safari instead of the app.
+
 ## 5. Hosted database
 
 ```bash
@@ -76,6 +90,13 @@ npx supabase db push     # applies migrations to the hosted project
 ```
 
 Run `seed.sql` only on a dev/demo project, never on production with real customers.
+
+Auth settings in `supabase/config.jsonc` apply only locally. In the hosted project (Dashboard → Authentication) set:
+
+- **Sign In / Providers:** turn off "Allow new users to sign up".
+- **URL Configuration:** Site URL = your Netlify URL; Redirect URLs = `https://<your-host>/**` (and each custom domain).
+- **Emails → Magic Link:** subject and body from `supabase/templates/magic-link.html` (it must contain `{{ .Token }}`).
+- **SMTP:** connect a real email provider (Resend) before launch; the built-in sender is heavily rate limited.
 
 ## 6. Netlify
 

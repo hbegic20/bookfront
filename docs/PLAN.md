@@ -34,8 +34,8 @@ About 10 weeks part-time. One PR per checkbox. Tick boxes as you go.
 - [ ] next-intl: `bs` + `en`
 
 ## Week 6: Admin panel
-- [ ] Supabase Auth login (email magic link), `tenant_members` roles
-- [ ] Dashboard: today, capacity this week, jobs in progress, new quotes
+- [x] Supabase Auth login (email code + link), `tenant_members` roles
+- [x] Dashboard: today, capacity this week, jobs in progress, new quotes
 - [ ] Calendar view; change booking status (pending → confirmed → in_progress → ready → completed)
 - [ ] Reply to a quote (price + days) → customer gets a booking link
 - [ ] **Brand settings**: logo upload, colours, fonts, live preview (+ preview of the app icon, normal and maskable)

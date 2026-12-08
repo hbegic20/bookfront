@@ -1,23 +1,43 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { AdminShell } from '@/components/admin/admin-shell';
 import { RegisterServiceWorker } from '@/components/pwa/register-sw';
 import { iconPath } from '@/lib/pwa/manifest';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { googleFontsHref, themeToCssVars } from '@/lib/theme/theme';
 
 type Props = { params: Promise<{ tenant: string }> };
+
+export const instant = false;
 
 export default async function AdminLayout({ children, params }: Props & { children: ReactNode }) {
   const { tenant: slug } = await params;
   const tenant = await getTenant(slug);
   if (!tenant) notFound();
 
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(`/admin/login?next=${encodeURIComponent(`/admin/${slug}`)}`);
+
+  const { data: membership } = await supabase
+    .from('tenant_members')
+    .select('role')
+    .eq('tenant_id', tenant.id)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (!membership) notFound();
+
   return (
     <>
       <link rel="stylesheet" href={googleFontsHref(tenant.config.theme)} />
       <div style={themeToCssVars(tenant.config.theme) as CSSProperties} className="min-h-dvh bg-bg font-body text-fg">
-        {children}
+        <AdminShell slug={slug} config={tenant.config} userEmail={user.email ?? ''}>
+          {children}
+        </AdminShell>
       </div>
       <RegisterServiceWorker />
     </>

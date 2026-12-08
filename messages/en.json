@@ -227,5 +227,74 @@
     "done": "Request sent",
     "doneBody": "We will call you on {phone} with a price.",
     "link": "Not sure what you need? Send photos for a quote."
+  },
+  "admin": {
+    "login": {
+      "title": "Sign in to the admin panel",
+      "intro": "Enter the email you are registered with. We will send you a sign-in code.",
+      "email": "Email",
+      "sendCode": "Send code",
+      "sending": "Sending…",
+      "codeSent": "If {email} is registered, we sent a code. Check your inbox and spam.",
+      "code": "Code from the email",
+      "codeHint": "You can also open the link from the email on this device.",
+      "verify": "Sign in",
+      "verifying": "Checking…",
+      "resend": "Send a new code",
+      "changeEmail": "Use another email",
+      "invalidCode": "The code is wrong or expired. Send a new one.",
+      "rateLimited": "Too many attempts. Wait a minute and try again.",
+      "linkFailed": "The link did not work (maybe it opened in another browser). Enter the code from the email.",
+      "noAccess": "This account has no access to any business.",
+      "chooseTenant": "Choose a business"
+    },
+    "nav": {
+      "overview": "Overview",
+      "publicSite": "Public site",
+      "signOut": "Sign out",
+      "menu": "Admin navigation"
+    },
+    "dashboard": {
+      "title": "Overview",
+      "today": "Today is {date}",
+      "kpi": {
+        "arrivingToday": "Arriving today",
+        "inProgress": "In progress",
+        "ready": "Ready for pickup",
+        "newQuotes": "New quote requests",
+        "appointmentsToday": "Appointments today",
+        "appointmentsWeek": "Appointments this week"
+      },
+      "capacity": "Capacity this week",
+      "legend": {
+        "busy": "Booked",
+        "full": "Full",
+        "free": "Free"
+      },
+      "dayValue": "{used}/{capacity}",
+      "dayFull": "{used}/{capacity} · full",
+      "closed": "closed",
+      "arrivals": "Arriving today",
+      "jobs": "Jobs in progress",
+      "schedule": "Today’s schedule",
+      "quotes": "New quote requests",
+      "emptyArrivals": "Nobody is arriving today.",
+      "emptyJobs": "No jobs in progress.",
+      "emptySchedule": "No appointments today.",
+      "emptyQuotes": "No new quote requests.",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "photos": "{count, plural, one {# photo} other {# photos}}",
+      "call": "Call {name}"
+    },
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "in_progress": "In progress",
+      "ready": "Ready",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "no_show": "No-show",
+      "arrivingToday": "Arriving today"
+    }
   }
 }
