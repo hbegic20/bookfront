@@ -31,11 +31,21 @@ export default async function AdminLayout({ children, params }: Props & { childr
     .maybeSingle();
   if (!membership) notFound();
 
+  const newQuotes = tenant.config.features.quoteRequests
+    ? ((
+        await supabase
+          .from('quote_requests')
+          .select('id', { count: 'exact', head: true })
+          .eq('tenant_id', tenant.id)
+          .eq('status', 'new')
+      ).count ?? 0)
+    : null;
+
   return (
     <>
       <link rel="stylesheet" href={googleFontsHref(tenant.config.theme)} />
       <div style={themeToCssVars(tenant.config.theme) as CSSProperties} className="min-h-dvh bg-bg font-body text-fg">
-        <AdminShell slug={slug} config={tenant.config} userEmail={user.email ?? ''}>
+        <AdminShell slug={slug} config={tenant.config} userEmail={user.email ?? ''} newQuotes={newQuotes}>
           {children}
         </AdminShell>
       </div>

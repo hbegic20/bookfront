@@ -7,6 +7,7 @@ export interface NavItem {
   label: string;
   match: 'exact' | 'prefix';
   also?: string[];
+  badge?: number;
 }
 
 export function AdminNav({ items, publicHref, publicLabel }: { items: NavItem[]; publicHref: string; publicLabel: string }) {
@@ -29,7 +30,12 @@ export function AdminNav({ items, publicHref, publicLabel }: { items: NavItem[];
                 active ? 'bg-primary text-primary-fg' : 'hover:bg-bg/10 hover:text-bg'
               }`}
             >
-              {item.label}
+              <span className="flex-1">{item.label}</span>
+              {item.badge ? (
+                <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-bg px-2 py-0.5 text-[13px] font-bold text-fg tabular-nums">
+                  {item.badge}
+                </span>
+              ) : null}
             </a>
           </li>
         );

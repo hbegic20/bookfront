@@ -30,6 +30,7 @@ export default async function Dashboard({ params }: { params: Promise<{ tenant: 
         {quotes.map((q) => (
           <Row
             key={q.id}
+            href={`/admin/${slug}/quotes/${q.id}`}
             title={`${q.customer}${q.vehicle ? ` · ${q.vehicle}` : ''}`}
             detail={[dates.stamp(q.createdAt), q.photos ? t('photos', { count: q.photos }) : '', q.message].filter(Boolean).join(' · ')}
             phone={q.phone}

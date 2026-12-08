@@ -23,7 +23,13 @@ export type PriceLabel =
 
 export function priceLabel(priceFrom: number | null, priceTo: number | null, currency: string, locale: string): PriceLabel {
   if (priceFrom === null) return { kind: 'onRequest' };
-  const fmt = new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const fractions = [priceFrom, priceTo ?? priceFrom].every(Number.isInteger) ? 0 : 2;
+  const fmt = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: fractions,
+    maximumFractionDigits: 2,
+  });
   if (priceTo === null) return { kind: 'from', price: fmt.format(priceFrom) };
   if (priceTo === priceFrom) return { kind: 'exact', price: fmt.format(priceFrom) };
   return { kind: 'range', from: fmt.format(priceFrom), to: fmt.format(priceTo) };

@@ -9,8 +9,10 @@ export async function AdminShell({
   slug,
   config,
   userEmail,
+  newQuotes,
   children,
 }: {
+  newQuotes: number | null;
   slug: string;
   config: TenantConfig;
   userEmail: string;
@@ -32,6 +34,9 @@ export async function AdminShell({
             items={[
               { href: `/admin/${slug}`, label: t('overview'), match: 'exact' },
               { href: `/admin/${slug}/calendar`, label: t('calendar'), match: 'prefix', also: [`/admin/${slug}/bookings`] },
+              ...(newQuotes === null
+                ? []
+                : [{ href: `/admin/${slug}/quotes`, label: t('quotes'), match: 'prefix' as const, badge: newQuotes }]),
             ]}
             publicHref={`/${slug}`}
             publicLabel={t('publicSite')}

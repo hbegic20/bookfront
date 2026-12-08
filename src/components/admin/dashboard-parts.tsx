@@ -13,7 +13,7 @@ export function KpiCard({ value, label, highlight = false }: { value: number; la
 export function Panel({ title, empty, children }: { title: ReactNode; empty: string; children: ReactNode[] }) {
   return (
     <section>
-      <h2 className="mb-3 text-lg font-semibold">{title}</h2>
+      {title ? <h2 className="mb-3 text-lg font-semibold">{title}</h2> : null}
       {children.length === 0 ? (
         <p className="rounded-brand border border-dashed border-border px-4 py-6 text-center text-muted">{empty}</p>
       ) : (

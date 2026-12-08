@@ -72,7 +72,10 @@
     "quotes_disabled": "Quote requests are not available right now. Please call us.",
     "invalid_photo_path": "A photo did not upload. Please try again.",
     "too_many_photos": "You can send at most 5 photos.",
-    "photo_upload": "A photo did not upload. Check your connection and try again."
+    "photo_upload": "A photo did not upload. Check your connection and try again.",
+    "quote_not_found": "Offer not found.",
+    "quote_not_open": "This offer is no longer active.",
+    "invalid_days": "The number of days is not valid."
   },
   "pwa": {
     "install": {
@@ -254,7 +257,8 @@
       "publicSite": "Public site",
       "signOut": "Sign out",
       "menu": "Admin navigation",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "quotes": "Quotes"
     },
     "dashboard": {
       "title": "Overview",
@@ -330,6 +334,67 @@
       "save": "Save note",
       "saved": "Saved.",
       "freesSpot": "Cancelled bookings and no-shows do not take a spot."
+    },
+    "quotes": {
+      "title": "Quote requests",
+      "tabs": {
+        "new": "New",
+        "quoted": "Offer sent",
+        "accepted": "Accepted",
+        "declined": "Declined"
+      },
+      "status": {
+        "new": "New",
+        "quoted": "Offer sent",
+        "accepted": "Accepted",
+        "declined": "Declined"
+      },
+      "empty": "No quote requests.",
+      "back": "Back to quotes",
+      "vehicle": "Vehicle",
+      "message": "Description",
+      "phone": "Phone",
+      "email": "Email",
+      "received": "Received",
+      "photos": "Photos",
+      "noPhotos": "The customer sent no photos.",
+      "openPhoto": "Open photo {n} full size",
+      "reply": "Offer",
+      "replyHint": "The customer gets a link that shows the offer and lets them pick the drop-off day.",
+      "service": "Service",
+      "price": "Price ({currency})",
+      "days": "Number of days",
+      "saveOffer": "Save offer",
+      "updateOffer": "Change offer",
+      "decline": "Decline request",
+      "reopen": "Move back to new",
+      "offerReady": "The offer is ready. Send the link to the customer:",
+      "shareText": "Hello {name}, our offer for {what}: {service}, {price}, {days}. Pick the day you bring the car: {link}",
+      "yourCar": "your car",
+      "viber": "Send on Viber",
+      "whatsapp": "Send on WhatsApp",
+      "sms": "Send SMS",
+      "copy": "Copy message",
+      "copied": "Copied",
+      "acceptedInfo": "The customer booked {date}.",
+      "openBooking": "Open booking",
+      "declinedInfo": "The request was declined.",
+      "invalid": "Check the price and number of days."
     }
+  },
+  "offer": {
+    "title": "Your offer",
+    "greeting": "Hello {name}, here is our offer for {what}.",
+    "yourCar": "your car",
+    "service": "Service",
+    "price": "Price",
+    "days": "Duration",
+    "pickDay": "Pick the day you bring the car",
+    "confirm": "Confirm {date}",
+    "pickFirst": "Pick a day",
+    "done": "Your day is booked",
+    "doneBody": "We expect you on {date} by {time}.",
+    "accepted": "You already booked: {date}.",
+    "closed": "This offer is no longer active. Please call us."
   }
 }

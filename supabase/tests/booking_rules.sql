@@ -1,4 +1,11 @@
 begin;
+
+insert into public.customers (id, tenant_id, name, phone)
+values ('d1000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'Quote Test', '061777777');
+insert into public.quote_requests (tenant_id, customer_id, status, service_id, quoted_price, quoted_days, public_token)
+values ('11111111-1111-4111-8111-111111111111', 'd1000000-0000-4000-8000-000000000001', 'quoted',
+        'a1000000-0000-4000-8000-000000000002', 450, 2, 'e1000000-0000-4000-8000-000000000001');
+
 set local role anon;
 
 do $$
@@ -65,6 +72,30 @@ begin
     raise exception 'FAIL: photo from another tenant folder was accepted';
   exception when others then
     if sqlerrm <> 'invalid_photo_path' then raise exception 'FAIL: expected invalid_photo_path, got %', sqlerrm; end if;
+  end;
+
+  -- 7. Booking from a quote uses the quoted days, and the link works only once
+  select quoted_days into n from public.get_quote_offer('e1000000-0000-4000-8000-000000000001');
+  if n <> 2 then raise exception 'FAIL: expected a 2-day offer, got %', n; end if;
+  perform public.create_day_booking_from_quote('e1000000-0000-4000-8000-000000000001', wed + 1);
+  select used into n from public.get_day_usage('msdesign', wed + 2, wed + 2);
+  if n <> 1 then raise exception 'FAIL: quoted job should also occupy the next day, usage %', n; end if;
+  if (select status from public.get_quote_offer('e1000000-0000-4000-8000-000000000001')) <> 'accepted' then
+    raise exception 'FAIL: quote was not marked accepted';
+  end if;
+  begin
+    perform public.create_day_booking_from_quote('e1000000-0000-4000-8000-000000000001', wed + 1);
+    raise exception 'FAIL: a quote link was used twice';
+  exception when others then
+    if sqlerrm <> 'quote_not_open' then raise exception 'FAIL: expected quote_not_open, got %', sqlerrm; end if;
+  end;
+
+  -- 8. The internal booking helper is not callable by the public
+  begin
+    perform public.insert_day_booking('11111111-1111-4111-8111-111111111111', headliner,
+      'd1000000-0000-4000-8000-000000000001', wed + 1, 1, null, '');
+    raise exception 'FAIL: anon could call insert_day_booking';
+  exception when insufficient_privilege then null;
   end;
 
   raise notice 'All booking rules passed';

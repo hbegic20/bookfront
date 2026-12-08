@@ -23,6 +23,9 @@ const KNOWN_ERRORS = [
   'quotes_disabled',
   'invalid_photo_path',
   'too_many_photos',
+  'quote_not_found',
+  'quote_not_open',
+  'invalid_days',
 ];
 
 function errorKey(message: string | undefined): string {
@@ -193,4 +196,47 @@ export async function createQuoteRequestAction(
   });
 
   return { ok: true, quoteId };
+}
+
+const fromQuoteInput = z.object({
+  slug: z.string(),
+  token: z.string().uuid(),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
+export async function createBookingFromQuoteAction(input: z.infer<typeof fromQuoteInput>): Promise<BookingResult> {
+  const parsed = fromQuoteInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: 'generic' };
+  const v = parsed.data;
+
+  const db = anon();
+  const { data, error } = await db
+    .rpc('create_day_booking_from_quote', { p_token: v.token, p_start_date: v.startDate })
+    .single<{ booking_id: string; booking_token: string }>();
+  if (error || !data) return { ok: false, error: errorKey(error?.message) };
+
+  after(async () => {
+    const tenant = await getTenant(v.slug);
+    if (!tenant) return;
+    const { data: offer } = await db
+      .rpc('get_quote_offer', { p_token: v.token })
+      .single<{ service_name: string; quoted_days: number; customer_name: string }>();
+    await sendPushToTenant(
+      tenant.id,
+      tenant.slug,
+      newBookingNotification({
+        mode: 'day_capacity',
+        slug: tenant.slug,
+        customerName: offer?.customer_name ?? '',
+        serviceName: offer?.service_name ?? '',
+        startDate: v.startDate,
+        days: offer?.quoted_days ?? 1,
+        timezone: tenant.config.timezone,
+        locale: tenant.config.defaultLocale,
+        bookingId: data.booking_id,
+      }),
+    ).catch((err) => console.error('Push after quote booking failed', err));
+  });
+
+  return { ok: true, bookingId: data.booking_id, publicToken: data.booking_token };
 }

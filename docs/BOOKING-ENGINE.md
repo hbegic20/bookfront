@@ -27,6 +27,14 @@ and inserts. Two customers racing for the last spot are served one after the oth
 Database: the `no_overlapping_slots` exclusion constraint (btree_gist) makes overlapping bookings
 for the same staff member impossible. `create_slot_booking` turns that into `slot_taken`.
 
+## Quotes → bookings
+
+The owner replies to a quote with a service, price and number of days (`quote_requests.status = quoted`). The
+customer opens `/<slug>/offer/<public_token>` (`get_quote_offer`) and picks a drop-off day;
+`create_day_booking_from_quote` books it with the quoted days and price and marks the quote `accepted`, so a link
+works once. Both booking functions use the internal `insert_day_booking` (capacity check + insert), which the
+public cannot call. Until email/SMS exist (week 8), the owner sends the link with the Viber/WhatsApp/SMS buttons.
+
 ## Error codes from the RPCs (map these to translated messages)
 
 | Code | Meaning for the customer |
@@ -39,6 +47,7 @@ for the same staff member impossible. `create_slot_booking` turns that into `slo
 | `date_out_of_range` | Too far ahead or in the past |
 | `invalid_name`, `invalid_phone` | Form validation |
 | `quotes_disabled`, `invalid_photo_path`, `too_many_photos` | Quote request problems |
+| `quote_not_found`, `quote_not_open`, `invalid_days` | Offer link problems (already used, declined, bad data) |
 
 ## Adding a new mode later
 

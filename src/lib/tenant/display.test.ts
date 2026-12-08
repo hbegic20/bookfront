@@ -22,6 +22,7 @@ describe('priceLabel', () => {
     expect(priceLabel(30, null, 'BAM', 'bs')).toEqual({ kind: 'from', price: '30\u00a0KM' });
     expect(priceLabel(150, 300, 'BAM', 'bs')).toEqual({ kind: 'range', from: '150\u00a0KM', to: '300\u00a0KM' });
     expect(priceLabel(null, null, 'BAM', 'bs')).toEqual({ kind: 'onRequest' });
+    expect(priceLabel(450.5, 450.5, 'BAM', 'bs')).toEqual({ kind: 'exact', price: '450,50\u00a0KM' });
   });
 });
 

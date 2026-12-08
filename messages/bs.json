@@ -72,7 +72,10 @@
     "quotes_disabled": "Upiti trenutno nisu dostupni. Nazovite nas.",
     "invalid_photo_path": "Fotografija se nije poslala. Pokušajte ponovo.",
     "too_many_photos": "Možete poslati najviše 5 fotografija.",
-    "photo_upload": "Fotografija se nije poslala. Provjerite internet i pokušajte ponovo."
+    "photo_upload": "Fotografija se nije poslala. Provjerite internet i pokušajte ponovo.",
+    "quote_not_found": "Ponuda nije pronađena.",
+    "quote_not_open": "Ova ponuda više nije aktivna.",
+    "invalid_days": "Broj dana nije ispravan."
   },
   "pwa": {
     "install": {
@@ -254,7 +257,8 @@
       "publicSite": "Javna stranica",
       "signOut": "Odjava",
       "menu": "Admin navigacija",
-      "calendar": "Kalendar"
+      "calendar": "Kalendar",
+      "quotes": "Upiti"
     },
     "dashboard": {
       "title": "Pregled",
@@ -330,6 +334,67 @@
       "save": "Sačuvaj napomenu",
       "saved": "Sačuvano.",
       "freesSpot": "Otkazane rezervacije i oni koji nisu došli ne zauzimaju mjesto."
+    },
+    "quotes": {
+      "title": "Upiti za ponudu",
+      "tabs": {
+        "new": "Novi",
+        "quoted": "Ponuda poslana",
+        "accepted": "Prihvaćeni",
+        "declined": "Odbijeni"
+      },
+      "status": {
+        "new": "Novi",
+        "quoted": "Ponuda poslana",
+        "accepted": "Prihvaćeno",
+        "declined": "Odbijeno"
+      },
+      "empty": "Nema upita.",
+      "back": "Nazad na upite",
+      "vehicle": "Vozilo",
+      "message": "Opis",
+      "phone": "Telefon",
+      "email": "Email",
+      "received": "Primljeno",
+      "photos": "Fotografije",
+      "noPhotos": "Kupac nije poslao fotografije.",
+      "openPhoto": "Otvori fotografiju {n} u punoj veličini",
+      "reply": "Ponuda",
+      "replyHint": "Kupac dobija link na kojem vidi ponudu i sam bira dan kada donosi auto.",
+      "service": "Usluga",
+      "price": "Cijena ({currency})",
+      "days": "Broj dana",
+      "saveOffer": "Sačuvaj ponudu",
+      "updateOffer": "Promijeni ponudu",
+      "decline": "Odbij upit",
+      "reopen": "Vrati u nove",
+      "offerReady": "Ponuda je spremna. Pošaljite link kupcu:",
+      "shareText": "Poštovani {name}, ponuda za {what}: {service}, {price}, {days}. Izaberite dan kada donosite auto: {link}",
+      "yourCar": "vaše vozilo",
+      "viber": "Pošalji na Viber",
+      "whatsapp": "Pošalji na WhatsApp",
+      "sms": "Pošalji SMS",
+      "copy": "Kopiraj poruku",
+      "copied": "Kopirano",
+      "acceptedInfo": "Kupac je rezervisao {date}.",
+      "openBooking": "Otvori rezervaciju",
+      "declinedInfo": "Upit je odbijen.",
+      "invalid": "Provjerite cijenu i broj dana."
     }
+  },
+  "offer": {
+    "title": "Vaša ponuda",
+    "greeting": "Poštovani {name}, evo ponude za {what}.",
+    "yourCar": "vaše vozilo",
+    "service": "Usluga",
+    "price": "Cijena",
+    "days": "Trajanje",
+    "pickDay": "Izaberite dan kada donosite auto",
+    "confirm": "Potvrdi {date}",
+    "pickFirst": "Izaberite dan",
+    "done": "Termin je rezervisan",
+    "doneBody": "Očekujemo vas {date} do {time}.",
+    "accepted": "Već ste rezervisali: {date}.",
+    "closed": "Ova ponuda više nije aktivna. Nazovite nas."
   }
 }
