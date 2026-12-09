@@ -373,7 +373,14 @@
       "sms": "Pošalji SMS",
       "copy": "Kopiraj poruku",
       "copied": "Kopirano",
-      "alreadyDecided": "Ovaj zahtjev je već obrađen."
+      "alreadyDecided": "Ovaj zahtjev je već obrađen.",
+      "price": "Cijena ({currency})",
+      "priceRow": "Cijena",
+      "priceHint": "Nije obavezno. Ako je upišete, kupac je vidi u poruci.",
+      "priceInvalid": "Upišite cijenu kao broj, npr. 150 ili 149,50.",
+      "savePrice": "Sačuvaj cijenu",
+      "priceSaved": "Cijena je sačuvana.",
+      "shareConfirmedPrice": "Poštovani {name}, vaš termin je potvrđen: {service}, {when}. Cijena: {price}. Vidimo se! {business}"
     },
     "quotes": {
       "title": "Upiti za ponudu",
@@ -430,7 +437,9 @@
       "received": "Poslano {when}",
       "past": "Termin je prošao",
       "confirmFor": "Potvrdi termin za {name}",
-      "declineFor": "Odbij termin za {name}"
+      "declineFor": "Odbij termin za {name}",
+      "price": "Cijena ({currency})",
+      "priceFor": "Cijena za {name}"
     }
   },
   "offer": {

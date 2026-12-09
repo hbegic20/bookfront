@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { suggestedPrice } from '@/lib/admin/price';
+import { inputClass } from '@/components/booking/field';
 import { telHref } from '@/lib/tenant/display';
 import { zonedParts } from '@/lib/booking';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -28,7 +30,7 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('bookings')
-    .select('id, start_date, starts_at, created_at, customer_note, services(name), staff(name), customers(name, phone)')
+    .select('id, start_date, starts_at, created_at, customer_note, price, services(name, price_from, price_to), staff(name), customers(name, phone)')
     .eq('tenant_id', tenant.id)
     .eq('status', 'pending')
     .order('start_date', { ascending: true, nullsFirst: false })
@@ -54,6 +56,7 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
           {(data ?? []).map((b) => {
             const customer = one(b.customers as Joined<{ name: string; phone: string }>);
             const staff = one(b.staff as Joined<{ name: string }>)?.name;
+            const service = one(b.services as Joined<{ name: string; price_from: number | null; price_to: number | null }>);
             const when =
               b.start_date && config.booking.mode === 'day_capacity'
                 ? tBooking('dropOff', { date: dates.long(b.start_date), time: config.booking.dropOffTime })
@@ -73,7 +76,7 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
                     </a>
                     <p className="font-medium">{capitalize(when)}</p>
                     <p className="text-sm text-muted">
-                      {[one(b.services as Joined<{ name: string }>)?.name, staff].filter(Boolean).join(' · ')}
+                      {[service?.name, staff].filter(Boolean).join(' · ')}
                     </p>
                   </div>
                   <p className="text-sm text-muted">{t('received', { when: dates.stamp(b.created_at) })}</p>
@@ -82,9 +85,27 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
                   <p className="rounded-brand bg-surface px-3 py-2 text-sm whitespace-pre-line">{b.customer_note}</p>
                 ) : null}
                 {past ? <p className="text-sm font-semibold">{t('past')}</p> : null}
-                <form action={decideRequest} className="flex flex-wrap items-center gap-2">
+                <form action={decideRequest} className="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="slug" value={slug} />
                   <input type="hidden" name="id" value={b.id} />
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor={`price-${b.id}`} className="text-sm font-medium">
+                      {t('price', { currency: config.currency })}
+                    </label>
+                    <input
+                      id={`price-${b.id}`}
+                      name="price"
+                      inputMode="decimal"
+                      aria-label={t('priceFor', { name: customer?.name ?? '' })}
+                      defaultValue={suggestedPrice(
+                        b.price === null ? null : Number(b.price),
+                        service?.price_from ?? null,
+                        service?.price_to ?? null,
+                        locale,
+                      )}
+                      className={`${inputClass} w-32`}
+                    />
+                  </div>
                   <button
                     type="submit"
                     name="decision"

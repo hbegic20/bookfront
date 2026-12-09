@@ -4,13 +4,14 @@ import { SharePanel } from '@/components/admin/share-panel';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { inputClass } from '@/components/booking/field';
 import { jobDays, statusOptions } from '@/lib/admin/calendar';
+import { suggestedPrice } from '@/lib/admin/price';
 import { statusLabel, type BookingStatus } from '@/lib/admin/dashboard';
 import { dateRange, zonedParts } from '@/lib/booking';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { telHref } from '@/lib/tenant/display';
+import { priceLabel, telHref } from '@/lib/tenant/display';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { tenantPublicUrl } from '@/lib/tenant/public-url';
-import { decideRequest, saveInternalNote, updateBookingStatus } from '../actions';
+import { decideRequest, saveBookingPrice, saveInternalNote, updateBookingStatus } from '../actions';
 import { dateTools } from '../../date-tools';
 
 export const instant = false;
@@ -24,9 +25,9 @@ export default async function BookingPage({
   searchParams,
 }: {
   params: Promise<{ tenant: string; id: string }>;
-  searchParams: Promise<{ error?: string; saved?: string; notify?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string; notify?: string; priceSaved?: string }>;
 }) {
-  const [{ tenant: slug, id }, { error: errorCode, saved, notify }] = await Promise.all([params, searchParams]);
+  const [{ tenant: slug, id }, { error: errorCode, saved, notify, priceSaved }] = await Promise.all([params, searchParams]);
   if (!UUID.test(id)) notFound();
   const tenant = await getTenant(slug);
   if (!tenant) notFound();
@@ -37,7 +38,7 @@ export default async function BookingPage({
   const { data: b } = await supabase
     .from('bookings')
     .select(
-      'id, start_date, days, starts_at, ends_at, status, customer_note, internal_note, created_at, services(name), staff(name), customers(name, phone, email)',
+      'id, start_date, days, starts_at, ends_at, status, price, customer_note, internal_note, created_at, services(name, price_from, price_to), staff(name), customers(name, phone, email)',
     )
     .eq('id', id)
     .eq('tenant_id', tenant.id)
@@ -82,11 +83,36 @@ export default async function BookingPage({
     shareWhen = `${dates.long(local)}, ${dates.time(b.starts_at)}`;
   }
 
-  const serviceName = one(b.services as Joined<{ name: string }>)?.name ?? '';
+  const service = one(b.services as Joined<{ name: string; price_from: number | null; price_to: number | null }>);
+  const serviceName = service?.name ?? '';
+  const price = b.price === null ? null : Number(b.price);
+  const formatted = price === null ? null : priceLabel(price, price, config.currency, locale);
+  const priceText = formatted?.kind === 'exact' ? formatted.price : '';
+  const priceDraft = suggestedPrice(price, service?.price_from ?? null, service?.price_to ?? null, locale);
+  const priceField = (id: string) => (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="font-medium">
+        {t('price', { currency: config.currency })}
+      </label>
+      <input
+        id={id}
+        name="price"
+        inputMode="decimal"
+        defaultValue={priceDraft}
+        aria-describedby={`${id}-hint`}
+        className={`${inputClass} max-w-48`}
+      />
+      <p id={`${id}-hint`} className="text-sm text-muted">
+        {t('priceHint')}
+      </p>
+    </div>
+  );
   const shareKind = notify === 'confirmed' && status === 'confirmed' ? 'confirmed' : notify === 'declined' && status === 'cancelled' ? 'declined' : null;
   const shareText =
     shareKind === 'confirmed'
-      ? t('shareConfirmed', { name: customer?.name ?? '', service: serviceName, when: shareWhen, business: config.name })
+      ? priceText
+        ? t('shareConfirmedPrice', { name: customer?.name ?? '', service: serviceName, when: shareWhen, price: priceText, business: config.name })
+        : t('shareConfirmed', { name: customer?.name ?? '', service: serviceName, when: shareWhen, business: config.name })
       : shareKind === 'declined'
         ? t('shareDeclined', {
             name: customer?.name ?? '',
@@ -121,6 +147,7 @@ export default async function BookingPage({
         ] as [string, React.ReactNode][])
       : []),
     ...(b.customer_note ? ([[t('customerNote'), b.customer_note]] as [string, string][]) : []),
+    ...(priceText ? ([[t('priceRow'), priceText]] as [string, string][]) : []),
     [t('created'), dates.stamp(b.created_at)],
   ];
 
@@ -141,7 +168,11 @@ export default async function BookingPage({
 
       {errorCode ? (
         <p role="alert" className="rounded-brand border border-primary bg-primary-soft px-4 py-3 font-medium">
-          {errorCode === 'decided' ? t('alreadyDecided') : tErrors(errorCode === 'slot_taken' ? 'slot_taken' : 'generic')}
+          {errorCode === 'decided'
+            ? t('alreadyDecided')
+            : errorCode === 'price'
+              ? t('priceInvalid')
+              : tErrors(errorCode === 'slot_taken' ? 'slot_taken' : 'generic')}
         </p>
       ) : null}
 
@@ -160,25 +191,28 @@ export default async function BookingPage({
             <h2 className="text-lg font-semibold">{t('requestTitle')}</h2>
             <p className="mt-1 text-sm">{t('requestHint')}</p>
           </div>
-          <form action={decideRequest} className="flex flex-wrap gap-2">
+          <form action={decideRequest} className="flex flex-col gap-4">
             <input type="hidden" name="slug" value={slug} />
             <input type="hidden" name="id" value={b.id} />
-            <button
-              type="submit"
-              name="decision"
-              value="confirm"
-              className="min-h-12 flex-1 rounded-brand bg-primary px-5 text-lg font-semibold text-primary-fg hover:bg-primary/90"
-            >
-              {t('confirm')}
-            </button>
-            <button
-              type="submit"
-              name="decision"
-              value="decline"
-              className="min-h-12 rounded-brand border border-border bg-bg px-5 font-semibold text-fg hover:border-primary"
-            >
-              {t('decline')}
-            </button>
+            {priceField('request-price')}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="submit"
+                name="decision"
+                value="confirm"
+                className="min-h-12 flex-1 rounded-brand bg-primary px-5 text-lg font-semibold text-primary-fg hover:bg-primary/90"
+              >
+                {t('confirm')}
+              </button>
+              <button
+                type="submit"
+                name="decision"
+                value="decline"
+                className="min-h-12 rounded-brand border border-border bg-bg px-5 font-semibold text-fg hover:border-primary"
+              >
+                {t('decline')}
+              </button>
+            </div>
           </form>
         </section>
       ) : null}
@@ -217,6 +251,29 @@ export default async function BookingPage({
         </form>
         <p className="mt-3 text-sm text-muted">{t('freesSpot')}</p>
       </section>
+
+      {status !== 'pending' && status !== 'cancelled' && status !== 'no_show' ? (
+        <section>
+          <form action={saveBookingPrice} className="flex flex-col gap-2">
+            <input type="hidden" name="slug" value={slug} />
+            <input type="hidden" name="id" value={b.id} />
+            {priceField('price')}
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                className="min-h-11 rounded-brand border border-primary px-5 font-semibold text-primary hover:bg-primary-soft"
+              >
+                {t('savePrice')}
+              </button>
+              {priceSaved ? (
+                <span role="status" className="font-medium">
+                  {t('priceSaved')}
+                </span>
+              ) : null}
+            </div>
+          </form>
+        </section>
+      ) : null}
 
       <section>
         <form action={saveInternalNote} className="flex flex-col gap-2">

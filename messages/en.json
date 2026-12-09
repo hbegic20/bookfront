@@ -373,7 +373,14 @@
       "sms": "Send SMS",
       "copy": "Copy message",
       "copied": "Copied",
-      "alreadyDecided": "This request has already been handled."
+      "alreadyDecided": "This request has already been handled.",
+      "price": "Price ({currency})",
+      "priceRow": "Price",
+      "priceHint": "Optional. If you enter it, the customer sees it in the message.",
+      "priceInvalid": "Enter the price as a number, e.g. 150 or 149.50.",
+      "savePrice": "Save price",
+      "priceSaved": "Price saved.",
+      "shareConfirmedPrice": "Hello {name}, your booking is confirmed: {service}, {when}. Price: {price}. See you! {business}"
     },
     "quotes": {
       "title": "Quote requests",
@@ -430,7 +437,9 @@
       "received": "Sent {when}",
       "past": "This time has passed",
       "confirmFor": "Confirm booking for {name}",
-      "declineFor": "Decline booking for {name}"
+      "declineFor": "Decline booking for {name}",
+      "price": "Price ({currency})",
+      "priceFor": "Price for {name}"
     }
   },
   "offer": {
