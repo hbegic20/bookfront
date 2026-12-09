@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { barber, carUpholstery } from '../tenant/presets';
-import { buildManifest, iconPath, monogram, parseIconFile, shortName } from './manifest';
+import { buildManifest, iconPath, iconVersion, monogram, parseIconFile, shortName } from './manifest';
 
-const ms = { ...carUpholstery.config, name: 'M&S design' };
-const ostrica = { ...barber.config, name: 'Oštrica' };
+const ms = { ...carUpholstery.config, name: 'M&S design', logo: null };
+const ostrica = { ...barber.config, name: 'Oštrica', logo: null };
+const v = iconVersion(ms);
 
 describe('buildManifest', () => {
   it('uses the tenant path on the platform host', () => {
@@ -23,7 +24,7 @@ describe('buildManifest', () => {
     expect(m.scope).toBe('/');
     expect(m.id).toBe('/msdesign');
     expect(m.shortcuts[0]?.url).toBe('/book');
-    expect(m.icons[0]?.src).toBe('/msdesign/icons/192.png');
+    expect(m.icons[0]?.src).toBe(`/msdesign/icons/192.png?v=${v}`);
   });
 
   it('makes a separate admin app', () => {
@@ -33,9 +34,9 @@ describe('buildManifest', () => {
     expect(m.start_url).toBe('/admin/msdesign?source=pwa');
     expect(m.scope).toBe('/admin/msdesign/');
     expect(m.icons.map((i) => i.src)).toEqual([
-      '/msdesign/icons/admin-192.png',
-      '/msdesign/icons/admin-512.png',
-      '/msdesign/icons/admin-maskable-512.png',
+      `/msdesign/icons/admin-192.png?v=${v}`,
+      `/msdesign/icons/admin-512.png?v=${v}`,
+      `/msdesign/icons/admin-maskable-512.png?v=${v}`,
     ]);
   });
 
@@ -69,5 +70,20 @@ describe('icon helpers', () => {
   it('keeps home-screen names short', () => {
     expect(shortName('M&S design')).toBe('M&S design');
     expect(shortName('Auto tapetarija Hodžić')).toBe('Auto');
+  });
+});
+
+describe('iconVersion', () => {
+  it('changes when the logo or icon colours change, not for other theme values', () => {
+    const withLogo = { ...ms, logo: { path: 't/logo-1.png', alt: 'M&S' } };
+    const newPrimary = { ...ms, theme: { ...ms.theme, colors: { ...ms.theme.colors, primary: '#B91C1C' } } };
+    const newRadius = { ...ms, theme: { ...ms.theme, radius: 2 } };
+    expect(iconVersion(withLogo)).not.toBe(v);
+    expect(iconVersion(newPrimary)).not.toBe(v);
+    expect(iconVersion(newRadius)).toBe(v);
+  });
+
+  it('is appended to the icon path as a query', () => {
+    expect(iconPath('ostrica', 'public', 192, false, 'abc')).toBe('/ostrica/icons/192.png?v=abc');
   });
 });

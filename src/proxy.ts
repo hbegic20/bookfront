@@ -41,7 +41,16 @@ async function refreshSession(request: NextRequest): Promise<NextResponse> {
       },
     },
   });
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const [, first, slug] = request.nextUrl.pathname.split('/');
+  if (!user && first === 'admin' && slug && slug !== 'login') {
+    const url = request.nextUrl.clone();
+    url.pathname = '/admin/login';
+    url.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;
+    return NextResponse.redirect(url);
+  }
   return response;
 }
 
