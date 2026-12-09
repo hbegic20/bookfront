@@ -261,6 +261,9 @@
       "calendar": "Kalendar",
       "quotes": "Upiti",
       "requests": "Zahtjevi",
+      "openMenu": "Otvori meni",
+      "openMenuCount": "Otvori meni, {count, plural, one {# nova stavka} few {# nove stavke} other {# novih stavki}}",
+      "closeMenu": "Zatvori meni",
       "brand": "Izgled brenda"
     },
     "dashboard": {

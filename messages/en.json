@@ -261,6 +261,9 @@
       "calendar": "Calendar",
       "quotes": "Quotes",
       "requests": "Requests",
+      "openMenu": "Open menu",
+      "openMenuCount": "Open menu, {count, plural, one {# new item} other {# new items}}",
+      "closeMenu": "Close menu",
       "brand": "Brand"
     },
     "dashboard": {
