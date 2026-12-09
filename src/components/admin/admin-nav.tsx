@@ -18,7 +18,7 @@ export function AdminNav({ items, publicHref, publicLabel }: { items: NavItem[];
       : [item.href, ...(item.also ?? [])].some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   return (
-    <ul className="flex gap-1 overflow-x-auto md:flex-col">
+    <ul className="flex flex-col gap-1">
       {items.map((item) => {
         const active = isActive(item);
         return (
