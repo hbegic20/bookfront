@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { RegisterServiceWorker } from '@/components/pwa/register-sw';
-import { iconPath } from '@/lib/pwa/manifest';
+import { iconPath, iconVersion } from '@/lib/pwa/manifest';
 import { getTenant, getWorkingHours } from '@/lib/tenant/get-tenant';
 import { getBasePath } from '@/lib/tenant/base-path';
 import { googleFontsHref, themeToCssVars } from '@/lib/theme/theme';
@@ -44,8 +44,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: content.subheadline,
     manifest: `/${slug}/manifest.webmanifest`,
     icons: {
-      icon: [{ url: iconPath(slug, 'public', 192), sizes: '192x192', type: 'image/png' }],
-      apple: [{ url: iconPath(slug, 'public', 180), sizes: '180x180' }],
+      icon: [{ url: iconPath(slug, 'public', 192, false, iconVersion(tenant.config)), sizes: '192x192', type: 'image/png' }],
+      apple: [{ url: iconPath(slug, 'public', 180, false, iconVersion(tenant.config)), sizes: '180x180' }],
     },
     appleWebApp: { capable: true, title: name, statusBarStyle: 'default' },
   };
