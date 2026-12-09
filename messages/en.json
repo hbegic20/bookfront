@@ -53,11 +53,12 @@
       "time": "Time",
       "staff": "With"
     },
-    "doneDay": "We expect you on {date} by {time}.",
-    "doneSlot": "See you on {date} at {time}.",
-    "doneContact": "If something is wrong, we will call you on {phone}.",
+    "doneDay": "Requested: {date}, drop off by {time}",
+    "doneSlot": "Requested: {date} at {time}",
+    "doneContact": "We hold this time for you until we confirm it. We will contact you soon at {phone} via Viber, WhatsApp or SMS.",
     "dayLong": "{weekday}, {month} {day}",
-    "dayMonth": "{month} {day}"
+    "dayMonth": "{month} {day}",
+    "donePending": "Waiting for confirmation"
   },
   "errors": {
     "day_full": "That day just filled up. Please pick another.",
@@ -259,6 +260,7 @@
       "menu": "Admin navigation",
       "calendar": "Calendar",
       "quotes": "Quotes",
+      "requests": "Requests",
       "brand": "Brand"
     },
     "dashboard": {
@@ -357,7 +359,29 @@
       "internalNoteHint": "Only you see this, not the customer.",
       "save": "Save note",
       "saved": "Saved.",
-      "freesSpot": "Cancelled bookings and no-shows do not take a spot."
+      "freesSpot": "Cancelled bookings and no-shows do not take a spot.",
+      "requestTitle": "New booking request",
+      "requestHint": "The time is held for the customer until you decide.",
+      "confirm": "Confirm booking",
+      "decline": "Decline request",
+      "notifyConfirmed": "Booking confirmed. Let the customer know:",
+      "notifyDeclined": "Request declined and the time is free again. Let the customer know:",
+      "shareConfirmed": "Hello {name}, your booking is confirmed: {service}, {when}. See you! {business}",
+      "shareDeclined": "Hello {name}, unfortunately {when} is not available. Choose another time here: {link} – {business}",
+      "dropOff": "{date}, drop off by {time}",
+      "viber": "Send on Viber",
+      "whatsapp": "Send on WhatsApp",
+      "sms": "Send SMS",
+      "copy": "Copy message",
+      "copied": "Copied",
+      "alreadyDecided": "This request has already been handled.",
+      "price": "Price ({currency})",
+      "priceRow": "Price",
+      "priceHint": "Optional. If you enter it, the customer sees it in the message.",
+      "priceInvalid": "Enter the price as a number, e.g. 150 or 149.50.",
+      "savePrice": "Save price",
+      "priceSaved": "Price saved.",
+      "shareConfirmedPrice": "Hello {name}, your booking is confirmed: {service}, {when}. Price: {price}. See you! {business}"
     },
     "quotes": {
       "title": "Quote requests",
@@ -404,6 +428,19 @@
       "openBooking": "Open booking",
       "declinedInfo": "The request was declined.",
       "invalid": "Check the price and number of days."
+    },
+    "requests": {
+      "title": "Booking requests",
+      "intro": "The time is held for the customer until you confirm or decline. After deciding, send the customer a message.",
+      "empty": "No new requests.",
+      "confirm": "Confirm",
+      "decline": "Decline",
+      "received": "Sent {when}",
+      "past": "This time has passed",
+      "confirmFor": "Confirm booking for {name}",
+      "declineFor": "Decline booking for {name}",
+      "price": "Price ({currency})",
+      "priceFor": "Price for {name}"
     },
     "brand": {
       "title": "Brand settings",
@@ -490,8 +527,8 @@
     "pickDay": "Pick the day you bring the car",
     "confirm": "Confirm {date}",
     "pickFirst": "Pick a day",
-    "done": "Your day is booked",
-    "doneBody": "We expect you on {date} by {time}.",
+    "done": "Request sent",
+    "doneBody": "Requested: {date}, drop off by {time}. We will contact you soon to confirm.",
     "accepted": "You already booked: {date}.",
     "closed": "This offer is no longer active. Please call us."
   }

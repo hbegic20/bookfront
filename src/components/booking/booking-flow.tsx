@@ -210,6 +210,10 @@ export function BookingFlow({
 
         {done ? (
           <div className="flex flex-col gap-5">
+            <p className="inline-flex w-fit items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-fg">
+              <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
+              {t('donePending')}
+            </p>
             <Summary
               rows={[
                 [t('summary.service'), service?.name ?? ''],
