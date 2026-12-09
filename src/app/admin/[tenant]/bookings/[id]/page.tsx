@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { inputClass } from '@/components/booking/field';
 import { jobDays, statusOptions } from '@/lib/admin/calendar';
-import { statusLabel, weekOf, type BookingStatus } from '@/lib/admin/dashboard';
+import { statusLabel, type BookingStatus } from '@/lib/admin/dashboard';
 import { dateRange, zonedParts } from '@/lib/booking';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { telHref } from '@/lib/tenant/display';
@@ -55,7 +55,7 @@ export default async function BookingPage({
   const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   let when: string;
-  let weekAnchor: string;
+  let calendarDate: string;
   if (b.start_date && config.booking.mode === 'day_capacity') {
     const { data: closures } = await supabase
       .from('closures')
@@ -70,11 +70,11 @@ export default async function BookingPage({
     );
     const last = span.at(-1);
     when = capitalize(dates.long(b.start_date)) + (last && last !== b.start_date ? ` ${t('until', { date: dates.long(last) })}` : '');
-    weekAnchor = b.start_date;
+    calendarDate = b.start_date;
   } else {
     const local = zonedParts(new Date(b.starts_at), config.timezone).date;
     when = `${capitalize(dates.long(local))}, ${dates.time(b.starts_at)}–${dates.time(b.ends_at)}`;
-    weekAnchor = local;
+    calendarDate = local;
   }
 
   const rows: [string, React.ReactNode][] = [
@@ -109,7 +109,7 @@ export default async function BookingPage({
     <div className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-6 md:px-8 md:py-10">
       <div>
         <a
-          href={`/admin/${slug}/calendar?week=${weekOf(weekAnchor)[0]}`}
+          href={`/admin/${slug}/calendar?date=${calendarDate}`}
           className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
         >
           ← {t('back')}
