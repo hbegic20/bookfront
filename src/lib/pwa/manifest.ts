@@ -31,7 +31,7 @@ export interface WebAppManifest {
   shortcuts: { name: string; url: string; icons: ManifestIcon[] }[];
 }
 
-type ManifestConfig = Pick<TenantConfig, 'name' | 'theme' | 'content' | 'defaultLocale' | 'booking'>;
+type ManifestConfig = Pick<TenantConfig, 'name' | 'theme' | 'logo' | 'content' | 'defaultLocale' | 'booking'>;
 
 export function shortName(name: string, max = 12): string {
   const trimmed = name.trim();
@@ -40,9 +40,19 @@ export function shortName(name: string, max = 12): string {
   return firstWord.length <= max ? firstWord : `${trimmed.slice(0, max - 1)}…`;
 }
 
-export function iconPath(slug: string, kind: AppKind, size: number, maskable = false): string {
+export function iconPath(slug: string, kind: AppKind, size: number, maskable = false, version = ''): string {
   const prefix = kind === 'admin' ? 'admin-' : '';
-  return `/${slug}/icons/${prefix}${maskable ? 'maskable-' : ''}${size}.png`;
+  return `/${slug}/icons/${prefix}${maskable ? 'maskable-' : ''}${size}.png${version ? `?v=${version}` : ''}`;
+}
+
+export function iconVersion(config: Pick<TenantConfig, 'name' | 'theme' | 'logo'>): string {
+  const input = [config.name, config.theme.colors.primary, config.theme.colors.primaryText, config.logo?.path ?? ''].join('|');
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(36);
 }
 
 export interface IconRequest {
@@ -79,10 +89,11 @@ export function buildManifest(config: ManifestConfig, opts: ManifestOptions): We
   const scope = isAdmin ? `/admin/${slug}/` : basePath ? `${basePath}/` : '/';
   const bs = config.defaultLocale === 'bs';
 
+  const v = iconVersion(config);
   const icons: ManifestIcon[] = [
-    { src: iconPath(slug, kind, 192), sizes: '192x192', type: 'image/png', purpose: 'any' },
-    { src: iconPath(slug, kind, 512), sizes: '512x512', type: 'image/png', purpose: 'any' },
-    { src: iconPath(slug, kind, 512, true), sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: iconPath(slug, kind, 192, false, v), sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: iconPath(slug, kind, 512, false, v), sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: iconPath(slug, kind, 512, true, v), sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ];
   const smallIcon = [icons[0]!];
 
