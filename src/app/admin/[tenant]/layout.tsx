@@ -31,6 +31,15 @@ export default async function AdminLayout({ children, params }: Props & { childr
     .maybeSingle();
   if (!membership) notFound();
 
+  const pendingRequests =
+    (
+      await supabase
+        .from('bookings')
+        .select('id', { count: 'exact', head: true })
+        .eq('tenant_id', tenant.id)
+        .eq('status', 'pending')
+    ).count ?? 0;
+
   const newQuotes = tenant.config.features.quoteRequests
     ? ((
         await supabase
@@ -50,6 +59,7 @@ export default async function AdminLayout({ children, params }: Props & { childr
           config={tenant.config}
           userEmail={user.email ?? ''}
           newQuotes={newQuotes}
+          pendingRequests={pendingRequests}
           isOwner={membership.role === 'owner'}
         >
           {children}

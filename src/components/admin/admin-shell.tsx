@@ -10,9 +10,11 @@ export async function AdminShell({
   config,
   userEmail,
   newQuotes,
+  pendingRequests,
   isOwner,
   children,
 }: {
+  pendingRequests: number;
   isOwner: boolean;
   newQuotes: number | null;
   slug: string;
@@ -36,6 +38,7 @@ export async function AdminShell({
             items={[
               { href: `/admin/${slug}`, label: t('overview'), match: 'exact' },
               { href: `/admin/${slug}/calendar`, label: t('calendar'), match: 'prefix', also: [`/admin/${slug}/bookings`] },
+              { href: `/admin/${slug}/requests`, label: t('requests'), match: 'prefix', badge: pendingRequests },
               ...(newQuotes === null
                 ? []
                 : [{ href: `/admin/${slug}/quotes`, label: t('quotes'), match: 'prefix' as const, badge: newQuotes }]),

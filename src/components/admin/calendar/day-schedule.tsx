@@ -96,8 +96,7 @@ export function DaySchedule({
                 <span className="font-semibold">
                   {formatMinutes(b.start)}–{formatMinutes(b.end)} · {b.title}
                 </span>
-                <span className="truncate">{b.detail}</span>
-                {b.pending ? <span className="sr-only">{pendingLabel}</span> : null}
+                <span className="truncate">{b.pending ? `${pendingLabel} · ${b.detail}` : b.detail}</span>
               </a>
             ))}
             {now !== null && now >= axis.start && now <= axis.end ? (
