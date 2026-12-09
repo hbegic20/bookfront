@@ -44,7 +44,10 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+export type ContrastPairId = 'textOnBg' | 'textOnSurface' | 'mutedOnBg' | 'mutedOnSurface' | 'buttonText' | 'textOnInk';
+
 export interface ContrastIssue {
+  id: ContrastPairId;
   pair: string;
   ratio: number;
   required: number;
@@ -52,15 +55,15 @@ export interface ContrastIssue {
 
 export function checkThemeContrast(theme: Theme): ContrastIssue[] {
   const c = theme.colors;
-  const pairs: [string, string, string, number][] = [
-    ['text on background', c.text, c.bg, 4.5],
-    ['text on surface', c.text, c.surface, 4.5],
-    ['muted text on background', c.muted, c.bg, 4.5],
-    ['muted text on surface', c.muted, c.surface, 4.5],
-    ['button text on primary', c.primaryText, c.primary, 4.5],
-    ['light text on dark bands', c.bg, c.ink, 4.5],
+  const pairs: [ContrastPairId, string, string, string, number][] = [
+    ['textOnBg', 'text on background', c.text, c.bg, 4.5],
+    ['textOnSurface', 'text on surface', c.text, c.surface, 4.5],
+    ['mutedOnBg', 'muted text on background', c.muted, c.bg, 4.5],
+    ['mutedOnSurface', 'muted text on surface', c.muted, c.surface, 4.5],
+    ['buttonText', 'button text on primary', c.primaryText, c.primary, 4.5],
+    ['textOnInk', 'light text on dark bands', c.bg, c.ink, 4.5],
   ];
   return pairs
-    .map(([pair, fg, bg, required]) => ({ pair, ratio: Math.round(contrastRatio(fg, bg) * 100) / 100, required }))
+    .map(([id, pair, fg, bg, required]) => ({ id, pair, ratio: Math.round(contrastRatio(fg, bg) * 100) / 100, required }))
     .filter((p) => p.ratio < p.required);
 }
