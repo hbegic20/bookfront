@@ -263,7 +263,8 @@
       "requests": "Requests",
       "openMenu": "Open menu",
       "openMenuCount": "Open menu, {count, plural, one {# new item} other {# new items}}",
-      "closeMenu": "Close menu"
+      "closeMenu": "Close menu",
+      "brand": "Brand"
     },
     "dashboard": {
       "title": "Overview",
@@ -443,6 +444,80 @@
       "declineFor": "Decline booking for {name}",
       "price": "Price ({currency})",
       "priceFor": "Price for {name}"
+    },
+    "brand": {
+      "title": "Brand settings",
+      "intro": "Logo, colours and fonts for your website and app. Changes are visible to customers after you save.",
+      "logo": {
+        "title": "Logo",
+        "hint": "PNG, JPG or WebP, up to 2 MB. A wide logo on a transparent background works best.",
+        "upload": "Upload logo",
+        "replace": "Replace logo",
+        "remove": "Remove logo",
+        "uploading": "Uploading…",
+        "alt": "Logo description",
+        "altHint": "Read out by screen readers, usually your business name.",
+        "none": "No logo yet – your initials are shown instead.",
+        "errorType": "Use a PNG, JPG or WebP image.",
+        "errorSize": "The image is larger than 2 MB.",
+        "errorUpload": "Upload failed. Check your connection and try again."
+      },
+      "colors": {
+        "title": "Colours",
+        "mode": "Mode",
+        "light": "Light",
+        "dark": "Dark",
+        "bg": "Background",
+        "surface": "Surface (cards, sections)",
+        "text": "Text",
+        "muted": "Secondary text",
+        "primary": "Main colour (buttons)",
+        "primaryText": "Text on buttons",
+        "border": "Borders",
+        "ink": "Dark bands (footer, highlights)",
+        "hexHint": "Hex code, e.g. #2563EB"
+      },
+      "type": {
+        "title": "Fonts and shape",
+        "fontHeading": "Heading font",
+        "fontBody": "Text font",
+        "headingCase": "Headings",
+        "caseNormal": "Normal",
+        "caseUpper": "UPPERCASE",
+        "radius": "Corner rounding",
+        "radiusValue": "{px} px"
+      },
+      "preview": {
+        "title": "Preview",
+        "site": "Website",
+        "book": "Book now",
+        "card": "Example service",
+        "cardText": "Price and duration are shown here.",
+        "band": "Dark band text",
+        "icons": "App icon",
+        "iconAny": "Home screen (iPhone)",
+        "iconMaskable": "Android (maskable)"
+      },
+      "contrast": {
+        "title": "Some text would be hard to read",
+        "intro": "Text needs a contrast of at least 4.5:1. Adjust these colours before saving:",
+        "textOnBg": "Text on background",
+        "textOnSurface": "Text on surface",
+        "mutedOnBg": "Secondary text on background",
+        "mutedOnSurface": "Secondary text on surface",
+        "buttonText": "Text on buttons",
+        "textOnInk": "Background colour on dark bands",
+        "ratio": "{ratio}:1"
+      },
+      "save": "Save changes",
+      "saving": "Saving…",
+      "reset": "Undo changes",
+      "saved": "Saved. Your website and app now use the new look.",
+      "errors": {
+        "invalid": "Some values are not valid. Check the form and try again.",
+        "forbidden": "Only owners can change brand settings.",
+        "failed": "Saving failed. Try again."
+      }
     }
   },
   "offer": {
