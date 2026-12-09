@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { RegisterServiceWorker } from '@/components/pwa/register-sw';
-import { iconPath } from '@/lib/pwa/manifest';
+import { iconPath, iconVersion } from '@/lib/pwa/manifest';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { googleFontsHref, themeToCssVars } from '@/lib/theme/theme';
@@ -45,7 +45,13 @@ export default async function AdminLayout({ children, params }: Props & { childr
     <>
       <link rel="stylesheet" href={googleFontsHref(tenant.config.theme)} />
       <div style={themeToCssVars(tenant.config.theme) as CSSProperties} className="min-h-dvh bg-bg font-body text-fg">
-        <AdminShell slug={slug} config={tenant.config} userEmail={user.email ?? ''} newQuotes={newQuotes}>
+        <AdminShell
+          slug={slug}
+          config={tenant.config}
+          userEmail={user.email ?? ''}
+          newQuotes={newQuotes}
+          isOwner={membership.role === 'owner'}
+        >
           {children}
         </AdminShell>
       </div>
@@ -64,8 +70,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     robots: { index: false, follow: false },
     manifest: `/admin/${slug}/manifest.webmanifest`,
     icons: {
-      icon: [{ url: iconPath(slug, 'admin', 192), sizes: '192x192', type: 'image/png' }],
-      apple: [{ url: iconPath(slug, 'admin', 180), sizes: '180x180' }],
+      icon: [{ url: iconPath(slug, 'admin', 192, false, iconVersion(tenant.config)), sizes: '192x192', type: 'image/png' }],
+      apple: [{ url: iconPath(slug, 'admin', 180, false, iconVersion(tenant.config)), sizes: '180x180' }],
     },
     appleWebApp: { capable: true, title, statusBarStyle: 'default' },
   };

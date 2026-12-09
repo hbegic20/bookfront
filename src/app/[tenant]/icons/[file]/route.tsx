@@ -1,6 +1,18 @@
 import { ImageResponse } from 'next/og';
 import { monogram, parseIconFile } from '@/lib/pwa/manifest';
+import { publicStorageUrl } from '@/lib/supabase/storage-url';
 import { getTenant } from '@/lib/tenant/get-tenant';
+
+async function logoDataUri(path: string): Promise<string | null> {
+  try {
+    const res = await fetch(publicStorageUrl('branding', path), { signal: AbortSignal.timeout(5000) });
+    const type = res.headers.get('content-type') ?? '';
+    if (!res.ok || !/^image\/(png|jpeg|webp)$/.test(type)) return null;
+    return `data:${type};base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`;
+  } catch {
+    return null;
+  }
+}
 
 export async function GET(_request: Request, { params }: { params: Promise<{ tenant: string; file: string }> }) {
   const { tenant: slug, file } = await params;
@@ -12,9 +24,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ ten
 
   const { size, maskable, kind } = icon;
   const { colors } = tenant.config.theme;
-  const logo = tenant.config.logo
-    ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/branding/${tenant.config.logo.path}`
-    : null;
+  const logo = tenant.config.logo ? await logoDataUri(tenant.config.logo.path) : null;
 
   const safe = maskable ? 0.62 : 0.78;
   const text = monogram(tenant.config.name);

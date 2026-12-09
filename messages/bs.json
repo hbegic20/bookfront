@@ -258,7 +258,8 @@
       "signOut": "Odjava",
       "menu": "Admin navigacija",
       "calendar": "Kalendar",
-      "quotes": "Upiti"
+      "quotes": "Upiti",
+      "brand": "Izgled brenda"
     },
     "dashboard": {
       "title": "Pregled",
@@ -403,6 +404,80 @@
       "openBooking": "Otvori rezervaciju",
       "declinedInfo": "Upit je odbijen.",
       "invalid": "Provjerite cijenu i broj dana."
+    },
+    "brand": {
+      "title": "Izgled brenda",
+      "intro": "Logo, boje i fontovi za vašu web stranicu i aplikaciju. Promjene kupci vide nakon što ih sačuvate.",
+      "logo": {
+        "title": "Logo",
+        "hint": "PNG, JPG ili WebP, do 2 MB. Najbolje izgleda širok logo na prozirnoj pozadini.",
+        "upload": "Dodaj logo",
+        "replace": "Zamijeni logo",
+        "remove": "Ukloni logo",
+        "uploading": "Učitavanje…",
+        "alt": "Opis loga",
+        "altHint": "Čitači ekrana ga izgovaraju, obično je to naziv firme.",
+        "none": "Još nema loga – umjesto njega se prikazuju inicijali.",
+        "errorType": "Koristite PNG, JPG ili WebP sliku.",
+        "errorSize": "Slika je veća od 2 MB.",
+        "errorUpload": "Učitavanje nije uspjelo. Provjerite internet i pokušajte ponovo."
+      },
+      "colors": {
+        "title": "Boje",
+        "mode": "Način",
+        "light": "Svijetli",
+        "dark": "Tamni",
+        "bg": "Pozadina",
+        "surface": "Površina (kartice, sekcije)",
+        "text": "Tekst",
+        "muted": "Sporedni tekst",
+        "primary": "Glavna boja (dugmad)",
+        "primaryText": "Tekst na dugmadi",
+        "border": "Ivice",
+        "ink": "Tamne trake (podnožje, naglasci)",
+        "hexHint": "Hex kod, npr. #2563EB"
+      },
+      "type": {
+        "title": "Fontovi i oblik",
+        "fontHeading": "Font naslova",
+        "fontBody": "Font teksta",
+        "headingCase": "Naslovi",
+        "caseNormal": "Normalno",
+        "caseUpper": "VELIKA SLOVA",
+        "radius": "Zaobljenost uglova",
+        "radiusValue": "{px} px"
+      },
+      "preview": {
+        "title": "Pregled",
+        "site": "Web stranica",
+        "book": "Rezerviši termin",
+        "card": "Primjer usluge",
+        "cardText": "Ovdje se prikazuju cijena i trajanje.",
+        "band": "Tekst na tamnoj traci",
+        "icons": "Ikona aplikacije",
+        "iconAny": "Početni ekran (iPhone)",
+        "iconMaskable": "Android (maskable)"
+      },
+      "contrast": {
+        "title": "Neki tekst bi bio teško čitljiv",
+        "intro": "Tekst treba kontrast od najmanje 4,5:1. Prilagodite ove boje prije spremanja:",
+        "textOnBg": "Tekst na pozadini",
+        "textOnSurface": "Tekst na površini",
+        "mutedOnBg": "Sporedni tekst na pozadini",
+        "mutedOnSurface": "Sporedni tekst na površini",
+        "buttonText": "Tekst na dugmadi",
+        "textOnInk": "Boja pozadine na tamnim trakama",
+        "ratio": "{ratio}:1"
+      },
+      "save": "Sačuvaj promjene",
+      "saving": "Spremanje…",
+      "reset": "Poništi promjene",
+      "saved": "Sačuvano. Vaša stranica i aplikacija sada koriste novi izgled.",
+      "errors": {
+        "invalid": "Neke vrijednosti nisu ispravne. Provjerite formu i pokušajte ponovo.",
+        "forbidden": "Samo vlasnici mogu mijenjati izgled brenda.",
+        "failed": "Spremanje nije uspjelo. Pokušajte ponovo."
+      }
     }
   },
   "offer": {
