@@ -11,9 +11,11 @@ export async function AdminShell({
   userEmail,
   newQuotes,
   pendingRequests,
+  isOwner,
   children,
 }: {
   pendingRequests: number;
+  isOwner: boolean;
   newQuotes: number | null;
   slug: string;
   config: TenantConfig;
@@ -40,6 +42,7 @@ export async function AdminShell({
               ...(newQuotes === null
                 ? []
                 : [{ href: `/admin/${slug}/quotes`, label: t('quotes'), match: 'prefix' as const, badge: newQuotes }]),
+              ...(isOwner ? [{ href: `/admin/${slug}/brand`, label: t('brand'), match: 'prefix' as const }] : []),
             ]}
             publicHref={`/${slug}`}
             publicLabel={t('publicSite')}
