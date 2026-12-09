@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { SharePanel } from '@/components/admin/share-panel';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { inputClass } from '@/components/booking/field';
 import { jobDays, statusOptions } from '@/lib/admin/calendar';
@@ -8,7 +9,8 @@ import { dateRange, zonedParts } from '@/lib/booking';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { telHref } from '@/lib/tenant/display';
 import { getTenant } from '@/lib/tenant/get-tenant';
-import { saveInternalNote, updateBookingStatus } from '../actions';
+import { tenantPublicUrl } from '@/lib/tenant/public-url';
+import { decideRequest, saveInternalNote, updateBookingStatus } from '../actions';
 import { dateTools } from '../../date-tools';
 
 export const instant = false;
@@ -22,9 +24,9 @@ export default async function BookingPage({
   searchParams,
 }: {
   params: Promise<{ tenant: string; id: string }>;
-  searchParams: Promise<{ error?: string; saved?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string; notify?: string }>;
 }) {
-  const [{ tenant: slug, id }, { error: errorCode, saved }] = await Promise.all([params, searchParams]);
+  const [{ tenant: slug, id }, { error: errorCode, saved, notify }] = await Promise.all([params, searchParams]);
   if (!UUID.test(id)) notFound();
   const tenant = await getTenant(slug);
   if (!tenant) notFound();
@@ -56,6 +58,7 @@ export default async function BookingPage({
 
   let when: string;
   let calendarDate: string;
+  let shareWhen: string;
   if (b.start_date && config.booking.mode === 'day_capacity') {
     const { data: closures } = await supabase
       .from('closures')
@@ -71,14 +74,30 @@ export default async function BookingPage({
     const last = span.at(-1);
     when = capitalize(dates.long(b.start_date)) + (last && last !== b.start_date ? ` ${t('until', { date: dates.long(last) })}` : '');
     calendarDate = b.start_date;
+    shareWhen = t('dropOff', { date: dates.long(b.start_date), time: config.booking.dropOffTime });
   } else {
     const local = zonedParts(new Date(b.starts_at), config.timezone).date;
     when = `${capitalize(dates.long(local))}, ${dates.time(b.starts_at)}–${dates.time(b.ends_at)}`;
     calendarDate = local;
+    shareWhen = `${dates.long(local)}, ${dates.time(b.starts_at)}`;
   }
 
+  const serviceName = one(b.services as Joined<{ name: string }>)?.name ?? '';
+  const shareKind = notify === 'confirmed' && status === 'confirmed' ? 'confirmed' : notify === 'declined' && status === 'cancelled' ? 'declined' : null;
+  const shareText =
+    shareKind === 'confirmed'
+      ? t('shareConfirmed', { name: customer?.name ?? '', service: serviceName, when: shareWhen, business: config.name })
+      : shareKind === 'declined'
+        ? t('shareDeclined', {
+            name: customer?.name ?? '',
+            when: shareWhen,
+            link: await tenantPublicUrl(tenant.id, slug, '/book'),
+            business: config.name,
+          })
+        : '';
+
   const rows: [string, React.ReactNode][] = [
-    [t('service'), one(b.services as Joined<{ name: string }>)?.name ?? ''],
+    [t('service'), serviceName],
     [b.start_date ? t('when') : t('whenSlot'), when],
     ...(b.staff ? ([[t('staff'), one(b.staff as Joined<{ name: string }>)?.name ?? '']] as [string, string][]) : []),
     [
@@ -122,8 +141,46 @@ export default async function BookingPage({
 
       {errorCode ? (
         <p role="alert" className="rounded-brand border border-primary bg-primary-soft px-4 py-3 font-medium">
-          {tErrors(errorCode === 'slot_taken' ? 'slot_taken' : 'generic')}
+          {errorCode === 'decided' ? t('alreadyDecided') : tErrors(errorCode === 'slot_taken' ? 'slot_taken' : 'generic')}
         </p>
+      ) : null}
+
+      {shareKind ? (
+        <SharePanel
+          title={shareKind === 'confirmed' ? t('notifyConfirmed') : t('notifyDeclined')}
+          text={shareText}
+          phone={customer?.phone ?? ''}
+          labels={{ viber: t('viber'), whatsapp: t('whatsapp'), sms: t('sms'), copy: t('copy'), copied: t('copied') }}
+        />
+      ) : null}
+
+      {status === 'pending' ? (
+        <section className="flex flex-col gap-4 rounded-brand border-2 border-primary bg-primary-soft p-5">
+          <div>
+            <h2 className="text-lg font-semibold">{t('requestTitle')}</h2>
+            <p className="mt-1 text-sm">{t('requestHint')}</p>
+          </div>
+          <form action={decideRequest} className="flex flex-wrap gap-2">
+            <input type="hidden" name="slug" value={slug} />
+            <input type="hidden" name="id" value={b.id} />
+            <button
+              type="submit"
+              name="decision"
+              value="confirm"
+              className="min-h-12 flex-1 rounded-brand bg-primary px-5 text-lg font-semibold text-primary-fg hover:bg-primary/90"
+            >
+              {t('confirm')}
+            </button>
+            <button
+              type="submit"
+              name="decision"
+              value="decline"
+              className="min-h-12 rounded-brand border border-border bg-bg px-5 font-semibold text-fg hover:border-primary"
+            >
+              {t('decline')}
+            </button>
+          </form>
+        </section>
       ) : null}
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 rounded-brand bg-surface p-5">

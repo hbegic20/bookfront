@@ -1,0 +1,122 @@
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { telHref } from '@/lib/tenant/display';
+import { zonedParts } from '@/lib/booking';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getTenant } from '@/lib/tenant/get-tenant';
+import { decideRequest } from '../bookings/actions';
+import { dateTools } from '../date-tools';
+
+export const instant = false;
+
+type Joined<T> = T | T[] | null;
+const one = <T,>(v: Joined<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
+
+export default async function RequestsPage({ params }: { params: Promise<{ tenant: string }> }) {
+  const { tenant: slug } = await params;
+  const tenant = await getTenant(slug);
+  if (!tenant) notFound();
+
+  const { config } = tenant;
+  const locale = config.defaultLocale;
+  const [t, tBooking, tDash, dates] = await Promise.all([
+    getTranslations({ locale, namespace: 'admin.requests' }),
+    getTranslations({ locale, namespace: 'admin.booking' }),
+    getTranslations({ locale, namespace: 'admin.dashboard' }),
+    dateTools(tenant),
+  ]);
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from('bookings')
+    .select('id, start_date, starts_at, created_at, customer_note, services(name), staff(name), customers(name, phone)')
+    .eq('tenant_id', tenant.id)
+    .eq('status', 'pending')
+    .order('start_date', { ascending: true, nullsFirst: false })
+    .order('starts_at', { ascending: true, nullsFirst: false })
+    .limit(200);
+  if (error) throw error;
+
+  const now = new Date();
+  const today = zonedParts(now, config.timezone).date;
+  const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
+      <div>
+        <h1 className="text-[32px] leading-tight font-bold">{t('title')}</h1>
+        <p className="mt-2 text-muted">{t('intro')}</p>
+      </div>
+
+      {(data ?? []).length === 0 ? (
+        <p className="rounded-brand border border-dashed border-border px-4 py-6 text-center text-muted">{t('empty')}</p>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {(data ?? []).map((b) => {
+            const customer = one(b.customers as Joined<{ name: string; phone: string }>);
+            const staff = one(b.staff as Joined<{ name: string }>)?.name;
+            const when =
+              b.start_date && config.booking.mode === 'day_capacity'
+                ? tBooking('dropOff', { date: dates.long(b.start_date), time: config.booking.dropOffTime })
+                : b.starts_at
+                  ? `${dates.long(zonedParts(new Date(b.starts_at), config.timezone).date)}, ${dates.time(b.starts_at)}`
+                  : '';
+            const past = b.start_date ? b.start_date < today : b.starts_at ? new Date(b.starts_at) < now : false;
+            return (
+              <li key={b.id} className="flex flex-col gap-3 rounded-brand border border-border p-4 md:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <a
+                      href={`/admin/${slug}/bookings/${b.id}`}
+                      className="text-lg font-semibold underline-offset-4 hover:text-primary hover:underline"
+                    >
+                      {customer?.name}
+                    </a>
+                    <p className="font-medium">{capitalize(when)}</p>
+                    <p className="text-sm text-muted">
+                      {[one(b.services as Joined<{ name: string }>)?.name, staff].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                  <p className="text-sm text-muted">{t('received', { when: dates.stamp(b.created_at) })}</p>
+                </div>
+                {b.customer_note ? (
+                  <p className="rounded-brand bg-surface px-3 py-2 text-sm whitespace-pre-line">{b.customer_note}</p>
+                ) : null}
+                {past ? <p className="text-sm font-semibold">{t('past')}</p> : null}
+                <form action={decideRequest} className="flex flex-wrap items-center gap-2">
+                  <input type="hidden" name="slug" value={slug} />
+                  <input type="hidden" name="id" value={b.id} />
+                  <button
+                    type="submit"
+                    name="decision"
+                    value="confirm"
+                    aria-label={t('confirmFor', { name: customer?.name ?? '' })}
+                    className="min-h-11 rounded-brand bg-primary px-5 font-semibold text-primary-fg hover:bg-primary/90"
+                  >
+                    {t('confirm')}
+                  </button>
+                  <button
+                    type="submit"
+                    name="decision"
+                    value="decline"
+                    aria-label={t('declineFor', { name: customer?.name ?? '' })}
+                    className="min-h-11 rounded-brand border border-border px-5 font-semibold text-fg hover:border-primary"
+                  >
+                    {t('decline')}
+                  </button>
+                  {customer?.phone ? (
+                    <a
+                      href={telHref(customer.phone)}
+                      className="ml-auto inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
+                    >
+                      {tDash('call', { name: customer.name })}
+                    </a>
+                  ) : null}
+                </form>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

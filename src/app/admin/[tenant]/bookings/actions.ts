@@ -36,3 +36,25 @@ export async function saveInternalNote(form: FormData): Promise<void> {
   revalidatePath(`/admin/${slug}`, 'layout');
   redirect(`/admin/${slug}/bookings/${id}?${error ? 'error=generic' : 'saved=1'}`);
 }
+
+export async function decideRequest(form: FormData): Promise<void> {
+  const parsed = target.safeParse({ slug: form.get('slug'), id: form.get('id') });
+  const decision = String(form.get('decision') ?? '');
+  if (!parsed.success || (decision !== 'confirm' && decision !== 'decline')) return;
+  const { slug, id } = parsed.data;
+  const tenant = await getTenant(slug);
+  if (!tenant) return;
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from('bookings')
+    .update({ status: decision === 'confirm' ? 'confirmed' : 'cancelled' })
+    .eq('id', id)
+    .eq('tenant_id', tenant.id)
+    .eq('status', 'pending')
+    .select('id');
+  revalidatePath(`/admin/${slug}`, 'layout');
+  const page = `/admin/${slug}/bookings/${id}`;
+  if (error) redirect(`${page}?error=generic`);
+  redirect(data.length === 0 ? `${page}?error=decided` : `${page}?notify=${decision === 'confirm' ? 'confirmed' : 'declined'}`);
+}

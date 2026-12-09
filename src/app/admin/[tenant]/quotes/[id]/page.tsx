@@ -1,9 +1,8 @@
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { CopyButton } from '@/components/admin/copy-button';
+import { SharePanel } from '@/components/admin/share-panel';
 import { QuoteReplyForm } from '@/components/admin/quote-reply-form';
-import { shareLinks } from '@/lib/quote/share';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { priceLabel, telHref } from '@/lib/tenant/display';
 import { getServices, getTenant } from '@/lib/tenant/get-tenant';
@@ -17,8 +16,6 @@ type Joined<T> = T | T[] | null;
 const one = <T,>(v: Joined<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const shareButton =
-  'inline-flex min-h-11 items-center justify-center rounded-brand border border-primary px-4 font-semibold text-primary hover:bg-primary-soft';
 const quietButton =
   'min-h-11 rounded-brand border border-border px-4 font-semibold text-fg hover:border-primary';
 
@@ -61,7 +58,7 @@ export default async function QuotePage({
   const dayServices = services.filter((s) => s.duration_days);
   const offerOpen = q.status === 'new' || q.status === 'quoted';
 
-  let share: { text: string; links: ReturnType<typeof shareLinks> } | null = null;
+  let share: { text: string } | null = null;
   if (q.status === 'quoted' && q.quoted_price !== null && q.quoted_days) {
     const link = await tenantPublicUrl(tenant.id, slug, `/offer/${q.public_token}`);
     const price = priceLabel(Number(q.quoted_price), Number(q.quoted_price), config.currency, locale);
@@ -73,7 +70,7 @@ export default async function QuotePage({
       days: tDash('days', { count: q.quoted_days }),
       link,
     });
-    share = { text, links: shareLinks(customer?.phone ?? '', text) };
+    share = { text };
   }
   const bookedOn = one(q.bookings as Joined<{ start_date: string | null }>)?.start_date;
 
@@ -173,22 +170,12 @@ export default async function QuotePage({
       ) : null}
 
       {share ? (
-        <section className="flex flex-col gap-3 rounded-brand border-2 border-primary p-5">
-          <p className="font-semibold">{t('offerReady')}</p>
-          <p className="rounded-brand bg-surface p-3 text-sm break-words">{share.text}</p>
-          <div className="flex flex-wrap gap-2">
-            <a href={share.links.viber} className={shareButton}>
-              {t('viber')}
-            </a>
-            <a href={share.links.whatsapp} target="_blank" rel="noopener" className={shareButton}>
-              {t('whatsapp')}
-            </a>
-            <a href={share.links.sms} className={shareButton}>
-              {t('sms')}
-            </a>
-            <CopyButton text={share.text} label={t('copy')} doneLabel={t('copied')} className={shareButton} />
-          </div>
-        </section>
+        <SharePanel
+          title={t('offerReady')}
+          text={share.text}
+          phone={customer?.phone ?? ''}
+          labels={{ viber: t('viber'), whatsapp: t('whatsapp'), sms: t('sms'), copy: t('copy'), copied: t('copied') }}
+        />
       ) : null}
 
       {offerOpen && config.booking.mode === 'day_capacity' ? (

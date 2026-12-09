@@ -53,11 +53,12 @@
       "time": "Termin",
       "staff": "Kod"
     },
-    "doneDay": "Očekujemo vas {date} do {time}.",
-    "doneSlot": "Vidimo se {date} u {time}.",
-    "doneContact": "Ako nešto ne štima, javit ćemo vam se na {phone}.",
+    "doneDay": "Traženi termin: {date}, dolazak do {time}",
+    "doneSlot": "Traženi termin: {date} u {time}",
+    "doneContact": "Termin čuvamo za vas dok ga ne potvrdimo. Uskoro ćemo vam se javiti na {phone} putem Vibera, WhatsAppa ili SMS-a.",
     "dayLong": "{weekday}, {day}. {month}",
-    "dayMonth": "{day}. {month}"
+    "dayMonth": "{day}. {month}",
+    "donePending": "Čeka potvrdu"
   },
   "errors": {
     "day_full": "Taj dan se upravo popunio. Izaberite drugi.",
@@ -258,7 +259,8 @@
       "signOut": "Odjava",
       "menu": "Admin navigacija",
       "calendar": "Kalendar",
-      "quotes": "Upiti"
+      "quotes": "Upiti",
+      "requests": "Zahtjevi"
     },
     "dashboard": {
       "title": "Pregled",
@@ -356,7 +358,22 @@
       "internalNoteHint": "Vidite je samo vi, kupac ne.",
       "save": "Sačuvaj napomenu",
       "saved": "Sačuvano.",
-      "freesSpot": "Otkazane rezervacije i oni koji nisu došli ne zauzimaju mjesto."
+      "freesSpot": "Otkazane rezervacije i oni koji nisu došli ne zauzimaju mjesto.",
+      "requestTitle": "Novi zahtjev za termin",
+      "requestHint": "Termin je rezervisan za kupca dok ne odlučite.",
+      "confirm": "Potvrdi termin",
+      "decline": "Odbij zahtjev",
+      "notifyConfirmed": "Termin je potvrđen. Javite kupcu:",
+      "notifyDeclined": "Zahtjev je odbijen i termin je ponovo slobodan. Javite kupcu:",
+      "shareConfirmed": "Poštovani {name}, vaš termin je potvrđen: {service}, {when}. Vidimo se! {business}",
+      "shareDeclined": "Poštovani {name}, nažalost termin {when} nije slobodan. Izaberite drugi termin ovdje: {link} – {business}",
+      "dropOff": "{date}, dolazak do {time}",
+      "viber": "Pošalji na Viber",
+      "whatsapp": "Pošalji na WhatsApp",
+      "sms": "Pošalji SMS",
+      "copy": "Kopiraj poruku",
+      "copied": "Kopirano",
+      "alreadyDecided": "Ovaj zahtjev je već obrađen."
     },
     "quotes": {
       "title": "Upiti za ponudu",
@@ -403,6 +420,17 @@
       "openBooking": "Otvori rezervaciju",
       "declinedInfo": "Upit je odbijen.",
       "invalid": "Provjerite cijenu i broj dana."
+    },
+    "requests": {
+      "title": "Zahtjevi za termin",
+      "intro": "Termin je rezervisan za kupca dok ga ne potvrdite ili odbijete. Nakon odluke pošaljite kupcu poruku.",
+      "empty": "Nema novih zahtjeva.",
+      "confirm": "Potvrdi",
+      "decline": "Odbij",
+      "received": "Poslano {when}",
+      "past": "Termin je prošao",
+      "confirmFor": "Potvrdi termin za {name}",
+      "declineFor": "Odbij termin za {name}"
     }
   },
   "offer": {
@@ -415,8 +443,8 @@
     "pickDay": "Izaberite dan kada donosite auto",
     "confirm": "Potvrdi {date}",
     "pickFirst": "Izaberite dan",
-    "done": "Termin je rezervisan",
-    "doneBody": "Očekujemo vas {date} do {time}.",
+    "done": "Zahtjev je poslan",
+    "doneBody": "Traženi termin: {date}, dolazak do {time}. Uskoro ćemo vam se javiti da potvrdimo.",
     "accepted": "Već ste rezervisali: {date}.",
     "closed": "Ova ponuda više nije aktivna. Nazovite nas."
   }
