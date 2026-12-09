@@ -260,7 +260,10 @@
       "menu": "Admin navigation",
       "calendar": "Calendar",
       "quotes": "Quotes",
-      "requests": "Requests"
+      "requests": "Requests",
+      "openMenu": "Open menu",
+      "openMenuCount": "Open menu, {count, plural, one {# new item} other {# new items}}",
+      "closeMenu": "Close menu"
     },
     "dashboard": {
       "title": "Overview",

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { signOut } from '@/app/admin/login/actions';
 import { LogoMark } from '@/components/brand/logo-mark';
+import { AdminMenu } from './admin-menu';
 import { AdminNav } from './admin-nav';
 import type { TenantConfig } from '@/lib/tenant/schema';
 
@@ -21,46 +22,49 @@ export async function AdminShell({
   children: ReactNode;
 }) {
   const t = await getTranslations({ locale: config.defaultLocale, namespace: 'admin.nav' });
+  const attention = pendingRequests + (newQuotes ?? 0);
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside className="bg-ink text-on-ink md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col">
-        <div className="flex items-center gap-3 px-4 py-4 md:px-5 md:py-6">
-          <LogoMark config={config} tone="onInk" size={36} />
-          <div className="min-w-0">
-            <p className="truncate font-heading font-bold text-bg">{config.name}</p>
-            <p className="text-[13px]">admin</p>
+      <aside className="sticky top-0 z-40 bg-ink text-on-ink md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col">
+        <AdminMenu
+          brand={
+            <>
+              <LogoMark config={config} tone="onInk" size={36} />
+              <div className="min-w-0">
+                <p className="truncate font-heading font-bold text-bg">{config.name}</p>
+                <p className="text-[13px]">admin</p>
+              </div>
+            </>
+          }
+          openLabel={attention > 0 ? t('openMenuCount', { count: attention }) : t('openMenu')}
+          closeLabel={t('closeMenu')}
+          count={attention}
+        >
+          <nav aria-label={t('menu')} className="px-2 py-3 md:flex-1 md:px-3 md:py-0">
+            <AdminNav
+              items={[
+                { href: `/admin/${slug}`, label: t('overview'), match: 'exact' },
+                { href: `/admin/${slug}/calendar`, label: t('calendar'), match: 'prefix', also: [`/admin/${slug}/bookings`] },
+                { href: `/admin/${slug}/requests`, label: t('requests'), match: 'prefix', badge: pendingRequests },
+                ...(newQuotes === null
+                  ? []
+                  : [{ href: `/admin/${slug}/quotes`, label: t('quotes'), match: 'prefix' as const, badge: newQuotes }]),
+              ]}
+              publicHref={`/${slug}`}
+              publicLabel={t('publicSite')}
+            />
+          </nav>
+          <div className="border-t border-on-ink/20 px-5 py-4 text-[13px]">
+            <p className="truncate">{userEmail}</p>
+            <form action={signOut}>
+              <button type="submit" className="mt-1 min-h-11 font-semibold text-bg underline-offset-4 hover:underline">
+                {t('signOut')}
+              </button>
+            </form>
           </div>
-        </div>
-        <nav aria-label={t('menu')} className="px-2 pb-3 md:flex-1 md:px-3">
-          <AdminNav
-            items={[
-              { href: `/admin/${slug}`, label: t('overview'), match: 'exact' },
-              { href: `/admin/${slug}/calendar`, label: t('calendar'), match: 'prefix', also: [`/admin/${slug}/bookings`] },
-              { href: `/admin/${slug}/requests`, label: t('requests'), match: 'prefix', badge: pendingRequests },
-              ...(newQuotes === null
-                ? []
-                : [{ href: `/admin/${slug}/quotes`, label: t('quotes'), match: 'prefix' as const, badge: newQuotes }]),
-            ]}
-            publicHref={`/${slug}`}
-            publicLabel={t('publicSite')}
-          />
-        </nav>
-        <div className="hidden border-t border-on-ink/20 px-5 py-4 text-[13px] md:block">
-          <p className="truncate">{userEmail}</p>
-          <form action={signOut}>
-            <button type="submit" className="mt-1 min-h-11 font-semibold text-bg underline-offset-4 hover:underline">
-              {t('signOut')}
-            </button>
-          </form>
-        </div>
+        </AdminMenu>
       </aside>
       <main className="min-w-0 flex-1 bg-bg">{children}</main>
-      <form action={signOut} className="border-t border-border bg-bg px-4 py-3 md:hidden">
-        <span className="mr-3 text-[13px] text-muted">{userEmail}</span>
-        <button type="submit" className="min-h-11 font-semibold text-primary underline-offset-4 hover:underline">
-          {t('signOut')}
-        </button>
-      </form>
     </div>
   );
 }

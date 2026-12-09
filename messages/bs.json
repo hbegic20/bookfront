@@ -260,7 +260,10 @@
       "menu": "Admin navigacija",
       "calendar": "Kalendar",
       "quotes": "Upiti",
-      "requests": "Zahtjevi"
+      "requests": "Zahtjevi",
+      "openMenu": "Otvori meni",
+      "openMenuCount": "Otvori meni, {count, plural, one {# nova stavka} few {# nove stavke} other {# novih stavki}}",
+      "closeMenu": "Zatvori meni"
     },
     "dashboard": {
       "title": "Pregled",
