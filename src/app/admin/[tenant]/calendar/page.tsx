@@ -5,6 +5,7 @@ import { DaySchedule, type ScheduleColumn } from '@/components/admin/calendar/da
 import { MonthGrid } from '@/components/admin/calendar/month-grid';
 import { Panel, Row } from '@/components/admin/dashboard-parts';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { pageTitle } from '@/components/ui/styles';
 import { dayAgenda, dayParam, freeGaps, freeSlotCount, jobDays, monthGrid, monthStart, shiftMonth, timeAxis } from '@/lib/admin/calendar';
 import { statusLabel, weekOf } from '@/lib/admin/dashboard';
 import { addDays, zonedParts } from '@/lib/booking';
@@ -22,7 +23,7 @@ function Header({ title, subtitle, nav }: { title: string; subtitle: string; nav
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[32px] leading-tight font-bold">{title}</h1>
+        <h1 className={pageTitle}>{title}</h1>
         <p className="mt-1 text-muted first-letter:uppercase">{subtitle}</p>
       </div>
       <nav className="flex gap-2">{nav}</nav>

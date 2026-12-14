@@ -1,12 +1,14 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { TargetFields } from '@/components/admin/target-fields';
+import { inputClass } from '@/components/booking/field';
+import { pageTitle, primaryButton, secondaryButton } from '@/components/ui/styles';
 import { suggestedPrice } from '@/lib/admin/price';
 import { customerOf, nameOf } from '@/lib/admin/rows';
-import { inputClass } from '@/components/booking/field';
-import { telHref } from '@/lib/tenant/display';
 import { zonedParts } from '@/lib/booking';
 import { one, type Joined } from '@/lib/supabase/joined';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { telHref } from '@/lib/tenant/display';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { capitalize } from '@/lib/text';
 import { decideRequest } from '../bookings/actions';
@@ -43,7 +45,7 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
       <div>
-        <h1 className="text-[32px] leading-tight font-bold">{t('title')}</h1>
+        <h1 className={pageTitle}>{t('title')}</h1>
         <p className="mt-2 text-muted">{t('intro')}</p>
       </div>
 
@@ -79,8 +81,7 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
                 ) : null}
                 {past ? <p className="text-sm font-semibold">{t('past')}</p> : null}
                 <form action={decideRequest} className="flex flex-wrap items-end gap-2">
-                  <input type="hidden" name="slug" value={slug} />
-                  <input type="hidden" name="id" value={b.id} />
+                  <TargetFields slug={slug} id={b.id} />
                   <div className="flex flex-col gap-1">
                     <label htmlFor={`price-${b.id}`} className="text-sm font-medium">
                       {t('price', { currency: config.currency })}
@@ -104,7 +105,7 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
                     name="decision"
                     value="confirm"
                     aria-label={t('confirmFor', { name: customer.name })}
-                    className="min-h-11 rounded-brand bg-primary px-5 font-semibold text-primary-fg hover:bg-primary/90"
+                    className={primaryButton}
                   >
                     {t('confirm')}
                   </button>
@@ -113,7 +114,7 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
                     name="decision"
                     value="decline"
                     aria-label={t('declineFor', { name: customer.name })}
-                    className="min-h-11 rounded-brand border border-border px-5 font-semibold text-fg hover:border-primary"
+                    className={secondaryButton}
                   >
                     {t('decline')}
                   </button>

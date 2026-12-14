@@ -1,8 +1,12 @@
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { SharePanel } from '@/components/admin/share-panel';
+import { DetailList } from '@/components/admin/detail-list';
 import { QuoteReplyForm } from '@/components/admin/quote-reply-form';
+import { SharePanel } from '@/components/admin/share-panel';
+import { TargetFields } from '@/components/admin/target-fields';
+import { Alert } from '@/components/ui/alert';
+import { pageTitle, secondaryButton } from '@/components/ui/styles';
 import { nameOf } from '@/lib/admin/rows';
 import { one, type Joined } from '@/lib/supabase/joined';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -15,9 +19,6 @@ import { dateTools } from '../../date-tools';
 
 export const instant = false;
 
-
-const quietButton =
-  'min-h-11 rounded-brand border border-border px-4 font-semibold text-fg hover:border-primary';
 
 export default async function QuotePage({
   params,
@@ -100,7 +101,7 @@ export default async function QuotePage({
           ← {t('back')}
         </a>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-[32px] leading-tight font-bold">{customer?.name}</h1>
+          <h1 className={pageTitle}>{customer?.name}</h1>
           <span className="inline-flex items-center rounded-full bg-status-waiting-bg px-2.5 py-1 text-[13px] font-semibold text-status-waiting-fg">
             {t(`status.${q.status}`)}
           </span>
@@ -108,9 +109,7 @@ export default async function QuotePage({
       </div>
 
       {errorCode ? (
-        <p role="alert" className="rounded-brand border border-primary bg-primary-soft px-4 py-3 font-medium">
-          {t('invalid')}
-        </p>
+        <Alert>{t('invalid')}</Alert>
       ) : null}
 
       <section>
@@ -143,14 +142,7 @@ export default async function QuotePage({
         )}
       </section>
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 rounded-brand bg-surface p-5">
-        {info.map(([k, v]) => (
-          <div key={k} className="contents">
-            <dt className="text-muted">{k}</dt>
-            <dd className="font-medium break-words whitespace-pre-line">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <DetailList rows={info} />
 
       {q.status === 'accepted' ? (
         <section className="rounded-brand bg-primary p-5 text-primary-fg">
@@ -173,7 +165,7 @@ export default async function QuotePage({
           title={t('offerReady')}
           text={share.text}
           phone={customer?.phone ?? ''}
-          labels={{ viber: t('viber'), whatsapp: t('whatsapp'), sms: t('sms'), copy: t('copy'), copied: t('copied') }}
+          locale={locale}
         />
       ) : null}
 
@@ -201,17 +193,16 @@ export default async function QuotePage({
 
       {q.status !== 'accepted' ? (
         <form action={setQuoteStatus}>
-          <input type="hidden" name="slug" value={slug} />
-          <input type="hidden" name="id" value={q.id} />
+          <TargetFields slug={slug} id={q.id} />
           {q.status === 'declined' ? (
             <>
               <p className="mb-3 text-muted">{t('declinedInfo')}</p>
-              <button type="submit" name="status" value="new" className={quietButton}>
+              <button type="submit" name="status" value="new" className={secondaryButton}>
                 {t('reopen')}
               </button>
             </>
           ) : (
-            <button type="submit" name="status" value="declined" className={quietButton}>
+            <button type="submit" name="status" value="declined" className={secondaryButton}>
               {t('decline')}
             </button>
           )}

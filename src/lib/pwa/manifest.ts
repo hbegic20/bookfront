@@ -82,6 +82,12 @@ export function monogram(name: string): string {
     .join('');
 }
 
+export function iconLayout(size: number, name: string, maskable: boolean): { inner: number; text: string; fontSize: number } {
+  const inner = Math.round(size * (maskable ? 0.62 : 0.78));
+  const text = monogram(name);
+  return { inner, text, fontSize: Math.round(inner / Math.max(1.6, text.length * 0.62)) };
+}
+
 export function buildManifest(config: ManifestConfig, opts: ManifestOptions): WebAppManifest {
   const { slug, basePath, kind } = opts;
   const isAdmin = kind === 'admin';

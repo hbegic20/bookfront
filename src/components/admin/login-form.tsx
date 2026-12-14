@@ -4,9 +4,10 @@ import { useState, useTransition, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { sendLoginCode, verifyLoginCode } from '@/app/admin/login/actions';
 import { Field, inputClass } from '@/components/booking/field';
+import { Alert } from '@/components/ui/alert';
+import { bigButton } from '@/components/ui/styles';
 
-const primaryButton =
-  'min-h-12 w-full rounded-brand bg-primary px-5 text-lg font-semibold text-primary-fg hover:bg-primary/90 disabled:opacity-70';
+const submitButton = `${bigButton} w-full`;
 const textButton = 'min-h-11 font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-70';
 
 export function LoginForm({ next, linkFailed }: { next: string; linkFailed: boolean }) {
@@ -38,11 +39,7 @@ export function LoginForm({ next, linkFailed }: { next: string; linkFailed: bool
 
   return (
     <div className="flex flex-col gap-5">
-      {error ? (
-        <p role="alert" className="rounded-brand border border-primary bg-primary-soft px-4 py-3 font-medium text-fg">
-          {error}
-        </p>
-      ) : null}
+      {error ? <Alert>{error}</Alert> : null}
 
       {!sent ? (
         <form key="email" onSubmit={send} className="flex flex-col gap-5">
@@ -58,7 +55,7 @@ export function LoginForm({ next, linkFailed }: { next: string; linkFailed: bool
               className={inputClass}
             />
           </Field>
-          <button type="submit" disabled={pending} className={primaryButton}>
+          <button type="submit" disabled={pending} className={submitButton}>
             {pending ? t('sending') : t('sendCode')}
           </button>
         </form>
@@ -78,7 +75,7 @@ export function LoginForm({ next, linkFailed }: { next: string; linkFailed: bool
               className={`${inputClass} text-center text-2xl tracking-[0.4em] tabular-nums`}
             />
           </Field>
-          <button type="submit" disabled={pending} className={primaryButton}>
+          <button type="submit" disabled={pending} className={submitButton}>
             {pending ? t('verifying') : t('verify')}
           </button>
           <div className="flex flex-wrap justify-between gap-3">

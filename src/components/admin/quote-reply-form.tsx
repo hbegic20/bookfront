@@ -3,7 +3,10 @@
 import { useState, type FormEvent } from 'react';
 import { replyToQuote } from '@/app/admin/[tenant]/quotes/actions';
 import { Field, inputClass } from '@/components/booking/field';
+import { Alert } from '@/components/ui/alert';
+import { bigButton } from '@/components/ui/styles';
 import { parsePrice } from '@/lib/quote/price';
+import { TargetFields } from './target-fields';
 
 export function QuoteReplyForm({
   slug,
@@ -37,13 +40,8 @@ export function QuoteReplyForm({
 
   return (
     <form action={replyToQuote} onSubmit={check} className="flex flex-col gap-4" noValidate>
-      <input type="hidden" name="slug" value={slug} />
-      <input type="hidden" name="id" value={id} />
-      {invalid ? (
-        <p role="alert" className="rounded-brand border border-primary bg-primary-soft px-4 py-3 font-medium">
-          {labels.invalid}
-        </p>
-      ) : null}
+      <TargetFields slug={slug} id={id} />
+      {invalid ? <Alert>{labels.invalid}</Alert> : null}
       <Field label={labels.service} htmlFor="serviceId">
         <select
           id="serviceId"
@@ -80,7 +78,7 @@ export function QuoteReplyForm({
           />
         </Field>
       </div>
-      <button type="submit" className="min-h-12 rounded-brand bg-primary px-5 text-lg font-semibold text-primary-fg hover:bg-primary/90">
+      <button type="submit" className={bigButton}>
         {labels.submit}
       </button>
     </form>

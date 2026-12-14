@@ -4,11 +4,8 @@ import { useMemo, useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createDayBookingAction, createSlotBookingAction } from '@/app/[tenant]/book/actions';
-import { DayPicker } from './day-picker';
-import { Field, inputClass } from './field';
-import { FlowHeader } from './flow-header';
-import { OptionButton, Summary, useFormatDay, utcDate } from './parts';
-import { capitalize } from '@/lib/text';
+import { Alert } from '@/components/ui/alert';
+import { bigButton, quietLinkButton } from '@/components/ui/styles';
 import {
   busyOn,
   dayOptions,
@@ -19,6 +16,12 @@ import {
   type DayModeData,
   type SlotModeData,
 } from '@/lib/booking';
+import { capitalize } from '@/lib/text';
+import { DayPicker } from './day-picker';
+import { CustomerFields } from './customer-fields';
+import { Field, inputClass } from './field';
+import { FlowHeader } from './flow-header';
+import { optionClass, OptionButton, RETRY_ERRORS, Summary, useFormatDay, utcDate } from './parts';
 
 export interface ServiceOption {
   id: string;
@@ -38,9 +41,6 @@ export interface StaffOption {
 
 type Mode = 'day_capacity' | 'time_slots';
 type Step = 'service' | 'staff' | 'day' | 'time' | 'details';
-
-const RETRY_ERRORS = new Set(['day_full', 'day_closed', 'slot_taken', 'too_late', 'outside_working_hours', 'date_out_of_range']);
-
 
 export function BookingFlow({
   slug,
@@ -204,9 +204,7 @@ export function BookingFlow({
 
       <div className="mx-auto max-w-xl px-4 py-6">
         {error ? (
-          <p role="alert" className="mb-5 rounded-brand border border-primary bg-primary-soft px-4 py-3 font-medium text-fg">
-            {tErrors(error)}
-          </p>
+          <Alert className="mb-5">{tErrors(error)}</Alert>
         ) : null}
 
         {done ? (
@@ -225,7 +223,7 @@ export function BookingFlow({
             <p className="text-muted">{t('doneContact', { phone: done.phone })}</p>
             <a
               href={basePath || '/'}
-              className="inline-flex min-h-11 items-center justify-center rounded-brand border border-border px-5 font-semibold text-fg hover:bg-surface"
+              className={quietLinkButton}
             >
               {t('backHome')}
             </a>
@@ -327,13 +325,7 @@ export function BookingFlow({
                           setDate(o.date);
                           setSlotStart(null);
                         }}
-                        className={`flex h-[72px] w-16 flex-col items-center justify-center rounded-brand border text-center ${
-                          selected
-                            ? 'border-primary bg-primary text-primary-fg'
-                            : full
-                              ? 'border-border bg-surface text-muted'
-                              : 'border-border bg-bg text-fg hover:border-primary'
-                        }`}
+                        className={`flex h-[72px] w-16 flex-col items-center justify-center rounded-brand border text-center ${optionClass(selected, full)}`}
                       >
                         <span className="text-[13px]">{tDays(String(d.getUTCDay()) as '0')}</span>
                         <span className="text-xl font-bold">{d.getUTCDate()}</span>
@@ -362,11 +354,7 @@ export function BookingFlow({
                           setSlotStart(s.start);
                           next();
                         }}
-                        className={`min-h-11 w-full rounded-brand border font-semibold tabular-nums ${
-                          s.start === slotStart
-                            ? 'border-primary bg-primary text-primary-fg'
-                            : 'border-border bg-bg text-fg hover:border-primary'
-                        }`}
+                        className={`min-h-11 w-full rounded-brand border font-semibold tabular-nums ${optionClass(s.start === slotStart)}`}
                       >
                         {s.label}
                       </button>
@@ -390,26 +378,7 @@ export function BookingFlow({
               ]}
               title={whenLabel}
             />
-            <Field label={t('name')} htmlFor="name">
-              <input id="name" name="name" required minLength={2} maxLength={80} autoComplete="name" className={inputClass} />
-            </Field>
-            <Field label={t('phone')} htmlFor="phone" hint={t('phoneHint')}>
-              <input
-                id="phone"
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                required
-                minLength={6}
-                maxLength={30}
-                autoComplete="tel"
-                aria-describedby="phone-hint"
-                className={inputClass}
-              />
-            </Field>
-            <Field label={t('email')} htmlFor="email">
-              <input id="email" name="email" type="email" autoComplete="email" className={inputClass} />
-            </Field>
+            <CustomerFields />
             <Field label={t('note')} htmlFor="note">
               <textarea
                 id="note"
@@ -423,7 +392,7 @@ export function BookingFlow({
             <button
               type="submit"
               disabled={pending}
-              className="min-h-12 w-full rounded-brand bg-primary px-5 text-lg font-semibold text-primary-fg hover:bg-primary/90 disabled:opacity-70"
+              className={`${bigButton} w-full`}
             >
               {pending ? t('sending') : t('submit')}
             </button>

@@ -3,6 +3,16 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
+export const RETRY_ERRORS = new Set(['day_full', 'day_closed', 'slot_taken', 'too_late', 'outside_working_hours', 'date_out_of_range']);
+
+export function optionClass(selected: boolean, disabled = false): string {
+  return selected
+    ? 'border-primary bg-primary text-primary-fg'
+    : disabled
+      ? 'border-border bg-surface text-muted'
+      : 'border-border bg-bg text-fg hover:border-primary';
+}
+
 export function utcDate(d: string): Date {
   return new Date(`${d}T00:00:00Z`);
 }
@@ -38,13 +48,7 @@ export function OptionButton({
       aria-pressed={selected}
       disabled={disabled}
       onClick={onClick}
-      className={`min-h-14 w-full rounded-brand border px-4 py-3 text-left transition-colors ${
-        selected
-          ? 'border-primary bg-primary text-primary-fg'
-          : disabled
-            ? 'border-border bg-surface text-muted'
-            : 'border-border bg-bg text-fg hover:border-primary'
-      }`}
+      className={`min-h-14 w-full rounded-brand border px-4 py-3 text-left transition-colors ${optionClass(selected, disabled)}`}
     >
       {children}
     </button>

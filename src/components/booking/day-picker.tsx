@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { quietLinkButton } from '@/components/ui/styles';
 import type { DayAvailability } from '@/lib/booking';
 import { capitalize } from '@/lib/text';
 import { OptionButton, useFormatDay } from './parts';
@@ -48,7 +49,7 @@ export function DayPicker({
             <button
               type="button"
               onClick={() => setVisible((n) => n + PAGE)}
-              className="mt-4 min-h-11 w-full rounded-brand border border-border px-5 font-semibold text-fg hover:bg-surface"
+              className={`${quietLinkButton} mt-4 w-full`}
             >
               {t('showMore')}
             </button>

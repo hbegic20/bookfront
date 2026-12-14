@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { QuoteList } from '@/components/admin/quote-list';
+import { pageTitle } from '@/components/ui/styles';
 import { toQuoteRow } from '@/lib/admin/rows';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getTenant } from '@/lib/tenant/get-tenant';
@@ -34,7 +35,7 @@ export default async function QuotesPage({
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
-      <h1 className="text-[32px] leading-tight font-bold">{t('title')}</h1>
+      <h1 className={pageTitle}>{t('title')}</h1>
       <nav aria-label={t('title')}>
         <ul className="flex gap-2 overflow-x-auto">
           {TABS.map((tab) => (

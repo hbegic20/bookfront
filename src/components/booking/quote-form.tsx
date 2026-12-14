@@ -4,8 +4,11 @@ import Image from 'next/image';
 import { useEffect, useRef, useState, useTransition, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { createQuoteRequestAction } from '@/app/[tenant]/book/actions';
+import { Alert } from '@/components/ui/alert';
+import { bigButton, quietLinkButton } from '@/components/ui/styles';
 import { addPhotos, fitWithin, isAllowedPhotoType, MAX_PHOTOS, quotePhotoPath } from '@/lib/quote/photos';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+import { CustomerFields } from './customer-fields';
 import { Field, inputClass } from './field';
 import { FlowHeader } from './flow-header';
 
@@ -153,7 +156,7 @@ export function QuoteForm({
             <p className="text-lg">{t('doneBody', { phone: done.phone })}</p>
             <a
               href={basePath || '/'}
-              className="inline-flex min-h-11 items-center justify-center rounded-brand border border-border px-5 font-semibold text-fg hover:bg-surface"
+              className={quietLinkButton}
             >
               {tBooking('backHome')}
             </a>
@@ -162,9 +165,7 @@ export function QuoteForm({
           <form onSubmit={submit} className="flex flex-col gap-5">
             <p className="text-muted">{t('intro')}</p>
             {error ? (
-              <p role="alert" className="rounded-brand border border-primary bg-primary-soft px-4 py-3 font-medium text-fg">
-                {tErrors(error)}
-              </p>
+              <Alert>{tErrors(error)}</Alert>
             ) : null}
 
             <div className="flex flex-col gap-2">
@@ -236,31 +237,12 @@ export function QuoteForm({
                 className={inputClass}
               />
             </Field>
-            <Field label={tBooking('name')} htmlFor="name">
-              <input id="name" name="name" required minLength={2} maxLength={80} autoComplete="name" className={inputClass} />
-            </Field>
-            <Field label={tBooking('phone')} htmlFor="phone" hint={tBooking('phoneHint')}>
-              <input
-                id="phone"
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                required
-                minLength={6}
-                maxLength={30}
-                autoComplete="tel"
-                aria-describedby="phone-hint"
-                className={inputClass}
-              />
-            </Field>
-            <Field label={tBooking('email')} htmlFor="email">
-              <input id="email" name="email" type="email" autoComplete="email" className={inputClass} />
-            </Field>
+            <CustomerFields />
 
             <button
               type="submit"
               disabled={pending}
-              className="min-h-12 w-full rounded-brand bg-primary px-5 text-lg font-semibold text-primary-fg hover:bg-primary/90 disabled:opacity-70"
+              className={`${bigButton} w-full`}
             >
               {progress ? t('uploading', progress) : pending ? tBooking('sending') : t('submit')}
             </button>
