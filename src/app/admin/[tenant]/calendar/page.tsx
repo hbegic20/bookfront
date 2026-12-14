@@ -5,10 +5,12 @@ import { DaySchedule, type ScheduleColumn } from '@/components/admin/calendar/da
 import { MonthGrid } from '@/components/admin/calendar/month-grid';
 import { Panel, Row } from '@/components/admin/dashboard-parts';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { pageTitle } from '@/components/ui/styles';
 import { dayAgenda, dayParam, freeGaps, freeSlotCount, jobDays, monthGrid, monthStart, shiftMonth, timeAxis } from '@/lib/admin/calendar';
 import { statusLabel, weekOf } from '@/lib/admin/dashboard';
-import { addDays, zonedParts } from '@/lib/booking';
+import { addDays, weekday, zonedParts } from '@/lib/booking';
 import { getTenant } from '@/lib/tenant/get-tenant';
+import { capitalize } from '@/lib/text';
 import { dateTools } from '../date-tools';
 import { loadMonth, loadSlotWeek } from './data';
 
@@ -21,7 +23,7 @@ function Header({ title, subtitle, nav }: { title: string; subtitle: string; nav
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[32px] leading-tight font-bold">{title}</h1>
+        <h1 className={pageTitle}>{title}</h1>
         <p className="mt-1 text-muted first-letter:uppercase">{subtitle}</p>
       </div>
       <nav className="flex gap-2">{nav}</nav>
@@ -53,7 +55,6 @@ export default async function CalendarPage({
   const now = zonedParts(new Date(), config.timezone);
   const today = now.date;
   const base = `/admin/${slug}/calendar`;
-  const capitalized = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   if (config.booking.mode === 'day_capacity') {
     const booking = config.booking;
@@ -95,7 +96,7 @@ export default async function CalendarPage({
           selected={selected}
           capacity={booking.capacityPerDay}
           hrefFor={(d) => `${base}?month=${month}&date=${d}`}
-          weekdayLabels={weekOf(gridDays[0]!).map((d) => tDays(String(new Date(`${d}T00:00:00Z`).getUTCDay()) as '0'))}
+          weekdayLabels={weekOf(gridDays[0]!).map((d) => tDays(String(weekday(d)) as '0'))}
           cellLabel={(d) =>
             d.status === 'closed'
               ? t('cellClosed', { date: dates.long(d.date) })
@@ -110,7 +111,7 @@ export default async function CalendarPage({
           <Panel
             title={
               <>
-                {capitalized(dates.long(selected))}
+                {capitalize(dates.long(selected))}
                 <span className="ml-2 text-[15px] font-medium text-muted">
                   {byDate.get(selected)?.status === 'closed'
                     ? t('closed')

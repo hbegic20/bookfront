@@ -10,6 +10,8 @@ export const RESERVED_SEGMENTS = new Set([
   'sw.js',
 ]);
 
+export const PLATFORM_HOSTS = (process.env.PLATFORM_HOSTS ?? '').split(',').filter(Boolean);
+
 export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 
 export function normalizeHost(host: string | null | undefined): string {

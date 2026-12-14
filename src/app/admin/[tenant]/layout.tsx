@@ -6,6 +6,7 @@ import { RegisterServiceWorker } from '@/components/pwa/register-sw';
 import { iconPath, iconVersion } from '@/lib/pwa/manifest';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getTenant } from '@/lib/tenant/get-tenant';
+import { memberRole } from '@/lib/tenant/membership';
 import { googleFontsHref, themeToCssVars } from '@/lib/theme/theme';
 
 type Props = { params: Promise<{ tenant: string }> };
@@ -23,32 +24,16 @@ export default async function AdminLayout({ children, params }: Props & { childr
   } = await supabase.auth.getUser();
   if (!user) redirect(`/admin/login?next=${encodeURIComponent(`/admin/${slug}`)}`);
 
-  const { data: membership } = await supabase
-    .from('tenant_members')
-    .select('role')
-    .eq('tenant_id', tenant.id)
-    .eq('user_id', user.id)
-    .maybeSingle();
-  if (!membership) notFound();
-
-  const pendingRequests =
-    (
-      await supabase
-        .from('bookings')
-        .select('id', { count: 'exact', head: true })
-        .eq('tenant_id', tenant.id)
-        .eq('status', 'pending')
-    ).count ?? 0;
-
-  const newQuotes = tenant.config.features.quoteRequests
-    ? ((
-        await supabase
-          .from('quote_requests')
-          .select('id', { count: 'exact', head: true })
-          .eq('tenant_id', tenant.id)
-          .eq('status', 'new')
-      ).count ?? 0)
-    : null;
+  const count = (table: 'bookings' | 'quote_requests', status: string) =>
+    supabase.from(table).select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('status', status);
+  const [role, pending, quotes] = await Promise.all([
+    memberRole(supabase, tenant.id, user.id),
+    count('bookings', 'pending'),
+    tenant.config.features.quoteRequests ? count('quote_requests', 'new') : null,
+  ]);
+  if (!role) notFound();
+  const pendingRequests = pending.count ?? 0;
+  const newQuotes = quotes ? (quotes.count ?? 0) : null;
 
   return (
     <>
@@ -60,7 +45,7 @@ export default async function AdminLayout({ children, params }: Props & { childr
           userEmail={user.email ?? ''}
           newQuotes={newQuotes}
           pendingRequests={pendingRequests}
-          isOwner={membership.role === 'owner'}
+          isOwner={role === 'owner'}
         >
           {children}
         </AdminShell>

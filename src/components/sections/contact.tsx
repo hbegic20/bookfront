@@ -9,9 +9,11 @@ const term = 'text-[13px] font-semibold tracking-[0.08em] text-muted uppercase';
 
 export async function Contact({ tenant }: SectionProps) {
   const { contact, defaultLocale: locale } = tenant.config;
-  const t = await getTranslations({ locale, namespace: 'home' });
-  const tSections = await getTranslations({ locale, namespace: 'sections' });
-  const hours = await getWorkingHours(tenant.id);
+  const [t, tSections, hours] = await Promise.all([
+    getTranslations({ locale, namespace: 'home' }),
+    getTranslations({ locale, namespace: 'sections' }),
+    getWorkingHours(tenant.id),
+  ]);
   const address = fullAddress(contact);
   const map = mapHref(contact);
 

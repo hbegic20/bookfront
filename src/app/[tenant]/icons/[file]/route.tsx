@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { monogram, parseIconFile } from '@/lib/pwa/manifest';
+import { iconLayout, parseIconFile } from '@/lib/pwa/manifest';
 import { publicStorageUrl } from '@/lib/supabase/storage-url';
 import { getTenant } from '@/lib/tenant/get-tenant';
 
@@ -26,9 +26,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ ten
   const { colors } = tenant.config.theme;
   const logo = tenant.config.logo ? await logoDataUri(tenant.config.logo.path) : null;
 
-  const safe = maskable ? 0.62 : 0.78;
-  const text = monogram(tenant.config.name);
-  const fontSize = Math.round((size * safe) / Math.max(1.6, text.length * 0.62));
+  const { inner, text, fontSize } = iconLayout(size, tenant.config.name, maskable);
 
   return new ImageResponse(
     (
@@ -46,7 +44,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ ten
         }}
       >
         {logo ? (
-          <img src={logo} alt="" width={Math.round(size * safe)} height={Math.round(size * safe)} style={{ objectFit: 'contain' }} />
+          <img src={logo} alt="" width={inner} height={inner} style={{ objectFit: 'contain' }} />
         ) : (
           <div style={{ fontSize, fontWeight: 700, letterSpacing: '-0.03em', display: 'flex' }}>{text}</div>
         )}

@@ -6,8 +6,10 @@ import { getStaff } from '@/lib/tenant/get-tenant';
 import { container, sectionTitle, sectionY, type SectionProps } from './types';
 
 export async function Team({ tenant }: SectionProps) {
-  const tSections = await getTranslations({ locale: tenant.config.defaultLocale, namespace: 'sections' });
-  const staff = await getStaff(tenant.id);
+  const [tSections, staff] = await Promise.all([
+    getTranslations({ locale: tenant.config.defaultLocale, namespace: 'sections' }),
+    getStaff(tenant.id),
+  ]);
   if (staff.length === 0) return null;
 
   return (

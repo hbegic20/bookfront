@@ -1,3 +1,4 @@
+import { phoneDigits } from '../text';
 import type { SectionId, TenantConfig } from './schema';
 
 const LINKABLE: SectionId[] = ['process', 'services', 'priceList', 'gallery', 'team', 'reviews', 'contact'];
@@ -35,6 +36,11 @@ export function priceLabel(priceFrom: number | null, priceTo: number | null, cur
   return { kind: 'range', from: fmt.format(priceFrom), to: fmt.format(priceTo) };
 }
 
+export function formatPrice(value: number, currency: string, locale: string): string {
+  const p = priceLabel(value, value, currency, locale);
+  return p.kind === 'exact' ? p.price : '';
+}
+
 export interface GalleryPair {
   key: string;
   before: string;
@@ -62,7 +68,7 @@ export function bookLabelKey(mode: TenantConfig['booking']['mode']): 'book' | 'b
 }
 
 export function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^\d+]/g, '')}`;
+  return `tel:${phoneDigits(phone)}`;
 }
 
 export function fullAddress(contact: Pick<TenantConfig['contact'], 'address' | 'city'>): string {

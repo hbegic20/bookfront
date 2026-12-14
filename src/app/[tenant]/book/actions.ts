@@ -1,11 +1,12 @@
 'use server';
 
 import { after } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createSupabaseAnonClient as anon } from '@/lib/supabase/anon';
 import { z } from 'zod';
-import { newBookingNotification, newQuoteNotification } from '@/lib/pwa/notifications';
+import { ISO_DATE_RE } from '@/lib/booking/dates';
+import { newBookingNotification, newQuoteNotification, type PushPayload } from '@/lib/pwa/notifications';
 import { sendPushToTenant } from '@/lib/pwa/push';
-import { getTenant } from '@/lib/tenant/get-tenant';
+import { getTenant, type Tenant } from '@/lib/tenant/get-tenant';
 
 export type BookingResult =
   | { ok: true; bookingId: string; publicToken: string }
@@ -33,9 +34,14 @@ function errorKey(message: string | undefined): string {
   return KNOWN_ERRORS.includes(code) ? code : 'generic';
 }
 
-function anon() {
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    auth: { persistSession: false },
+function notifyOwners(slug: string, payload: (tenant: Tenant) => Promise<PushPayload>) {
+  after(async () => {
+    try {
+      const tenant = await getTenant(slug);
+      if (tenant) await sendPushToTenant(tenant.id, tenant.slug, await payload(tenant));
+    } catch (err) {
+      console.error('Push to owners failed', err);
+    }
   });
 }
 
@@ -46,10 +52,14 @@ const customer = {
   note: z.string().max(1000).optional(),
 };
 
+function customerArgs(v: { name: string; phone: string; email?: string; note?: string }) {
+  return { p_name: v.name, p_phone: v.phone, p_email: v.email || null, p_note: v.note ?? '' };
+}
+
 const dayInput = z.object({
   slug: z.string(),
   serviceId: z.string().uuid(),
-  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  startDate: z.string().regex(ISO_DATE_RE),
   ...customer,
 });
 
@@ -64,33 +74,24 @@ export async function createDayBookingAction(input: z.infer<typeof dayInput>): P
       p_slug: v.slug,
       p_service_id: v.serviceId,
       p_start_date: v.startDate,
-      p_name: v.name,
-      p_phone: v.phone,
-      p_email: v.email || null,
-      p_note: v.note ?? '',
+      ...customerArgs(v),
     })
     .single<{ booking_id: string; public_token: string }>();
   if (error || !data) return { ok: false, error: errorKey(error?.message) };
 
-  after(async () => {
-    const tenant = await getTenant(v.slug);
-    if (!tenant) return;
+  notifyOwners(v.slug, async (tenant) => {
     const { data: service } = await db.from('services').select('name, duration_days').eq('id', v.serviceId).single();
-    await sendPushToTenant(
-      tenant.id,
-      tenant.slug,
-      newBookingNotification({
-        mode: 'day_capacity',
-        slug: tenant.slug,
-        customerName: v.name,
-        serviceName: service?.name ?? '',
-        startDate: v.startDate,
-        days: service?.duration_days ?? 1,
-        timezone: tenant.config.timezone,
-        locale: tenant.config.defaultLocale,
-        bookingId: data.booking_id,
-      }),
-    ).catch((err) => console.error('Push after booking failed', err));
+    return newBookingNotification({
+      mode: 'day_capacity',
+      slug: tenant.slug,
+      customerName: v.name,
+      serviceName: service?.name ?? '',
+      startDate: v.startDate,
+      days: service?.duration_days ?? 1,
+      timezone: tenant.config.timezone,
+      locale: tenant.config.defaultLocale,
+      bookingId: data.booking_id,
+    });
   });
 
   return { ok: true, bookingId: data.booking_id, publicToken: data.public_token };
@@ -116,36 +117,27 @@ export async function createSlotBookingAction(input: z.infer<typeof slotInput>):
       p_service_id: v.serviceId,
       p_staff_id: v.staffId,
       p_starts_at: v.startsAt,
-      p_name: v.name,
-      p_phone: v.phone,
-      p_email: v.email || null,
-      p_note: v.note ?? '',
+      ...customerArgs(v),
     })
     .single<{ booking_id: string; public_token: string }>();
   if (error || !data) return { ok: false, error: errorKey(error?.message) };
 
-  after(async () => {
-    const tenant = await getTenant(v.slug);
-    if (!tenant) return;
+  notifyOwners(v.slug, async (tenant) => {
     const [{ data: service }, { data: staff }] = await Promise.all([
       db.from('services').select('name').eq('id', v.serviceId).single(),
       db.from('staff').select('name').eq('id', v.staffId).single(),
     ]);
-    await sendPushToTenant(
-      tenant.id,
-      tenant.slug,
-      newBookingNotification({
-        mode: 'time_slots',
-        slug: tenant.slug,
-        customerName: v.name,
-        serviceName: service?.name ?? '',
-        startsAt: new Date(v.startsAt),
-        staffName: staff?.name ?? '',
-        timezone: tenant.config.timezone,
-        locale: tenant.config.defaultLocale,
-        bookingId: data.booking_id,
-      }),
-    ).catch((err) => console.error('Push after booking failed', err));
+    return newBookingNotification({
+      mode: 'time_slots',
+      slug: tenant.slug,
+      customerName: v.name,
+      serviceName: service?.name ?? '',
+      startsAt: new Date(v.startsAt),
+      staffName: staff?.name ?? '',
+      timezone: tenant.config.timezone,
+      locale: tenant.config.defaultLocale,
+      bookingId: data.booking_id,
+    });
   });
 
   return { ok: true, bookingId: data.booking_id, publicToken: data.public_token };
@@ -178,22 +170,16 @@ export async function createQuoteRequestAction(
   if (error || !data) return { ok: false, error: errorKey(error?.message) };
   const quoteId = data as string;
 
-  after(async () => {
-    const tenant = await getTenant(v.slug);
-    if (!tenant) return;
-    await sendPushToTenant(
-      tenant.id,
-      tenant.slug,
-      newQuoteNotification({
-        slug: tenant.slug,
-        customerName: v.name,
-        vehicle: v.vehicle,
-        photoCount: v.photoPaths.length,
-        locale: tenant.config.defaultLocale,
-        quoteId,
-      }),
-    ).catch((err) => console.error('Push after quote failed', err));
-  });
+  notifyOwners(v.slug, async (tenant) =>
+    newQuoteNotification({
+      slug: tenant.slug,
+      customerName: v.name,
+      vehicle: v.vehicle,
+      photoCount: v.photoPaths.length,
+      locale: tenant.config.defaultLocale,
+      quoteId,
+    }),
+  );
 
   return { ok: true, quoteId };
 }
@@ -201,7 +187,7 @@ export async function createQuoteRequestAction(
 const fromQuoteInput = z.object({
   slug: z.string(),
   token: z.string().uuid(),
-  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  startDate: z.string().regex(ISO_DATE_RE),
 });
 
 export async function createBookingFromQuoteAction(input: z.infer<typeof fromQuoteInput>): Promise<BookingResult> {
@@ -215,27 +201,21 @@ export async function createBookingFromQuoteAction(input: z.infer<typeof fromQuo
     .single<{ booking_id: string; booking_token: string }>();
   if (error || !data) return { ok: false, error: errorKey(error?.message) };
 
-  after(async () => {
-    const tenant = await getTenant(v.slug);
-    if (!tenant) return;
+  notifyOwners(v.slug, async (tenant) => {
     const { data: offer } = await db
       .rpc('get_quote_offer', { p_token: v.token })
       .single<{ service_name: string; quoted_days: number; customer_name: string }>();
-    await sendPushToTenant(
-      tenant.id,
-      tenant.slug,
-      newBookingNotification({
-        mode: 'day_capacity',
-        slug: tenant.slug,
-        customerName: offer?.customer_name ?? '',
-        serviceName: offer?.service_name ?? '',
-        startDate: v.startDate,
-        days: offer?.quoted_days ?? 1,
-        timezone: tenant.config.timezone,
-        locale: tenant.config.defaultLocale,
-        bookingId: data.booking_id,
-      }),
-    ).catch((err) => console.error('Push after quote booking failed', err));
+    return newBookingNotification({
+      mode: 'day_capacity',
+      slug: tenant.slug,
+      customerName: offer?.customer_name ?? '',
+      serviceName: offer?.service_name ?? '',
+      startDate: v.startDate,
+      days: offer?.quoted_days ?? 1,
+      timezone: tenant.config.timezone,
+      locale: tenant.config.defaultLocale,
+      bookingId: data.booking_id,
+    });
   });
 
   return { ok: true, bookingId: data.booking_id, publicToken: data.booking_token };

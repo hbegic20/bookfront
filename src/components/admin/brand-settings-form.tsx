@@ -6,8 +6,10 @@ import { useTranslations } from 'next-intl';
 import { saveBrand, type BrandSaveState } from '@/app/admin/[tenant]/brand/actions';
 import { Field, inputClass } from '@/components/booking/field';
 import { LogoMark } from '@/components/brand/logo-mark';
+import { Alert } from '@/components/ui/alert';
+import { bigButton, secondaryButton } from '@/components/ui/styles';
 import { BRAND_FONTS, checkLogoFile, logoPath, type Brand } from '@/lib/admin/brand';
-import { monogram } from '@/lib/pwa/manifest';
+import { iconLayout } from '@/lib/pwa/manifest';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { publicStorageUrl } from '@/lib/supabase/storage-url';
 import type { Theme } from '@/lib/tenant/schema';
@@ -261,12 +263,12 @@ export function BrandSettingsForm({
           <button
             type="submit"
             disabled={pending || uploading || !dirty || issues.length > 0}
-            className="min-h-12 flex-1 rounded-brand bg-primary px-5 text-lg font-semibold text-primary-fg hover:bg-primary/90 disabled:opacity-50"
+            className={`${bigButton} flex-1`}
           >
             {pending ? t('saving') : t('save')}
           </button>
           {dirty ? (
-            <button type="button" onClick={reset} className="min-h-12 rounded-brand border border-border px-5 font-semibold hover:border-primary">
+            <button type="button" onClick={reset} className={`${secondaryButton} min-h-12`}>
               {t('reset')}
             </button>
           ) : null}
@@ -280,16 +282,12 @@ function SaveMessage({ state, dirty }: { state: BrandSaveState; dirty: boolean }
   const t = useTranslations('admin.brand');
   if (state.status === 'saved' && !dirty) {
     return (
-      <p role="status" className="rounded-brand border border-primary bg-primary-soft px-4 py-3 font-medium text-fg">
-        {t('saved')}
-      </p>
+      <Alert role="status">{t('saved')}</Alert>
     );
   }
   if (state.status === 'error' && state.reason !== 'contrast') {
     return (
-      <p role="alert" className="rounded-brand border border-primary bg-primary-soft px-4 py-3 font-medium text-fg">
-        {t(`errors.${state.reason}`)}
-      </p>
+      <Alert>{t(`errors.${state.reason}`)}</Alert>
     );
   }
   return null;
@@ -389,11 +387,11 @@ function Preview({ theme, logo, name, headline }: { theme: Theme; logo: Brand['l
       <h3 className="font-bold">{t('icons')}</h3>
       <div className="flex flex-wrap gap-6">
         <figure className="flex flex-col items-center gap-2">
-          <AppIcon theme={theme} logoUrl={logoUrl} name={name} safe={0.78} className="rounded-[22%]" />
+          <AppIcon theme={theme} logoUrl={logoUrl} name={name} maskable={false} className="rounded-[22%]" />
           <figcaption className="text-sm text-muted">{t('iconAny')}</figcaption>
         </figure>
         <figure className="flex flex-col items-center gap-2">
-          <AppIcon theme={theme} logoUrl={logoUrl} name={name} safe={0.62} className="rounded-full" />
+          <AppIcon theme={theme} logoUrl={logoUrl} name={name} maskable className="rounded-full" />
           <figcaption className="text-sm text-muted">{t('iconMaskable')}</figcaption>
         </figure>
       </div>
@@ -405,18 +403,17 @@ function AppIcon({
   theme,
   logoUrl,
   name,
-  safe,
+  maskable,
   className,
 }: {
   theme: Theme;
   logoUrl: string | null;
   name: string;
-  safe: number;
+  maskable: boolean;
   className: string;
 }) {
   const size = 88;
-  const text = monogram(name);
-  const inner = Math.round(size * safe);
+  const { inner, text, fontSize } = iconLayout(size, name, maskable);
   return (
     <div
       aria-hidden="true"
@@ -426,7 +423,7 @@ function AppIcon({
       {logoUrl ? (
         <Image src={logoUrl} alt="" width={inner} height={inner} style={{ objectFit: 'contain', width: inner, height: inner }} />
       ) : (
-        <span style={{ fontSize: Math.round(inner / Math.max(1.6, text.length * 0.62)), fontWeight: 700, letterSpacing: '-0.03em' }}>{text}</span>
+        <span style={{ fontSize, fontWeight: 700, letterSpacing: '-0.03em' }}>{text}</span>
       )}
     </div>
   );

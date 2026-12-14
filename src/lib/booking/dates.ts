@@ -1,9 +1,9 @@
 export type ISODate = string;
 
-const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function toUTC(date: ISODate): Date {
-  if (!ISO_RE.test(date)) throw new Error(`Invalid ISO date: ${date}`);
+  if (!ISO_DATE_RE.test(date)) throw new Error(`Invalid ISO date: ${date}`);
   const d = new Date(`${date}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) throw new Error(`Invalid ISO date: ${date}`);
   return d;

@@ -4,12 +4,12 @@ import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createBookingFromQuoteAction } from '@/app/[tenant]/book/actions';
+import { Alert } from '@/components/ui/alert';
+import { bigButton } from '@/components/ui/styles';
 import { dayOptions, type DayModeData } from '@/lib/booking';
 import { DayPicker } from './day-picker';
 import { FlowHeader } from './flow-header';
-import { Summary, useFormatDay } from './parts';
-
-const RETRY = new Set(['day_full', 'day_closed', 'too_late', 'date_out_of_range']);
+import { RETRY_ERRORS, Summary, useFormatDay } from './parts';
 
 export function OfferBooking({
   slug,
@@ -64,7 +64,7 @@ export function OfferBooking({
         return;
       }
       setError(result.error);
-      if (RETRY.has(result.error)) {
+      if (RETRY_ERRORS.has(result.error)) {
         setDate(null);
         router.refresh();
       }
@@ -91,9 +91,7 @@ export function OfferBooking({
       />
       <div className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6">
         {error ? (
-          <p role="alert" className="rounded-brand border border-primary bg-primary-soft px-4 py-3 font-medium text-fg">
-            {tErrors(error)}
-          </p>
+          <Alert>{tErrors(error)}</Alert>
         ) : null}
 
         {booked ? (
@@ -118,7 +116,7 @@ export function OfferBooking({
               type="button"
               onClick={confirm}
               disabled={!date || pending}
-              className="sticky bottom-4 min-h-12 w-full rounded-brand bg-primary px-5 text-lg font-semibold text-primary-fg shadow-lg hover:bg-primary/90 disabled:opacity-60"
+              className={`${bigButton} sticky bottom-4 w-full shadow-lg`}
             >
               {pending ? tBooking('sending') : date ? t('confirm', { date: formatDay(date) }) : t('pickFirst')}
             </button>

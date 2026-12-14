@@ -8,9 +8,11 @@ const label = 'absolute top-3 left-3 rounded-full px-2.5 py-1 text-[12px] font-s
 
 export async function Gallery({ tenant }: SectionProps) {
   const locale = tenant.config.defaultLocale;
-  const t = await getTranslations({ locale, namespace: 'home' });
-  const tSections = await getTranslations({ locale, namespace: 'sections' });
-  const pairs = await getGalleryPairs(tenant.id);
+  const [t, tSections, pairs] = await Promise.all([
+    getTranslations({ locale, namespace: 'home' }),
+    getTranslations({ locale, namespace: 'sections' }),
+    getGalleryPairs(tenant.id),
+  ]);
 
   return (
     <section id="gallery" className="scroll-mt-16 bg-ink text-on-ink">

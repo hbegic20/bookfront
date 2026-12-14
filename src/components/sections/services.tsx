@@ -4,9 +4,13 @@ import { serviceFormatters } from './service-meta';
 import { container, sectionTitle, sectionY, type SectionProps } from './types';
 
 export async function Services({ tenant, basePath }: SectionProps) {
-  const tSections = await getTranslations({ locale: tenant.config.defaultLocale, namespace: 'sections' });
-  const tQuote = await getTranslations({ locale: tenant.config.defaultLocale, namespace: 'quote' });
-  const [services, fmt] = await Promise.all([getServices(tenant.id), serviceFormatters(tenant)]);
+  const locale = tenant.config.defaultLocale;
+  const [tSections, tQuote, services, fmt] = await Promise.all([
+    getTranslations({ locale, namespace: 'sections' }),
+    getTranslations({ locale, namespace: 'quote' }),
+    getServices(tenant.id),
+    serviceFormatters(tenant),
+  ]);
   if (services.length === 0) return null;
 
   return (
