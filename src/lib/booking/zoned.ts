@@ -30,10 +30,8 @@ function offsetMinutes(instant: Date, timeZone: string): number {
 
 export function zonedTimeToUtc(date: ISODate, minutes: number, timeZone: string): Date {
   const wallClock = Date.parse(`${date}T00:00:00Z`) + minutes * 60_000;
-  let guess = wallClock - offsetMinutes(new Date(wallClock), timeZone) * 60_000;
-  const corrected = wallClock - offsetMinutes(new Date(guess), timeZone) * 60_000;
-  if (corrected !== guess) guess = corrected;
-  return new Date(guess);
+  const guess = wallClock - offsetMinutes(new Date(wallClock), timeZone) * 60_000;
+  return new Date(wallClock - offsetMinutes(new Date(guess), timeZone) * 60_000);
 }
 
 export function localSpan(startsAt: string, endsAt: string, timeZone: string): { date: ISODate; start: number; end: number } {

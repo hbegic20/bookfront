@@ -59,10 +59,10 @@ export default async function QuotePage({
   const dayServices = services.filter((s) => s.duration_days);
   const offerOpen = q.status === 'new' || q.status === 'quoted';
 
-  let share: { text: string } | null = null;
+  let shareText: string | null = null;
   if (q.status === 'quoted' && q.quoted_price !== null && q.quoted_days) {
     const link = await tenantPublicUrl(tenant.id, slug, `/offer/${q.public_token}`);
-    const text = t('shareText', {
+    shareText = t('shareText', {
       name: customer?.name ?? '',
       what: q.vehicle || t('yourCar'),
       service: nameOf(q.services),
@@ -70,7 +70,6 @@ export default async function QuotePage({
       days: tDash('days', { count: q.quoted_days }),
       link,
     });
-    share = { text };
   }
   const bookedOn = one(q.bookings as Joined<{ start_date: string | null }>)?.start_date;
 
@@ -160,10 +159,10 @@ export default async function QuotePage({
         </section>
       ) : null}
 
-      {share ? (
+      {shareText ? (
         <SharePanel
           title={t('offerReady')}
-          text={share.text}
+          text={shareText}
           phone={customer?.phone ?? ''}
           locale={locale}
         />

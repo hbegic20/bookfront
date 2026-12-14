@@ -66,7 +66,6 @@ export function getTimeSlots(input: TimeSlotsInput): Slot[] {
     for (const range of person.hours) {
       const first = Math.max(Math.ceil(range.start / step) * step, Math.ceil(earliest / step) * step);
       for (let t = first; t + duration <= range.end; t += step) {
-        if (t < range.start) continue;
         if (isStaffFree(person, input.busy, t, duration, buffer)) {
           const list = byStart.get(t) ?? [];
           if (!list.includes(person.id)) list.push(person.id);

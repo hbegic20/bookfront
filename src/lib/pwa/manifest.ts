@@ -113,7 +113,7 @@ export function buildManifest(config: ManifestConfig, opts: ManifestOptions): We
   return {
     id: isAdmin ? `/admin/${slug}` : `/${slug}`,
     name: isAdmin ? `${config.name} admin` : config.name,
-    short_name: isAdmin ? shortName(`${config.name}`.split(/\s+/)[0] + ' admin') : shortName(config.name),
+    short_name: isAdmin ? shortName(`${config.name.split(/\s+/)[0]} admin`) : shortName(config.name),
     description: isAdmin
       ? bs
         ? 'Rezervacije, kalendar i upiti'

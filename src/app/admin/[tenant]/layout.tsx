@@ -24,27 +24,16 @@ export default async function AdminLayout({ children, params }: Props & { childr
   } = await supabase.auth.getUser();
   if (!user) redirect(`/admin/login?next=${encodeURIComponent(`/admin/${slug}`)}`);
 
-  const role = await memberRole(supabase, tenant.id, user.id);
+  const count = (table: 'bookings' | 'quote_requests', status: string) =>
+    supabase.from(table).select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('status', status);
+  const [role, pending, quotes] = await Promise.all([
+    memberRole(supabase, tenant.id, user.id),
+    count('bookings', 'pending'),
+    tenant.config.features.quoteRequests ? count('quote_requests', 'new') : null,
+  ]);
   if (!role) notFound();
-
-  const pendingRequests =
-    (
-      await supabase
-        .from('bookings')
-        .select('id', { count: 'exact', head: true })
-        .eq('tenant_id', tenant.id)
-        .eq('status', 'pending')
-    ).count ?? 0;
-
-  const newQuotes = tenant.config.features.quoteRequests
-    ? ((
-        await supabase
-          .from('quote_requests')
-          .select('id', { count: 'exact', head: true })
-          .eq('tenant_id', tenant.id)
-          .eq('status', 'new')
-      ).count ?? 0)
-    : null;
+  const pendingRequests = pending.count ?? 0;
+  const newQuotes = quotes ? (quotes.count ?? 0) : null;
 
   return (
     <>

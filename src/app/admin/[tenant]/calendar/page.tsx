@@ -8,7 +8,7 @@ import { StatusBadge } from '@/components/admin/status-badge';
 import { pageTitle } from '@/components/ui/styles';
 import { dayAgenda, dayParam, freeGaps, freeSlotCount, jobDays, monthGrid, monthStart, shiftMonth, timeAxis } from '@/lib/admin/calendar';
 import { statusLabel, weekOf } from '@/lib/admin/dashboard';
-import { addDays, zonedParts } from '@/lib/booking';
+import { addDays, weekday, zonedParts } from '@/lib/booking';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { capitalize } from '@/lib/text';
 import { dateTools } from '../date-tools';
@@ -96,7 +96,7 @@ export default async function CalendarPage({
           selected={selected}
           capacity={booking.capacityPerDay}
           hrefFor={(d) => `${base}?month=${month}&date=${d}`}
-          weekdayLabels={weekOf(gridDays[0]!).map((d) => tDays(String(new Date(`${d}T00:00:00Z`).getUTCDay()) as '0'))}
+          weekdayLabels={weekOf(gridDays[0]!).map((d) => tDays(String(weekday(d)) as '0'))}
           cellLabel={(d) =>
             d.status === 'closed'
               ? t('cellClosed', { date: dates.long(d.date) })

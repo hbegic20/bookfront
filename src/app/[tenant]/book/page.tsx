@@ -21,18 +21,16 @@ export default async function BookPage({ params }: Props) {
   const { config } = tenant;
   const locale = config.defaultLocale;
   const isDay = config.booking.mode === 'day_capacity';
-  const [basePath, allServices, staff, fmt, messages] = await Promise.all([
+  const now = new Date();
+  const [basePath, allServices, staff, fmt, messages, dayData] = await Promise.all([
     getBasePath(slug),
     getServices(tenant.id),
     isDay ? Promise.resolve([]) : getStaff(tenant.id),
     serviceFormatters(tenant),
     getMessages({ locale }),
+    isDay ? loadDayModeData(tenant, now) : null,
   ]);
-
-  const now = new Date();
-  const [dayData, slotData] = isDay
-    ? [await loadDayModeData(tenant, now), null]
-    : [null, await loadSlotModeData(tenant, staff.map((s) => s.id), now)];
+  const slotData = isDay ? null : await loadSlotModeData(tenant, staff.map((s) => s.id), now);
 
   const services: ServiceOption[] = allServices
     .filter((s) => (isDay ? s.duration_days : s.duration_minutes))

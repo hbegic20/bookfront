@@ -1,25 +1,15 @@
 import { addDays, ISO_DATE_RE, type ISODate } from '../booking/dates';
 import { makeIsOpen, occupiedDays } from '../booking/day-capacity';
-import { weekOf, type BookingStatus } from './dashboard';
+import { BOOKING_STATUSES, weekOf, type BookingStatus } from './dashboard';
 
-const DAY_STATUSES: BookingStatus[] = [
-  'pending',
-  'confirmed',
-  'waiting_material',
-  'in_progress',
-  'ready',
-  'completed',
-  'cancelled',
-  'no_show',
-];
-const SLOT_STATUSES: BookingStatus[] = ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'];
+const SLOT_STATUSES: readonly BookingStatus[] = ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'];
 
-export function statusOptions(mode: 'day_capacity' | 'time_slots'): BookingStatus[] {
-  return mode === 'day_capacity' ? DAY_STATUSES : SLOT_STATUSES;
+export function statusOptions(mode: 'day_capacity' | 'time_slots'): readonly BookingStatus[] {
+  return mode === 'day_capacity' ? BOOKING_STATUSES : SLOT_STATUSES;
 }
 
 export function isBookingStatus(value: string): value is BookingStatus {
-  return (DAY_STATUSES as string[]).includes(value);
+  return (BOOKING_STATUSES as readonly string[]).includes(value);
 }
 
 export function jobDays(

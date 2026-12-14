@@ -32,15 +32,17 @@ export function capacityWeek(input: {
     });
 }
 
-export type BookingStatus =
-  | 'pending'
-  | 'confirmed'
-  | 'waiting_material'
-  | 'in_progress'
-  | 'ready'
-  | 'completed'
-  | 'cancelled'
-  | 'no_show';
+export const BOOKING_STATUSES = [
+  'pending',
+  'confirmed',
+  'waiting_material',
+  'in_progress',
+  'ready',
+  'completed',
+  'cancelled',
+  'no_show',
+] as const;
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 export type StatusLabel = BookingStatus | 'arrivingToday';
 export type StatusTone = 'today' | 'progress' | 'done' | 'waiting';
 
