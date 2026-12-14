@@ -3,18 +3,17 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { SharePanel } from '@/components/admin/share-panel';
 import { QuoteReplyForm } from '@/components/admin/quote-reply-form';
+import { one, type Joined } from '@/lib/supabase/joined';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { priceLabel, telHref } from '@/lib/tenant/display';
+import { formatPrice, telHref } from '@/lib/tenant/display';
 import { getServices, getTenant } from '@/lib/tenant/get-tenant';
 import { tenantPublicUrl } from '@/lib/tenant/public-url';
+import { UUID_RE } from '@/lib/text';
 import { setQuoteStatus } from '../actions';
 import { dateTools } from '../../date-tools';
 
 export const instant = false;
 
-type Joined<T> = T | T[] | null;
-const one = <T,>(v: Joined<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const quietButton =
   'min-h-11 rounded-brand border border-border px-4 font-semibold text-fg hover:border-primary';
@@ -27,7 +26,7 @@ export default async function QuotePage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const [{ tenant: slug, id }, { error: errorCode }] = await Promise.all([params, searchParams]);
-  if (!UUID.test(id)) notFound();
+  if (!UUID_RE.test(id)) notFound();
   const tenant = await getTenant(slug);
   if (!tenant || !tenant.config.features.quoteRequests) notFound();
 
@@ -61,12 +60,11 @@ export default async function QuotePage({
   let share: { text: string } | null = null;
   if (q.status === 'quoted' && q.quoted_price !== null && q.quoted_days) {
     const link = await tenantPublicUrl(tenant.id, slug, `/offer/${q.public_token}`);
-    const price = priceLabel(Number(q.quoted_price), Number(q.quoted_price), config.currency, locale);
     const text = t('shareText', {
       name: customer?.name ?? '',
       what: q.vehicle || t('yourCar'),
       service: one(q.services as Joined<{ name: string }>)?.name ?? '',
-      price: price.kind === 'exact' ? price.price : '',
+      price: formatPrice(Number(q.quoted_price), config.currency, locale),
       days: tDash('days', { count: q.quoted_days }),
       link,
     });

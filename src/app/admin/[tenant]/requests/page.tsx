@@ -4,15 +4,14 @@ import { suggestedPrice } from '@/lib/admin/price';
 import { inputClass } from '@/components/booking/field';
 import { telHref } from '@/lib/tenant/display';
 import { zonedParts } from '@/lib/booking';
+import { one, type Joined } from '@/lib/supabase/joined';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getTenant } from '@/lib/tenant/get-tenant';
+import { capitalize } from '@/lib/text';
 import { decideRequest } from '../bookings/actions';
 import { dateTools } from '../date-tools';
 
 export const instant = false;
-
-type Joined<T> = T | T[] | null;
-const one = <T,>(v: Joined<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
 export default async function RequestsPage({ params }: { params: Promise<{ tenant: string }> }) {
   const { tenant: slug } = await params;
@@ -40,7 +39,6 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
 
   const now = new Date();
   const today = zonedParts(now, config.timezone).date;
-  const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">

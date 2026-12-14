@@ -1,8 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { isPlatformHost, normalizeHost, rewritePathForDomain } from './lib/tenant/resolve';
+import { isPlatformHost, normalizeHost, PLATFORM_HOSTS, rewritePathForDomain } from './lib/tenant/resolve';
 
-const PLATFORM_HOSTS = (process.env.PLATFORM_HOSTS ?? '').split(',').filter(Boolean);
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 

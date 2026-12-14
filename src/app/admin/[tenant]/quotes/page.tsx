@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Panel, Row } from '@/components/admin/dashboard-parts';
+import { one, type Joined } from '@/lib/supabase/joined';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { dateTools } from '../date-tools';
@@ -9,9 +10,6 @@ export const instant = false;
 
 const TABS = ['new', 'quoted', 'accepted', 'declined'] as const;
 type Tab = (typeof TABS)[number];
-type Joined<T> = T | T[] | null;
-const one = <T,>(v: Joined<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
-
 export default async function QuotesPage({
   params,
   searchParams,

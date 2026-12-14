@@ -9,6 +9,7 @@ import { dayAgenda, dayParam, freeGaps, freeSlotCount, jobDays, monthGrid, month
 import { statusLabel, weekOf } from '@/lib/admin/dashboard';
 import { addDays, zonedParts } from '@/lib/booking';
 import { getTenant } from '@/lib/tenant/get-tenant';
+import { capitalize } from '@/lib/text';
 import { dateTools } from '../date-tools';
 import { loadMonth, loadSlotWeek } from './data';
 
@@ -53,7 +54,6 @@ export default async function CalendarPage({
   const now = zonedParts(new Date(), config.timezone);
   const today = now.date;
   const base = `/admin/${slug}/calendar`;
-  const capitalized = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   if (config.booking.mode === 'day_capacity') {
     const booking = config.booking;
@@ -110,7 +110,7 @@ export default async function CalendarPage({
           <Panel
             title={
               <>
-                {capitalized(dates.long(selected))}
+                {capitalize(dates.long(selected))}
                 <span className="ml-2 text-[15px] font-medium text-muted">
                   {byDate.get(selected)?.status === 'closed'
                     ? t('closed')

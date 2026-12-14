@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { applyBrand, staleLogo } from '@/lib/admin/brand';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { memberRole } from '@/lib/tenant/membership';
 import { parseTenantConfig } from '@/lib/tenant/schema';
 import type { ContrastPairId } from '@/lib/theme/theme';
 
@@ -33,13 +34,7 @@ export async function saveBrand(_prev: BrandSaveState, form: FormData): Promise<
 
   const { data: tenant } = await supabase.from('tenants').select('id, slug, config').eq('slug', slug.data).maybeSingle();
   if (!tenant) return { status: 'error', reason: 'forbidden' };
-  const { data: membership } = await supabase
-    .from('tenant_members')
-    .select('role')
-    .eq('tenant_id', tenant.id)
-    .eq('user_id', user.id)
-    .maybeSingle();
-  if (membership?.role !== 'owner') return { status: 'error', reason: 'forbidden' };
+  if ((await memberRole(supabase, tenant.id, user.id)) !== 'owner') return { status: 'error', reason: 'forbidden' };
 
   const result = applyBrand(tenant.config, patch, tenant.id);
   if (!result.ok) {

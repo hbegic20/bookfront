@@ -4,6 +4,7 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import { BrandSettingsForm } from '@/components/admin/brand-settings-form';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getTenant } from '@/lib/tenant/get-tenant';
+import { memberRole } from '@/lib/tenant/membership';
 
 export const instant = false;
 
@@ -16,13 +17,7 @@ export default async function BrandPage({ params }: { params: Promise<{ tenant: 
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: membership } = await supabase
-    .from('tenant_members')
-    .select('role')
-    .eq('tenant_id', tenant.id)
-    .eq('user_id', user?.id ?? '')
-    .maybeSingle();
-  if (membership?.role !== 'owner') notFound();
+  if (!user || (await memberRole(supabase, tenant.id, user.id)) !== 'owner') notFound();
 
   const locale = tenant.config.defaultLocale;
   const [t, messages] = await Promise.all([

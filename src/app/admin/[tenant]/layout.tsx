@@ -6,6 +6,7 @@ import { RegisterServiceWorker } from '@/components/pwa/register-sw';
 import { iconPath, iconVersion } from '@/lib/pwa/manifest';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getTenant } from '@/lib/tenant/get-tenant';
+import { memberRole } from '@/lib/tenant/membership';
 import { googleFontsHref, themeToCssVars } from '@/lib/theme/theme';
 
 type Props = { params: Promise<{ tenant: string }> };
@@ -23,13 +24,8 @@ export default async function AdminLayout({ children, params }: Props & { childr
   } = await supabase.auth.getUser();
   if (!user) redirect(`/admin/login?next=${encodeURIComponent(`/admin/${slug}`)}`);
 
-  const { data: membership } = await supabase
-    .from('tenant_members')
-    .select('role')
-    .eq('tenant_id', tenant.id)
-    .eq('user_id', user.id)
-    .maybeSingle();
-  if (!membership) notFound();
+  const role = await memberRole(supabase, tenant.id, user.id);
+  if (!role) notFound();
 
   const pendingRequests =
     (
@@ -60,7 +56,7 @@ export default async function AdminLayout({ children, params }: Props & { childr
           userEmail={user.email ?? ''}
           newQuotes={newQuotes}
           pendingRequests={pendingRequests}
-          isOwner={membership.role === 'owner'}
+          isOwner={role === 'owner'}
         >
           {children}
         </AdminShell>

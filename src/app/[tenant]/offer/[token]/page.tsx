@@ -1,19 +1,19 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { createClient } from '@supabase/supabase-js';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { OfferBooking } from '@/components/booking/offer-booking';
 import { getBasePath } from '@/lib/tenant/base-path';
-import { priceLabel } from '@/lib/tenant/display';
+import { createSupabaseAnonClient } from '@/lib/supabase/anon';
+import { formatPrice } from '@/lib/tenant/display';
 import { getTenant } from '@/lib/tenant/get-tenant';
+import { UUID_RE } from '@/lib/text';
 import { loadDayModeData } from '../../book/data';
 
 export const instant = false;
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface Offer {
   tenant_slug: string;
@@ -28,14 +28,11 @@ interface Offer {
 
 export default async function OfferPage({ params }: { params: Promise<{ tenant: string; token: string }> }) {
   const { tenant: slug, token } = await params;
-  if (!UUID.test(token)) notFound();
+  if (!UUID_RE.test(token)) notFound();
   const tenant = await getTenant(slug);
   if (!tenant || tenant.config.booking.mode !== 'day_capacity') notFound();
 
-  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    auth: { persistSession: false },
-  });
-  const { data: offer } = await db.rpc('get_quote_offer', { p_token: token }).maybeSingle<Offer>();
+  const { data: offer } = await createSupabaseAnonClient().rpc('get_quote_offer', { p_token: token }).maybeSingle<Offer>();
   if (!offer || offer.tenant_slug !== slug) notFound();
 
   const { config } = tenant;
@@ -47,8 +44,6 @@ export default async function OfferPage({ params }: { params: Promise<{ tenant: 
     getTranslations({ locale, namespace: 'home' }),
     offer.status === 'quoted' ? loadDayModeData(tenant, new Date()) : Promise.resolve(null),
   ]);
-  const price =
-    offer.quoted_price === null ? null : priceLabel(Number(offer.quoted_price), Number(offer.quoted_price), config.currency, locale);
 
   return (
     <NextIntlClientProvider
@@ -70,7 +65,7 @@ export default async function OfferPage({ params }: { params: Promise<{ tenant: 
         customerName={offer.customer_name}
         what={offer.vehicle || t('yourCar')}
         service={offer.service_name ?? ''}
-        price={price?.kind === 'exact' ? price.price : ''}
+        price={offer.quoted_price === null ? '' : formatPrice(Number(offer.quoted_price), config.currency, locale)}
         duration={offer.quoted_days ? tHome('days', { count: offer.quoted_days }) : ''}
         days={offer.quoted_days ?? 1}
         status={offer.status}

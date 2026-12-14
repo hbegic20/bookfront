@@ -3,10 +3,6 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
-export function capitalize(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
 export function utcDate(d: string): Date {
   return new Date(`${d}T00:00:00Z`);
 }

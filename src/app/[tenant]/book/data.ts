@@ -1,13 +1,7 @@
 import 'server-only';
-import { createClient } from '@supabase/supabase-js';
+import { createSupabaseAnonClient as anon } from '@/lib/supabase/anon';
 import { addDays, dateRange, toMinutes, zonedParts, zonedTimeToUtc, type DayModeData, type SlotModeData } from '@/lib/booking';
 import type { Tenant } from '@/lib/tenant/get-tenant';
-
-function anon() {
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    auth: { persistSession: false },
-  });
-}
 
 async function closuresFrom(tenantId: string, today: string) {
   const { data, error } = await anon()

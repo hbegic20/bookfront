@@ -1,8 +1,9 @@
 'use server';
 
 import { after } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createSupabaseAnonClient as anon } from '@/lib/supabase/anon';
 import { z } from 'zod';
+import { ISO_DATE_RE } from '@/lib/booking/dates';
 import { newBookingNotification, newQuoteNotification } from '@/lib/pwa/notifications';
 import { sendPushToTenant } from '@/lib/pwa/push';
 import { getTenant } from '@/lib/tenant/get-tenant';
@@ -33,12 +34,6 @@ function errorKey(message: string | undefined): string {
   return KNOWN_ERRORS.includes(code) ? code : 'generic';
 }
 
-function anon() {
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    auth: { persistSession: false },
-  });
-}
-
 const customer = {
   name: z.string().trim().min(2).max(80),
   phone: z.string().trim().min(6).max(30),
@@ -49,7 +44,7 @@ const customer = {
 const dayInput = z.object({
   slug: z.string(),
   serviceId: z.string().uuid(),
-  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  startDate: z.string().regex(ISO_DATE_RE),
   ...customer,
 });
 
@@ -201,7 +196,7 @@ export async function createQuoteRequestAction(
 const fromQuoteInput = z.object({
   slug: z.string(),
   token: z.string().uuid(),
-  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  startDate: z.string().regex(ISO_DATE_RE),
 });
 
 export async function createBookingFromQuoteAction(input: z.infer<typeof fromQuoteInput>): Promise<BookingResult> {

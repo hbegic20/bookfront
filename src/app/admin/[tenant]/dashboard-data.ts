@@ -1,6 +1,7 @@
 import 'server-only';
 import { addDays, dateRange, formatMinutes, zonedParts, zonedTimeToUtc, type ISODate } from '@/lib/booking';
 import { capacityWeek, weekOf, type BookingStatus, type CapacityDay } from '@/lib/admin/dashboard';
+import { one, type Joined } from '@/lib/supabase/joined';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { Tenant } from '@/lib/tenant/get-tenant';
 
@@ -33,9 +34,6 @@ export interface QuoteRow {
   customer: string;
   phone: string;
 }
-
-type Joined<T> = T | T[] | null;
-const one = <T,>(v: Joined<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
 async function newQuotes(tenant: Tenant) {
   if (!tenant.config.features.quoteRequests) return { count: 0, rows: [] as QuoteRow[] };

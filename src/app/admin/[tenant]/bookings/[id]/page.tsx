@@ -7,18 +7,17 @@ import { jobDays, statusOptions } from '@/lib/admin/calendar';
 import { suggestedPrice } from '@/lib/admin/price';
 import { statusLabel, type BookingStatus } from '@/lib/admin/dashboard';
 import { dateRange, zonedParts } from '@/lib/booking';
+import { one, type Joined } from '@/lib/supabase/joined';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { priceLabel, telHref } from '@/lib/tenant/display';
+import { formatPrice, telHref } from '@/lib/tenant/display';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { tenantPublicUrl } from '@/lib/tenant/public-url';
+import { capitalize, UUID_RE } from '@/lib/text';
 import { decideRequest, saveBookingPrice, saveInternalNote, updateBookingStatus } from '../actions';
 import { dateTools } from '../../date-tools';
 
 export const instant = false;
 
-type Joined<T> = T | T[] | null;
-const one = <T,>(v: Joined<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function BookingPage({
   params,
@@ -28,7 +27,7 @@ export default async function BookingPage({
   searchParams: Promise<{ error?: string; saved?: string; notify?: string; priceSaved?: string }>;
 }) {
   const [{ tenant: slug, id }, { error: errorCode, saved, notify, priceSaved }] = await Promise.all([params, searchParams]);
-  if (!UUID.test(id)) notFound();
+  if (!UUID_RE.test(id)) notFound();
   const tenant = await getTenant(slug);
   if (!tenant) notFound();
 
@@ -55,7 +54,6 @@ export default async function BookingPage({
   const status = b.status as BookingStatus;
   const today = zonedParts(new Date(), config.timezone).date;
   const label = statusLabel(status, b.start_date, today);
-  const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   let when: string;
   let calendarDate: string;
@@ -86,8 +84,7 @@ export default async function BookingPage({
   const service = one(b.services as Joined<{ name: string; price_from: number | null; price_to: number | null }>);
   const serviceName = service?.name ?? '';
   const price = b.price === null ? null : Number(b.price);
-  const formatted = price === null ? null : priceLabel(price, price, config.currency, locale);
-  const priceText = formatted?.kind === 'exact' ? formatted.price : '';
+  const priceText = price === null ? '' : formatPrice(price, config.currency, locale);
   const priceDraft = suggestedPrice(price, service?.price_from ?? null, service?.price_to ?? null, locale);
   const priceField = (id: string) => (
     <div className="flex flex-col gap-1.5">

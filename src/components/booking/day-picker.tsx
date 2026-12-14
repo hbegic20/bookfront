@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { DayAvailability } from '@/lib/booking';
-import { capitalize, OptionButton, useFormatDay } from './parts';
+import { capitalize } from '@/lib/text';
+import { OptionButton, useFormatDay } from './parts';
 
 const PAGE = 14;
 

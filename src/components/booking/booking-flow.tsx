@@ -7,7 +7,8 @@ import { createDayBookingAction, createSlotBookingAction } from '@/app/[tenant]/
 import { DayPicker } from './day-picker';
 import { Field, inputClass } from './field';
 import { FlowHeader } from './flow-header';
-import { capitalize, OptionButton, Summary, useFormatDay, utcDate } from './parts';
+import { OptionButton, Summary, useFormatDay, utcDate } from './parts';
+import { capitalize } from '@/lib/text';
 import {
   busyOn,
   dayOptions,

@@ -1,11 +1,9 @@
 import 'server-only';
 import { addDays, dateRange, getDayAvailability, staffDay, zonedParts, zonedTimeToUtc, type DayAvailability, type ISODate } from '@/lib/booking';
 import type { BookingStatus } from '@/lib/admin/dashboard';
+import { one, type Joined } from '@/lib/supabase/joined';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getServices, getStaff, type Tenant } from '@/lib/tenant/get-tenant';
-
-type Joined<T> = T | T[] | null;
-const one = <T,>(v: Joined<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
 export interface DayJob {
   id: string;
