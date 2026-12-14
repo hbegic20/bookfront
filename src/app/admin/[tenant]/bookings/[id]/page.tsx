@@ -6,7 +6,8 @@ import { inputClass } from '@/components/booking/field';
 import { jobDays, statusOptions } from '@/lib/admin/calendar';
 import { suggestedPrice } from '@/lib/admin/price';
 import { statusLabel, type BookingStatus } from '@/lib/admin/dashboard';
-import { dateRange, zonedParts } from '@/lib/booking';
+import { closureDates, zonedParts } from '@/lib/booking';
+import { nameOf } from '@/lib/admin/rows';
 import { one, type Joined } from '@/lib/supabase/joined';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { formatPrice, telHref } from '@/lib/tenant/display';
@@ -57,7 +58,6 @@ export default async function BookingPage({
 
   let when: string;
   let calendarDate: string;
-  let shareWhen: string;
   if (b.start_date && config.booking.mode === 'day_capacity') {
     const { data: closures } = await supabase
       .from('closures')
@@ -68,18 +68,17 @@ export default async function BookingPage({
     const span = jobDays(
       { startDate: b.start_date, days: b.days },
       config.booking.openWeekdays,
-      (closures ?? []).flatMap((c) => dateRange(c.date_from, c.date_to)),
+      closureDates(closures ?? []),
     );
     const last = span.at(-1);
     when = capitalize(dates.long(b.start_date)) + (last && last !== b.start_date ? ` ${t('until', { date: dates.long(last) })}` : '');
     calendarDate = b.start_date;
-    shareWhen = t('dropOff', { date: dates.long(b.start_date), time: config.booking.dropOffTime });
   } else {
-    const local = zonedParts(new Date(b.starts_at), config.timezone).date;
+    const local = dates.localDate(b.starts_at);
     when = `${capitalize(dates.long(local))}, ${dates.time(b.starts_at)}–${dates.time(b.ends_at)}`;
     calendarDate = local;
-    shareWhen = `${dates.long(local)}, ${dates.time(b.starts_at)}`;
   }
+  const shareWhen = dates.bookingWhen(b);
 
   const service = one(b.services as Joined<{ name: string; price_from: number | null; price_to: number | null }>);
   const serviceName = service?.name ?? '';
@@ -122,7 +121,7 @@ export default async function BookingPage({
   const rows: [string, React.ReactNode][] = [
     [t('service'), serviceName],
     [b.start_date ? t('when') : t('whenSlot'), when],
-    ...(b.staff ? ([[t('staff'), one(b.staff as Joined<{ name: string }>)?.name ?? '']] as [string, string][]) : []),
+    ...(b.staff ? ([[t('staff'), nameOf(b.staff)]] as [string, string][]) : []),
     [
       t('phone'),
       customer?.phone ? (

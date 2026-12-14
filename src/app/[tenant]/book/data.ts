@@ -1,6 +1,18 @@
 import 'server-only';
 import { createSupabaseAnonClient as anon } from '@/lib/supabase/anon';
-import { addDays, dateRange, toMinutes, zonedParts, zonedTimeToUtc, type DayModeData, type SlotModeData } from '@/lib/booking';
+import {
+  addDays,
+  closureDates,
+  localSpan,
+  toClosureRanges,
+  toHoursRows,
+  toMinutes,
+  utcDayRange,
+  zonedParts,
+  type ClosureRow,
+  type DayModeData,
+  type SlotModeData,
+} from '@/lib/booking';
 import type { Tenant } from '@/lib/tenant/get-tenant';
 
 async function closuresFrom(tenantId: string, today: string) {
@@ -10,7 +22,7 @@ async function closuresFrom(tenantId: string, today: string) {
     .eq('tenant_id', tenantId)
     .gte('date_to', today);
   if (error) throw error;
-  return (data ?? []) as { staff_id: string | null; date_from: string; date_to: string }[];
+  return (data ?? []) as ClosureRow[];
 }
 
 export async function loadDayModeData(tenant: Tenant, now: Date): Promise<DayModeData> {
@@ -33,10 +45,8 @@ export async function loadDayModeData(tenant: Tenant, now: Date): Promise<DayMod
     capacityPerDay: booking.capacityPerDay,
     openWeekdays: booking.openWeekdays,
     fewThreshold: booking.fewThreshold,
-    closures: closures
-      .filter((c) => c.staff_id === null)
-      .flatMap((c) => dateRange(c.date_from < today ? today : c.date_from, c.date_to > horizon ? horizon : c.date_to)),
-    usage: ((usage.data ?? []) as { day: string; used: number }[]).map((u) => ({ day: u.day, used: u.used })),
+    closures: closureDates(closures.filter((c) => c.staff_id === null), today, horizon),
+    usage: (usage.data ?? []) as { day: string; used: number }[],
   };
 }
 
@@ -47,14 +57,15 @@ export async function loadSlotModeData(tenant: Tenant, staffIds: string[], now: 
   const { date: today, minutes } = zonedParts(now, tz);
   const nowMinutes = minutes + 1;
   const lastDay = addDays(today, booking.maxDaysAhead);
+  const range = utcDayRange(today, lastDay, tz);
 
   const [hours, closures, busy] = await Promise.all([
     anon().from('working_hours').select('staff_id, weekday, opens, closes').eq('tenant_id', tenant.id),
     closuresFrom(tenant.id, today),
     anon().rpc('get_busy_slots', {
       p_slug: tenant.slug,
-      p_from: zonedTimeToUtc(today, 0, tz).toISOString(),
-      p_to: zonedTimeToUtc(addDays(lastDay, 1), 0, tz).toISOString(),
+      p_from: range.from,
+      p_to: range.to,
     }),
   ]);
   if (hours.error) throw hours.error;
@@ -68,12 +79,11 @@ export async function loadSlotModeData(tenant: Tenant, staffIds: string[], now: 
     bufferMinutes: booking.bufferMinutes,
     minNoticeMinutes: booking.minNoticeMinutes,
     staffIds,
-    hours: (hours.data ?? []).map((h) => ({ staffId: h.staff_id, weekday: h.weekday, opens: h.opens, closes: h.closes })),
-    closures: closures.map((c) => ({ staffId: c.staff_id, from: c.date_from, to: c.date_to })),
-    busy: ((busy.data ?? []) as { staff_id: string; starts_at: string; ends_at: string }[]).map((b) => {
-      const start = zonedParts(new Date(b.starts_at), tz);
-      const end = zonedParts(new Date(b.ends_at), tz);
-      return { staffId: b.staff_id, date: start.date, start: start.minutes, end: end.date === start.date ? end.minutes : 1440 };
-    }),
+    hours: toHoursRows(hours.data ?? []),
+    closures: toClosureRanges(closures),
+    busy: ((busy.data ?? []) as { staff_id: string; starts_at: string; ends_at: string }[]).map((b) => ({
+      staffId: b.staff_id,
+      ...localSpan(b.starts_at, b.ends_at, tz),
+    })),
   };
 }

@@ -2,11 +2,13 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { CapacityChart } from '@/components/admin/capacity-chart';
 import { KpiCard, Panel, Row } from '@/components/admin/dashboard-parts';
+import { QuoteList } from '@/components/admin/quote-list';
 import { StatusBadge } from '@/components/admin/status-badge';
+import type { QuoteRow } from '@/lib/admin/rows';
 import { statusLabel } from '@/lib/admin/dashboard';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { dateTools } from './date-tools';
-import { loadDayDashboard, loadSlotDashboard, type QuoteRow } from './dashboard-data';
+import { loadDayDashboard, loadSlotDashboard } from './dashboard-data';
 
 export const instant = false;
 
@@ -25,20 +27,7 @@ export default async function Dashboard({ params }: { params: Promise<{ tenant: 
   const showQuotes = tenant.config.features.quoteRequests;
 
   const quotePanel = (quotes: QuoteRow[]) =>
-    showQuotes ? (
-      <Panel title={t('quotes')} empty={t('emptyQuotes')}>
-        {quotes.map((q) => (
-          <Row
-            key={q.id}
-            href={`/admin/${slug}/quotes/${q.id}`}
-            title={`${q.customer}${q.vehicle ? ` · ${q.vehicle}` : ''}`}
-            detail={[dates.stamp(q.createdAt), q.photos ? t('photos', { count: q.photos }) : '', q.message].filter(Boolean).join(' · ')}
-            phone={q.phone}
-            callLabel={t('call', { name: q.customer })}
-          />
-        ))}
-      </Panel>
-    ) : null;
+    showQuotes ? <QuoteList tenant={tenant} quotes={quotes} title={t('quotes')} empty={t('emptyQuotes')} /> : null;
 
   if (tenant.config.booking.mode === 'day_capacity') {
     const d = await loadDayDashboard(tenant, now);

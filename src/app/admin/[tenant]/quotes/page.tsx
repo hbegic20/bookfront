@@ -1,10 +1,9 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { Panel, Row } from '@/components/admin/dashboard-parts';
-import { one, type Joined } from '@/lib/supabase/joined';
+import { QuoteList } from '@/components/admin/quote-list';
+import { toQuoteRow } from '@/lib/admin/rows';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getTenant } from '@/lib/tenant/get-tenant';
-import { dateTools } from '../date-tools';
 
 export const instant = false;
 
@@ -22,12 +21,7 @@ export default async function QuotesPage({
   if (!tenant || !tenant.config.features.quoteRequests) notFound();
   const status: Tab = TABS.includes(statusParam as Tab) ? (statusParam as Tab) : 'new';
 
-  const locale = tenant.config.defaultLocale;
-  const [t, tDash, dates] = await Promise.all([
-    getTranslations({ locale, namespace: 'admin.quotes' }),
-    getTranslations({ locale, namespace: 'admin.dashboard' }),
-    dateTools(tenant),
-  ]);
+  const t = await getTranslations({ locale: tenant.config.defaultLocale, namespace: 'admin.quotes' });
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('quote_requests')
@@ -58,23 +52,7 @@ export default async function QuotesPage({
           ))}
         </ul>
       </nav>
-      <Panel title="" empty={t('empty')}>
-        {(data ?? []).map((q) => {
-          const c = one(q.customers as Joined<{ name: string; phone: string }>);
-          return (
-            <Row
-              key={q.id}
-              href={`/admin/${slug}/quotes/${q.id}`}
-              title={`${c?.name ?? ''}${q.vehicle ? ` · ${q.vehicle}` : ''}`}
-              detail={[dates.stamp(q.created_at), q.photo_paths?.length ? tDash('photos', { count: q.photo_paths.length }) : '', q.message]
-                .filter(Boolean)
-                .join(' · ')}
-              phone={c?.phone ?? ''}
-              callLabel={tDash('call', { name: c?.name ?? '' })}
-            />
-          );
-        })}
-      </Panel>
+      <QuoteList tenant={tenant} quotes={(data ?? []).map(toQuoteRow)} title="" empty={t('empty')} />
     </div>
   );
 }

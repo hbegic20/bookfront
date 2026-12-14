@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { suggestedPrice } from '@/lib/admin/price';
+import { customerOf, nameOf } from '@/lib/admin/rows';
 import { inputClass } from '@/components/booking/field';
 import { telHref } from '@/lib/tenant/display';
 import { zonedParts } from '@/lib/booking';
@@ -20,9 +21,8 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
 
   const { config } = tenant;
   const locale = config.defaultLocale;
-  const [t, tBooking, tDash, dates] = await Promise.all([
+  const [t, tDash, dates] = await Promise.all([
     getTranslations({ locale, namespace: 'admin.requests' }),
-    getTranslations({ locale, namespace: 'admin.booking' }),
     getTranslations({ locale, namespace: 'admin.dashboard' }),
     dateTools(tenant),
   ]);
@@ -52,15 +52,10 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
       ) : (
         <ul className="flex flex-col gap-4">
           {(data ?? []).map((b) => {
-            const customer = one(b.customers as Joined<{ name: string; phone: string }>);
-            const staff = one(b.staff as Joined<{ name: string }>)?.name;
+            const customer = customerOf(b.customers);
+            const staff = nameOf(b.staff);
             const service = one(b.services as Joined<{ name: string; price_from: number | null; price_to: number | null }>);
-            const when =
-              b.start_date && config.booking.mode === 'day_capacity'
-                ? tBooking('dropOff', { date: dates.long(b.start_date), time: config.booking.dropOffTime })
-                : b.starts_at
-                  ? `${dates.long(zonedParts(new Date(b.starts_at), config.timezone).date)}, ${dates.time(b.starts_at)}`
-                  : '';
+            const when = dates.bookingWhen(b);
             const past = b.start_date ? b.start_date < today : b.starts_at ? new Date(b.starts_at) < now : false;
             return (
               <li key={b.id} className="flex flex-col gap-3 rounded-brand border border-border p-4 md:p-5">
@@ -70,7 +65,7 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
                       href={`/admin/${slug}/bookings/${b.id}`}
                       className="text-lg font-semibold underline-offset-4 hover:text-primary hover:underline"
                     >
-                      {customer?.name}
+                      {customer.name}
                     </a>
                     <p className="font-medium">{capitalize(when)}</p>
                     <p className="text-sm text-muted">
@@ -94,7 +89,7 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
                       id={`price-${b.id}`}
                       name="price"
                       inputMode="decimal"
-                      aria-label={t('priceFor', { name: customer?.name ?? '' })}
+                      aria-label={t('priceFor', { name: customer.name })}
                       defaultValue={suggestedPrice(
                         b.price === null ? null : Number(b.price),
                         service?.price_from ?? null,
@@ -108,7 +103,7 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
                     type="submit"
                     name="decision"
                     value="confirm"
-                    aria-label={t('confirmFor', { name: customer?.name ?? '' })}
+                    aria-label={t('confirmFor', { name: customer.name })}
                     className="min-h-11 rounded-brand bg-primary px-5 font-semibold text-primary-fg hover:bg-primary/90"
                   >
                     {t('confirm')}
@@ -117,12 +112,12 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
                     type="submit"
                     name="decision"
                     value="decline"
-                    aria-label={t('declineFor', { name: customer?.name ?? '' })}
+                    aria-label={t('declineFor', { name: customer.name })}
                     className="min-h-11 rounded-brand border border-border px-5 font-semibold text-fg hover:border-primary"
                   >
                     {t('decline')}
                   </button>
-                  {customer?.phone ? (
+                  {customer.phone ? (
                     <a
                       href={telHref(customer.phone)}
                       className="ml-auto inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"

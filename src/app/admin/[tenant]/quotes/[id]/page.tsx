@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { SharePanel } from '@/components/admin/share-panel';
 import { QuoteReplyForm } from '@/components/admin/quote-reply-form';
+import { nameOf } from '@/lib/admin/rows';
 import { one, type Joined } from '@/lib/supabase/joined';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { formatPrice, telHref } from '@/lib/tenant/display';
@@ -63,7 +64,7 @@ export default async function QuotePage({
     const text = t('shareText', {
       name: customer?.name ?? '',
       what: q.vehicle || t('yourCar'),
-      service: one(q.services as Joined<{ name: string }>)?.name ?? '',
+      service: nameOf(q.services),
       price: formatPrice(Number(q.quoted_price), config.currency, locale),
       days: tDash('days', { count: q.quoted_days }),
       link,

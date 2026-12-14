@@ -1,4 +1,4 @@
-import type { ISODate } from './dates';
+import { addDays, type ISODate } from './dates';
 
 export interface ZonedParts {
   date: ISODate;
@@ -34,4 +34,17 @@ export function zonedTimeToUtc(date: ISODate, minutes: number, timeZone: string)
   const corrected = wallClock - offsetMinutes(new Date(guess), timeZone) * 60_000;
   if (corrected !== guess) guess = corrected;
   return new Date(guess);
+}
+
+export function localSpan(startsAt: string, endsAt: string, timeZone: string): { date: ISODate; start: number; end: number } {
+  const start = zonedParts(new Date(startsAt), timeZone);
+  const end = zonedParts(new Date(endsAt), timeZone);
+  return { date: start.date, start: start.minutes, end: end.date === start.date ? end.minutes : 1440 };
+}
+
+export function utcDayRange(from: ISODate, to: ISODate, timeZone: string): { from: string; to: string } {
+  return {
+    from: zonedTimeToUtc(from, 0, timeZone).toISOString(),
+    to: zonedTimeToUtc(addDays(to, 1), 0, timeZone).toISOString(),
+  };
 }
