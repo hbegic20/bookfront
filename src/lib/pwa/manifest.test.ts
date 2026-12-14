@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { barber, carUpholstery } from '../tenant/presets';
-import { buildManifest, iconPath, iconVersion, monogram, parseIconFile, shortName } from './manifest';
+import { buildManifest, iconLayout, iconPath, iconVersion, monogram, parseIconFile, shortName } from './manifest';
 
 const ms = { ...carUpholstery.config, name: 'M&S design', logo: null };
 const ostrica = { ...barber.config, name: 'Oštrica', logo: null };
@@ -85,5 +85,12 @@ describe('iconVersion', () => {
 
   it('is appended to the icon path as a query', () => {
     expect(iconPath('ostrica', 'public', 192, false, 'abc')).toBe('/ostrica/icons/192.png?v=abc');
+  });
+});
+
+describe('iconLayout', () => {
+  it('keeps maskable icons inside the smaller safe zone', () => {
+    expect(iconLayout(512, 'M&S design', false)).toEqual({ inner: 399, text: 'M&S', fontSize: 215 });
+    expect(iconLayout(512, 'M&S design', true)).toEqual({ inner: 317, text: 'M&S', fontSize: 170 });
   });
 });

@@ -1,3 +1,6 @@
+import { formatMinutes } from '../booking/dates';
+import { zonedParts } from '../booking/zoned';
+
 export interface PushPayload {
   title: string;
   body: string;
@@ -17,9 +20,8 @@ export function shortDate(isoDate: string, locale: 'bs' | 'en'): string {
 }
 
 export function localParts(instant: Date, timeZone: string): { date: string; time: string } {
-  const date = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(instant);
-  const time = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(instant);
-  return { date, time };
+  const { date, minutes } = zonedParts(instant, timeZone);
+  return { date, time: formatMinutes(minutes) };
 }
 
 export type NewBookingInfo =

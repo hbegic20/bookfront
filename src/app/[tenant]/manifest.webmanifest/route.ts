@@ -1,8 +1,6 @@
 import { buildManifest } from '@/lib/pwa/manifest';
 import { getTenant } from '@/lib/tenant/get-tenant';
-import { tenantBasePath } from '@/lib/tenant/resolve';
-
-const PLATFORM_HOSTS = (process.env.PLATFORM_HOSTS ?? '').split(',').filter(Boolean);
+import { PLATFORM_HOSTS, tenantBasePath } from '@/lib/tenant/resolve';
 
 export async function GET(request: Request, { params }: { params: Promise<{ tenant: string }> }) {
   const { tenant: slug } = await params;

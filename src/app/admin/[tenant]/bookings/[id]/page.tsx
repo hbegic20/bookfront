@@ -1,24 +1,28 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { DetailList } from '@/components/admin/detail-list';
 import { SharePanel } from '@/components/admin/share-panel';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { TargetFields } from '@/components/admin/target-fields';
 import { inputClass } from '@/components/booking/field';
+import { Alert } from '@/components/ui/alert';
+import { bigButton, pageTitle, primaryButton } from '@/components/ui/styles';
 import { jobDays, statusOptions } from '@/lib/admin/calendar';
-import { suggestedPrice } from '@/lib/admin/price';
 import { statusLabel, type BookingStatus } from '@/lib/admin/dashboard';
-import { dateRange, zonedParts } from '@/lib/booking';
+import { suggestedPrice } from '@/lib/admin/price';
+import { nameOf } from '@/lib/admin/rows';
+import { closureDates, zonedParts } from '@/lib/booking';
+import { one, type Joined } from '@/lib/supabase/joined';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { priceLabel, telHref } from '@/lib/tenant/display';
+import { formatPrice, telHref } from '@/lib/tenant/display';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { tenantPublicUrl } from '@/lib/tenant/public-url';
+import { capitalize, UUID_RE } from '@/lib/text';
 import { decideRequest, saveBookingPrice, saveInternalNote, updateBookingStatus } from '../actions';
 import { dateTools } from '../../date-tools';
 
 export const instant = false;
 
-type Joined<T> = T | T[] | null;
-const one = <T,>(v: Joined<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function BookingPage({
   params,
@@ -28,7 +32,7 @@ export default async function BookingPage({
   searchParams: Promise<{ error?: string; saved?: string; notify?: string; priceSaved?: string }>;
 }) {
   const [{ tenant: slug, id }, { error: errorCode, saved, notify, priceSaved }] = await Promise.all([params, searchParams]);
-  if (!UUID.test(id)) notFound();
+  if (!UUID_RE.test(id)) notFound();
   const tenant = await getTenant(slug);
   if (!tenant) notFound();
 
@@ -55,11 +59,9 @@ export default async function BookingPage({
   const status = b.status as BookingStatus;
   const today = zonedParts(new Date(), config.timezone).date;
   const label = statusLabel(status, b.start_date, today);
-  const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   let when: string;
   let calendarDate: string;
-  let shareWhen: string;
   if (b.start_date && config.booking.mode === 'day_capacity') {
     const { data: closures } = await supabase
       .from('closures')
@@ -70,24 +72,22 @@ export default async function BookingPage({
     const span = jobDays(
       { startDate: b.start_date, days: b.days },
       config.booking.openWeekdays,
-      (closures ?? []).flatMap((c) => dateRange(c.date_from, c.date_to)),
+      closureDates(closures ?? []),
     );
     const last = span.at(-1);
     when = capitalize(dates.long(b.start_date)) + (last && last !== b.start_date ? ` ${t('until', { date: dates.long(last) })}` : '');
     calendarDate = b.start_date;
-    shareWhen = t('dropOff', { date: dates.long(b.start_date), time: config.booking.dropOffTime });
   } else {
-    const local = zonedParts(new Date(b.starts_at), config.timezone).date;
+    const local = dates.localDate(b.starts_at);
     when = `${capitalize(dates.long(local))}, ${dates.time(b.starts_at)}–${dates.time(b.ends_at)}`;
     calendarDate = local;
-    shareWhen = `${dates.long(local)}, ${dates.time(b.starts_at)}`;
   }
+  const shareWhen = dates.bookingWhen(b);
 
   const service = one(b.services as Joined<{ name: string; price_from: number | null; price_to: number | null }>);
   const serviceName = service?.name ?? '';
   const price = b.price === null ? null : Number(b.price);
-  const formatted = price === null ? null : priceLabel(price, price, config.currency, locale);
-  const priceText = formatted?.kind === 'exact' ? formatted.price : '';
+  const priceText = price === null ? '' : formatPrice(price, config.currency, locale);
   const priceDraft = suggestedPrice(price, service?.price_from ?? null, service?.price_to ?? null, locale);
   const priceField = (id: string) => (
     <div className="flex flex-col gap-1.5">
@@ -125,7 +125,7 @@ export default async function BookingPage({
   const rows: [string, React.ReactNode][] = [
     [t('service'), serviceName],
     [b.start_date ? t('when') : t('whenSlot'), when],
-    ...(b.staff ? ([[t('staff'), one(b.staff as Joined<{ name: string }>)?.name ?? '']] as [string, string][]) : []),
+    ...(b.staff ? ([[t('staff'), nameOf(b.staff)]] as [string, string][]) : []),
     [
       t('phone'),
       customer?.phone ? (
@@ -161,19 +161,19 @@ export default async function BookingPage({
           ← {t('back')}
         </a>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-[32px] leading-tight font-bold">{customer?.name}</h1>
+          <h1 className={pageTitle}>{customer?.name}</h1>
           <StatusBadge label={label} text={tStatus(label)} />
         </div>
       </div>
 
       {errorCode ? (
-        <p role="alert" className="rounded-brand border border-primary bg-primary-soft px-4 py-3 font-medium">
+        <Alert>
           {errorCode === 'decided'
             ? t('alreadyDecided')
             : errorCode === 'price'
               ? t('priceInvalid')
               : tErrors(errorCode === 'slot_taken' ? 'slot_taken' : 'generic')}
-        </p>
+        </Alert>
       ) : null}
 
       {shareKind ? (
@@ -181,7 +181,7 @@ export default async function BookingPage({
           title={shareKind === 'confirmed' ? t('notifyConfirmed') : t('notifyDeclined')}
           text={shareText}
           phone={customer?.phone ?? ''}
-          labels={{ viber: t('viber'), whatsapp: t('whatsapp'), sms: t('sms'), copy: t('copy'), copied: t('copied') }}
+          locale={locale}
         />
       ) : null}
 
@@ -192,15 +192,14 @@ export default async function BookingPage({
             <p className="mt-1 text-sm">{t('requestHint')}</p>
           </div>
           <form action={decideRequest} className="flex flex-col gap-4">
-            <input type="hidden" name="slug" value={slug} />
-            <input type="hidden" name="id" value={b.id} />
+            <TargetFields slug={slug} id={b.id} />
             {priceField('request-price')}
             <div className="flex flex-wrap gap-2">
               <button
                 type="submit"
                 name="decision"
                 value="confirm"
-                className="min-h-12 flex-1 rounded-brand bg-primary px-5 text-lg font-semibold text-primary-fg hover:bg-primary/90"
+                className={`${bigButton} flex-1`}
               >
                 {t('confirm')}
               </button>
@@ -217,21 +216,13 @@ export default async function BookingPage({
         </section>
       ) : null}
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 rounded-brand bg-surface p-5">
-        {rows.map(([k, v]) => (
-          <div key={k} className="contents">
-            <dt className="text-muted">{k}</dt>
-            <dd className="font-medium break-words whitespace-pre-line">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <DetailList rows={rows} />
 
       <section>
         <h2 className="text-lg font-semibold">{t('status')}</h2>
         <p className="mt-1 text-sm text-muted">{t('statusHint')}</p>
         <form action={updateBookingStatus} className="mt-4">
-          <input type="hidden" name="slug" value={slug} />
-          <input type="hidden" name="id" value={b.id} />
+          <TargetFields slug={slug} id={b.id} />
           <div role="group" aria-label={t('status')} className="flex flex-wrap gap-2">
             {statusOptions(config.booking.mode).map((s) => (
               <button
@@ -255,8 +246,7 @@ export default async function BookingPage({
       {status !== 'pending' && status !== 'cancelled' && status !== 'no_show' ? (
         <section>
           <form action={saveBookingPrice} className="flex flex-col gap-2">
-            <input type="hidden" name="slug" value={slug} />
-            <input type="hidden" name="id" value={b.id} />
+            <TargetFields slug={slug} id={b.id} />
             {priceField('price')}
             <div className="flex flex-wrap items-center gap-3">
               <button
@@ -277,8 +267,7 @@ export default async function BookingPage({
 
       <section>
         <form action={saveInternalNote} className="flex flex-col gap-2">
-          <input type="hidden" name="slug" value={slug} />
-          <input type="hidden" name="id" value={b.id} />
+          <TargetFields slug={slug} id={b.id} />
           <label htmlFor="note" className="text-lg font-semibold">
             {t('internalNote')}
           </label>
@@ -297,7 +286,7 @@ export default async function BookingPage({
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="submit"
-              className="min-h-11 rounded-brand bg-primary px-5 font-semibold text-primary-fg hover:bg-primary/90"
+              className={primaryButton}
             >
               {t('save')}
             </button>

@@ -10,9 +10,11 @@ import { container, type SectionProps } from './types';
 export async function Hero({ tenant, basePath }: SectionProps) {
   const { config } = tenant;
   const locale = config.defaultLocale;
-  const t = await getTranslations({ locale, namespace: 'home' });
-  const tNav = await getTranslations({ locale, namespace: 'nav' });
-  const pairs = config.features.gallery ? await getGalleryPairs(tenant.id) : [];
+  const [t, tNav, pairs] = await Promise.all([
+    getTranslations({ locale, namespace: 'home' }),
+    getTranslations({ locale, namespace: 'nav' }),
+    config.features.gallery ? getGalleryPairs(tenant.id) : [],
+  ]);
   const photo = pairs[0];
   const [lead, accent] = splitHeadline(config.content.headline || config.name);
   const servicesAnchor = config.sections.find((s) => s === 'services' || s === 'priceList');

@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { createSupabaseAnonClient as publicClient } from '../supabase/anon';
 import { galleryPairs, type GalleryPair } from './display';
 import type { WorkingHoursRow } from './opening-hours';
 import { parseTenantConfig, type TenantConfig } from './schema';
@@ -9,12 +9,6 @@ export interface Tenant {
   id: string;
   slug: string;
   config: TenantConfig;
-}
-
-function publicClient() {
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    auth: { persistSession: false },
-  });
 }
 
 export const getTenant = cache(async (slug: string): Promise<Tenant | null> => {

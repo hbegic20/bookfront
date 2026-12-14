@@ -1,25 +1,15 @@
-import { addDays, type ISODate } from '../booking/dates';
+import { addDays, ISO_DATE_RE, type ISODate } from '../booking/dates';
 import { makeIsOpen, occupiedDays } from '../booking/day-capacity';
-import { weekOf, type BookingStatus } from './dashboard';
+import { BOOKING_STATUSES, weekOf, type BookingStatus } from './dashboard';
 
-const DAY_STATUSES: BookingStatus[] = [
-  'pending',
-  'confirmed',
-  'waiting_material',
-  'in_progress',
-  'ready',
-  'completed',
-  'cancelled',
-  'no_show',
-];
-const SLOT_STATUSES: BookingStatus[] = ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'];
+const SLOT_STATUSES: readonly BookingStatus[] = ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'];
 
-export function statusOptions(mode: 'day_capacity' | 'time_slots'): BookingStatus[] {
-  return mode === 'day_capacity' ? DAY_STATUSES : SLOT_STATUSES;
+export function statusOptions(mode: 'day_capacity' | 'time_slots'): readonly BookingStatus[] {
+  return mode === 'day_capacity' ? BOOKING_STATUSES : SLOT_STATUSES;
 }
 
 export function isBookingStatus(value: string): value is BookingStatus {
-  return (DAY_STATUSES as string[]).includes(value);
+  return (BOOKING_STATUSES as readonly string[]).includes(value);
 }
 
 export function jobDays(
@@ -43,9 +33,8 @@ export function dayAgenda<T extends { startDate: ISODate; days: number }>(
   return agenda;
 }
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isValidDate = (d: string | undefined): d is ISODate =>
-  Boolean(d && ISO_DATE.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d));
+  Boolean(d && ISO_DATE_RE.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d));
 
 export function dayParam(param: string | undefined, today: ISODate): ISODate {
   return isValidDate(param) ? param : today;

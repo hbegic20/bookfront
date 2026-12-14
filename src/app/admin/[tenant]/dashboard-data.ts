@@ -1,18 +1,9 @@
 import 'server-only';
-import { addDays, dateRange, formatMinutes, zonedParts, zonedTimeToUtc, type ISODate } from '@/lib/booking';
+import { addDays, closureDates, formatMinutes, utcDayRange, zonedParts } from '@/lib/booking';
 import { capacityWeek, weekOf, type BookingStatus, type CapacityDay } from '@/lib/admin/dashboard';
+import { customerOf, nameOf, toDayJob, toQuoteRow, type DayJob, type QuoteRow } from '@/lib/admin/rows';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { Tenant } from '@/lib/tenant/get-tenant';
-
-export interface DayJob {
-  id: string;
-  startDate: ISODate;
-  days: number;
-  status: BookingStatus;
-  service: string;
-  customer: string;
-  phone: string;
-}
 
 export interface Appointment {
   id: string;
@@ -23,19 +14,6 @@ export interface Appointment {
   customer: string;
   phone: string;
 }
-
-export interface QuoteRow {
-  id: string;
-  createdAt: string;
-  vehicle: string;
-  message: string;
-  photos: number;
-  customer: string;
-  phone: string;
-}
-
-type Joined<T> = T | T[] | null;
-const one = <T,>(v: Joined<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
 async function newQuotes(tenant: Tenant) {
   if (!tenant.config.features.quoteRequests) return { count: 0, rows: [] as QuoteRow[] };
@@ -50,18 +28,7 @@ async function newQuotes(tenant: Tenant) {
   if (error) throw error;
   return {
     count: count ?? 0,
-    rows: (data ?? []).map((q) => {
-      const c = one(q.customers as Joined<{ name: string; phone: string }>);
-      return {
-        id: q.id,
-        createdAt: q.created_at,
-        vehicle: q.vehicle,
-        message: q.message,
-        photos: q.photo_paths?.length ?? 0,
-        customer: c?.name ?? '',
-        phone: c?.phone ?? '',
-      };
-    }),
+    rows: (data ?? []).map(toQuoteRow),
   };
 }
 
@@ -96,25 +63,14 @@ export async function loadDayDashboard(tenant: Tenant, now: Date) {
   if (closures.error) throw closures.error;
   if (bookings.error) throw bookings.error;
 
-  const jobs: DayJob[] = (bookings.data ?? []).map((b) => {
-    const c = one(b.customers as Joined<{ name: string; phone: string }>);
-    return {
-      id: b.id,
-      startDate: b.start_date,
-      days: b.days,
-      status: b.status,
-      service: one(b.services as Joined<{ name: string }>)?.name ?? '',
-      customer: c?.name ?? '',
-      phone: c?.phone ?? '',
-    };
-  });
+  const jobs: DayJob[] = (bookings.data ?? []).map(toDayJob);
   const arrivals = jobs.filter((j) => j.startDate === today && (j.status === 'pending' || j.status === 'confirmed'));
   const inWork = jobs.filter((j) => !arrivals.includes(j));
   const capacity: CapacityDay[] = capacityWeek({
     today,
     capacity: booking.capacityPerDay,
     openWeekdays: booking.openWeekdays,
-    closures: (closures.data ?? []).flatMap((c) => dateRange(c.date_from < week[0]! ? week[0]! : c.date_from, c.date_to > week[6]! ? week[6]! : c.date_to)),
+    closures: closureDates(closures.data ?? [], week[0], week[6]),
     usage: (usage.data ?? []) as { day: string; used: number }[],
   });
 
@@ -138,6 +94,8 @@ export async function loadSlotDashboard(tenant: Tenant, now: Date) {
   const tz = tenant.config.timezone;
   const today = zonedParts(now, tz).date;
   const week = weekOf(today);
+  const day = utcDayRange(today, today, tz);
+  const span = utcDayRange(week[0]!, week[6]!, tz);
   const supabase = await createSupabaseServerClient();
 
   const [todayRows, weekCount, quotes] = await Promise.all([
@@ -145,16 +103,16 @@ export async function loadSlotDashboard(tenant: Tenant, now: Date) {
       .from('bookings')
       .select('id, starts_at, status, staff(name), services(name), customers(name, phone)')
       .eq('tenant_id', tenant.id)
-      .gte('starts_at', zonedTimeToUtc(today, 0, tz).toISOString())
-      .lt('starts_at', zonedTimeToUtc(addDays(today, 1), 0, tz).toISOString())
+      .gte('starts_at', day.from)
+      .lt('starts_at', day.to)
       .neq('status', 'cancelled')
       .order('starts_at'),
     supabase
       .from('bookings')
       .select('id', { count: 'exact', head: true })
       .eq('tenant_id', tenant.id)
-      .gte('starts_at', zonedTimeToUtc(week[0]!, 0, tz).toISOString())
-      .lt('starts_at', zonedTimeToUtc(addDays(week[6]!, 1), 0, tz).toISOString())
+      .gte('starts_at', span.from)
+      .lt('starts_at', span.to)
       .neq('status', 'cancelled'),
     newQuotes(tenant),
   ]);
@@ -162,15 +120,15 @@ export async function loadSlotDashboard(tenant: Tenant, now: Date) {
   if (weekCount.error) throw weekCount.error;
 
   const appointments: Appointment[] = (todayRows.data ?? []).map((b) => {
-    const c = one(b.customers as Joined<{ name: string; phone: string }>);
+    const c = customerOf(b.customers);
     return {
       id: b.id,
       time: formatMinutes(zonedParts(new Date(b.starts_at), tz).minutes),
       status: b.status,
-      service: one(b.services as Joined<{ name: string }>)?.name ?? '',
-      staff: one(b.staff as Joined<{ name: string }>)?.name ?? '',
-      customer: c?.name ?? '',
-      phone: c?.phone ?? '',
+      service: nameOf(b.services),
+      staff: nameOf(b.staff),
+      customer: c.name,
+      phone: c.phone,
     };
   });
 

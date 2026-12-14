@@ -13,30 +13,36 @@ export interface Preset {
   staffCount: number;
 }
 
+const colors: Preset['config']['theme']['colors'] = {
+  bg: '#FFFFFF',
+  surface: '#F5F5F4',
+  text: '#0F172A',
+  muted: '#5F5F5F',
+  primary: '#2563EB',
+  primaryText: '#FFFFFF',
+  border: '#E5E5E5',
+  ink: '#1E3A8A',
+};
+
+const region = {
+  locales: ['bs', 'en'],
+  defaultLocale: 'bs',
+  timezone: 'Europe/Sarajevo',
+  currency: 'BAM',
+} satisfies Pick<Preset['config'], 'locales' | 'defaultLocale' | 'timezone' | 'currency'>;
+
 export const carUpholstery: Preset = {
   config: {
     preset: 'car-upholstery',
     theme: {
       mode: 'light',
-      colors: {
-        bg: '#FFFFFF',
-        surface: '#F5F5F4',
-        text: '#0F172A',
-        muted: '#5F5F5F',
-        primary: '#2563EB',
-        primaryText: '#FFFFFF',
-        border: '#E5E5E5',
-        ink: '#1E3A8A',
-      },
+      colors,
       radius: 12,
       fontHeading: 'Space Grotesk',
       fontBody: 'Inter',
       headingCase: 'normal',
     },
-    locales: ['bs', 'en'],
-    defaultLocale: 'bs',
-    timezone: 'Europe/Sarajevo',
-    currency: 'BAM',
+    ...region,
     booking: {
       mode: 'day_capacity',
       capacityPerDay: 4,
@@ -67,25 +73,13 @@ export const barber: Preset = {
     preset: 'barber',
     theme: {
       mode: 'light',
-      colors: {
-        bg: '#FFFFFF',
-        surface: '#F5F5F4',
-        text: '#0F172A',
-        muted: '#5F5F5F',
-        primary: '#2563EB',
-        primaryText: '#FFFFFF',
-        border: '#E5E5E5',
-        ink: '#1E3A8A',
-      },
+      colors,
       radius: 6,
       fontHeading: 'Archivo',
       fontBody: 'Inter',
       headingCase: 'uppercase',
     },
-    locales: ['bs', 'en'],
-    defaultLocale: 'bs',
-    timezone: 'Europe/Sarajevo',
-    currency: 'BAM',
+    ...region,
     booking: {
       mode: 'time_slots',
       stepMinutes: 15,

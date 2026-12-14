@@ -1,21 +1,14 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { safeAdminPath } from '@/lib/admin/safe-next';
+import { requestOrigin } from '@/lib/request-origin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 export type LoginResult = { ok: true } | { ok: false; error: 'invalidCode' | 'rateLimited' };
 
 const email = z.string().trim().toLowerCase().email().max(200);
-
-async function origin(): Promise<string> {
-  const h = await headers();
-  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'localhost:3000';
-  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https');
-  return `${proto}://${host}`;
-}
 
 export async function sendLoginCode(input: { email: string; next: string }): Promise<LoginResult> {
   const parsed = email.safeParse(input.email);
@@ -26,7 +19,7 @@ export async function sendLoginCode(input: { email: string; next: string }): Pro
     email: parsed.data,
     options: {
       shouldCreateUser: false,
-      emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}`,
+      emailRedirectTo: `${await requestOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
   if (error?.status === 429) return { ok: false, error: 'rateLimited' };
