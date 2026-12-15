@@ -12,8 +12,8 @@ Target: under 10 minutes. Until the onboarding wizard exists (PLAN week 7), do i
 3. **Services**: insert rows from `preset.services` with prices from the owner.
 4. **Hours**: `working_hours` per weekday (shop-level for day capacity, per staff for time slots).
 5. **Staff** (time slots only): insert rows, then their hours.
-6. **Owner login**: invite the owner's email in Supabase Auth, then
-   `insert into tenant_members (tenant_id, user_id, role) values ('<tenant>', '<user>', 'owner');`
+6. **Owner login**: `npm run member:add -- <email|phone> <slug>` creates the account with a password
+   and adds it to `tenant_members` (see `docs/SETUP.md` → Admin login).
 7. **Logo + colours**: upload logo to `branding/<tenant_id>/logo.svg`; adjust `config.theme`
    (check contrast in Brand settings).
 8. **Domain** (optional): Netlify domain alias + `insert into tenant_domains ...`.

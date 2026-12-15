@@ -9,7 +9,7 @@ import type { TenantConfig } from '@/lib/tenant/schema';
 export async function AdminShell({
   slug,
   config,
-  userEmail,
+  userLabel,
   newQuotes,
   pendingRequests,
   isOwner,
@@ -20,7 +20,7 @@ export async function AdminShell({
   newQuotes: number | null;
   slug: string;
   config: TenantConfig;
-  userEmail: string;
+  userLabel: string;
   children: ReactNode;
 }) {
   const t = await getTranslations({ locale: config.defaultLocale, namespace: 'admin.nav' });
@@ -64,7 +64,7 @@ export async function AdminShell({
             />
           </nav>
           <div className="border-t border-on-ink/20 px-5 py-4 text-[13px]">
-            <p className="truncate">{userEmail}</p>
+            <p className="truncate">{userLabel}</p>
             <form action={signOut}>
               <button type="submit" className="mt-1 min-h-11 font-semibold text-bg underline-offset-4 hover:underline">
                 {t('signOut')}

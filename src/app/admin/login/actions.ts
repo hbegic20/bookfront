@@ -2,37 +2,22 @@
 
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { parseLoginId } from '@/lib/admin/login-id';
 import { safeAdminPath } from '@/lib/admin/safe-next';
-import { requestOrigin } from '@/lib/request-origin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
-export type LoginResult = { ok: true } | { ok: false; error: 'invalidCode' | 'rateLimited' };
+export type LoginResult = { ok: false; error: 'invalidLogin' | 'rateLimited' };
 
-const email = z.string().trim().toLowerCase().email().max(200);
+const input = z.object({ login: z.string().max(200), password: z.string().min(1).max(200) });
 
-export async function sendLoginCode(input: { email: string; next: string }): Promise<LoginResult> {
-  const parsed = email.safeParse(input.email);
-  if (!parsed.success) return { ok: true };
-  const next = safeAdminPath(input.next);
+export async function signIn(values: { login: string; password: string; next: string }): Promise<LoginResult> {
+  const parsed = input.safeParse(values);
+  const id = parsed.success ? parseLoginId(parsed.data.login) : null;
+  if (!parsed.success || !id) return { ok: false, error: 'invalidLogin' };
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email: parsed.data,
-    options: {
-      shouldCreateUser: false,
-      emailRedirectTo: `${await requestOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
-    },
-  });
-  if (error?.status === 429) return { ok: false, error: 'rateLimited' };
-  return { ok: true };
-}
-
-export async function verifyLoginCode(input: { email: string; code: string; next: string }): Promise<LoginResult> {
-  const parsed = z.object({ email, code: z.string().trim().regex(/^\d{6}$/) }).safeParse(input);
-  if (!parsed.success) return { ok: false, error: 'invalidCode' };
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.code, type: 'email' });
-  if (error) return { ok: false, error: error.status === 429 ? 'rateLimited' : 'invalidCode' };
-  redirect(safeAdminPath(input.next));
+  const { error } = await supabase.auth.signInWithPassword({ ...id, password: parsed.data.password });
+  if (error) return { ok: false, error: error.status === 429 ? 'rateLimited' : 'invalidLogin' };
+  redirect(safeAdminPath(values.next));
 }
 
 export async function signOut(): Promise<void> {

@@ -69,17 +69,21 @@ from one codebase (once the section components from week 5 exist; until then the
 
 ## 4b. Admin login
 
-Owners sign in at `/admin/login` with a 6-digit code from email (the email also has a link). Self sign-up is
-off, so add each owner once:
+Owners sign in at `/admin/login` with their email **or** mobile number plus a password. Self sign-up is off,
+so add each owner once:
 
 ```bash
-npm run member:add -- owner@example.com msdesign        # role owner (default)
-npm run member:add -- frizer@example.com ostrica staff
+npm run member:add -- owner@example.com msdesign                        # role owner, prints a generated password
+npm run member:add -- "061 234 567" ostrica staff --password 'secret-pass'   # phone login, own password
 ```
 
-This needs `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (from `npx supabase status`). Locally, emails land in
-Mailpit at http://127.0.0.1:54324. A code works everywhere, including the installed iPhone admin app, where an
-email link would open in Safari instead of the app.
+Local numbers starting with `0` get the Bosnian `+387` prefix; other countries need `+` or `00`. Running the
+command again for an existing account with `--password` resets the password. It needs `SUPABASE_SERVICE_ROLE_KEY`
+in `.env.local` (from `npx supabase status`).
+
+Phone + password sign-in needs the **Phone** provider turned on (locally `auth.sms.enabled` in
+`supabase/config.jsonc`; hosted: Authentication → Providers → Phone). No SMS is ever sent, so the SMS provider
+credentials are not used, but keep phone sign-ups disabled.
 
 ## 5. Hosted database
 
