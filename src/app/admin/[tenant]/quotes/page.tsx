@@ -34,7 +34,7 @@ export default async function QuotesPage({
   if (error) throw error;
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
+    <div className="flex max-w-4xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
       <h1 className={pageTitle}>{t('title')}</h1>
       <nav aria-label={t('title')}>
         <ul className="flex gap-2 overflow-x-auto">

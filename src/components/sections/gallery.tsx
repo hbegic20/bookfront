@@ -1,56 +1,74 @@
-import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
+import { InstagramIcon } from '@/components/brand/social-icons';
 import { publicStorageUrl } from '@/lib/supabase/storage-url';
-import { getGalleryPairs } from '@/lib/tenant/get-tenant';
+import { getGalleryItems } from '@/lib/tenant/get-tenant';
+import { GalleryGrid } from './gallery-grid';
 import { container, sectionTitle, sectionY, type SectionProps } from './types';
-
-const label = 'absolute top-3 left-3 rounded-full px-2.5 py-1 text-[12px] font-semibold';
 
 export async function Gallery({ tenant }: SectionProps) {
   const locale = tenant.config.defaultLocale;
-  const [t, tSections, pairs] = await Promise.all([
+  const [t, tSections, items] = await Promise.all([
     getTranslations({ locale, namespace: 'home' }),
     getTranslations({ locale, namespace: 'sections' }),
-    getGalleryPairs(tenant.id),
+    getGalleryItems(tenant.id),
   ]);
+
+  const photos = items.map((item, i) => ({
+    key: item.key,
+    after: publicStorageUrl('gallery', item.after),
+    before: item.before ? publicStorageUrl('gallery', item.before) : null,
+    caption: item.caption,
+    alt: item.caption
+      ? item.before
+        ? `${item.caption} (${t('after')})`
+        : item.caption
+      : item.before
+        ? t('beforeAfterAlt', { label: t('after'), n: i + 1 })
+        : t('workAlt', { n: i + 1 }),
+    beforeAlt: item.before
+      ? item.caption
+        ? `${item.caption} (${t('before')})`
+        : t('beforeAfterAlt', { label: t('before'), n: i + 1 })
+      : null,
+  }));
 
   return (
     <section id="gallery" className="scroll-mt-16 bg-ink text-on-ink">
       <div className={`${container} ${sectionY}`}>
-        <h2 className={`${sectionTitle} text-bg`}>{tSections('gallery')}</h2>
-        <p className="mt-3 text-lg">{pairs.length > 0 ? t('galleryIntro') : t('galleryEmpty')}</p>
-        <ul className="mt-10 grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
-          {pairs.length > 0
-            ? pairs.map((p) => (
-                <li key={p.key} className="grid grid-cols-2 overflow-hidden rounded-brand">
-                  {(['before', 'after'] as const).map((side) => (
-                    <figure key={side} className="relative aspect-square">
-                      <Image
-                        src={publicStorageUrl('gallery', p[side])}
-                        alt={t('beforeAfterAlt', { label: t(side), key: p.key })}
-                        fill
-                        sizes="(min-width: 768px) 20vw, 50vw"
-                        className="object-cover"
-                      />
-                      <figcaption className={`${label} ${side === 'after' ? 'bg-primary text-primary-fg' : 'bg-ink text-bg'}`}>
-                        {t(side)}
-                      </figcaption>
-                    </figure>
-                  ))}
-                </li>
-              ))
-            : [1, 2, 3].map((n) => (
-                <li key={n} aria-hidden="true" className="grid grid-cols-2 gap-px overflow-hidden rounded-brand bg-on-ink/20">
-                  {(['before', 'after'] as const).map((side) => (
-                    <div key={side} className="relative aspect-square bg-ink">
-                      <span className={`${label} ${side === 'after' ? 'bg-primary text-primary-fg' : 'bg-bg/10 text-bg'}`}>
-                        {t(side)}
-                      </span>
-                    </div>
-                  ))}
-                </li>
-              ))}
-        </ul>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className={`${sectionTitle} text-bg`}>{tSections('gallery')}</h2>
+            <p className="mt-3 text-lg">{t('galleryIntro')}</p>
+          </div>
+          <div className="flex flex-col items-start gap-2 md:items-end">
+            {photos.some((p) => p.before) ? <p className="text-sm">{t('galleryHint')}</p> : null}
+            {tenant.config.social.instagram ? (
+              <a
+                href={tenant.config.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 font-semibold text-bg underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg"
+              >
+                <InstagramIcon />
+                {t('galleryInstagram')}
+              </a>
+            ) : null}
+          </div>
+        </div>
+        <GalleryGrid
+          photos={photos}
+          labels={{
+            before: t('before'),
+            after: t('after'),
+            open: t('galleryOpen'),
+            close: t('galleryClose'),
+            prev: t('galleryPrev'),
+            next: t('galleryNext'),
+            compare: t('galleryCompare'),
+            showMore: t('galleryMore'),
+            counter: t.raw('galleryCounter') as string,
+          }}
+        />
       </div>
     </section>
   );

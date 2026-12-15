@@ -52,11 +52,14 @@ export const carUpholstery: Preset = {
       maxDaysAhead: 60,
     },
     features: { quoteRequests: true, staffPicker: false, statusPage: true, gallery: true },
-    sections: ['hero', 'process', 'services', 'gallery', 'cta', 'contact'],
+    sections: ['hero', 'stats', 'process', 'services', 'gallery', 'reviews', 'cta', 'contact'],
     content: {
       eyebrow: 'Auto tapetarija',
       headline: 'Unutrašnjost vašeg auta, kao nova.',
       subheadline: 'Zamjena neba, presvlačenje sjedišta, volana i ručice mjenjača.',
+      stats: [],
+      reviews: [],
+      reviewsUrl: '',
     },
   },
   services: [
@@ -88,11 +91,14 @@ export const barber: Preset = {
       maxDaysAhead: 30,
     },
     features: { quoteRequests: false, staffPicker: true, statusPage: false, gallery: false },
-    sections: ['hero', 'priceList', 'team', 'cta', 'contact'],
+    sections: ['hero', 'stats', 'priceList', 'team', 'reviews', 'cta', 'contact'],
     content: {
       eyebrow: 'Barber shop',
       headline: 'Šišanje bez čekanja u redu.',
       subheadline: 'Izaberi frizera i slobodan termin u 30 sekundi.',
+      stats: [],
+      reviews: [],
+      reviewsUrl: '',
     },
   },
   services: [

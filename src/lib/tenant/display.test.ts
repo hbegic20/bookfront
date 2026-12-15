@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { barber, carUpholstery } from './presets';
-import { galleryPairs, linkableSections, mapHref, priceLabel, splitHeadline, telHref } from './display';
+import { galleryItems, linkableSections, mapHref, priceLabel, shownSections, splitHeadline, telHref } from './display';
 
 describe('splitHeadline', () => {
   it('highlights the part after the last comma', () => {
@@ -26,24 +26,65 @@ describe('priceLabel', () => {
   });
 });
 
-describe('galleryPairs', () => {
-  it('pairs before/after files by name and ignores unmatched files', () => {
-    expect(galleryPairs(['10-after.jpg', '2-before.webp', '2-after.webp', '10-before.JPG', 'solo-before.png', 'notes.txt'])).toEqual([
-      { key: '2', before: '2-before.webp', after: '2-after.webp' },
+describe('galleryItems', () => {
+  it('pairs before/after files by name, newest key first, and ignores unmatched files', () => {
+    expect(galleryItems(['10-after.jpg', '2-before.webp', '2-after.webp', '10-before.JPG', 'solo-before.png', 'notes.txt'])).toEqual([
       { key: '10', before: '10-before.JPG', after: '10-after.jpg' },
+      { key: '2', before: '2-before.webp', after: '2-after.webp' },
+    ]);
+  });
+
+  it('keeps a single work photo without a before photo', () => {
+    expect(galleryItems(['1734000000000-after.jpg', '3-before.jpg', '3-after.jpg'])).toEqual([
+      { key: '1734000000000', before: null, after: '1734000000000-after.jpg' },
+      { key: '3', before: '3-before.jpg', after: '3-after.jpg' },
     ]);
   });
 });
 
-describe('linkableSections', () => {
-  it('keeps sections worth a link, in config order', () => {
-    expect(linkableSections({ ...carUpholstery.config })).toEqual(['process', 'services', 'gallery', 'contact']);
-    expect(linkableSections({ ...barber.config })).toEqual(['priceList', 'team', 'contact']);
+describe('shownSections', () => {
+  const data = { galleryItems: 2, services: 4, staff: 3 };
+
+  it('keeps sections that have something to show, in config order', () => {
+    expect(shownSections(carUpholstery.config, data)).toEqual(['hero', 'process', 'services', 'gallery', 'cta', 'contact']);
+    expect(shownSections(barber.config, data)).toEqual(['hero', 'priceList', 'team', 'cta', 'contact']);
   });
 
-  it('drops the gallery when the feature is off', () => {
-    const config = { ...carUpholstery.config, features: { ...carUpholstery.config.features, gallery: false } };
-    expect(linkableSections(config)).not.toContain('gallery');
+  it('hides the gallery without photo pairs or when the feature is off', () => {
+    expect(shownSections(carUpholstery.config, { ...data, galleryItems: 0 })).not.toContain('gallery');
+    const off = { ...carUpholstery.config, features: { ...carUpholstery.config.features, gallery: false } };
+    expect(shownSections(off, data)).not.toContain('gallery');
+  });
+
+  it('hides services, price list and team without rows', () => {
+    expect(shownSections(carUpholstery.config, { ...data, services: 0 })).not.toContain('services');
+    const shown = shownSections(barber.config, { ...data, services: 0, staff: 0 });
+    expect(shown).not.toContain('priceList');
+    expect(shown).not.toContain('team');
+  });
+
+  it('shows stats and reviews once they have content', () => {
+    const filled = {
+      ...carUpholstery.config,
+      content: {
+        ...carUpholstery.config.content,
+        stats: [{ value: '12', label: 'godina' }],
+        reviews: [{ quote: 'Odlično.', author: 'A. B.', detail: '' }],
+      },
+    };
+    expect(shownSections(filled, data)).toEqual(['hero', 'stats', 'process', 'services', 'gallery', 'reviews', 'cta', 'contact']);
+  });
+});
+
+describe('linkableSections', () => {
+  it('keeps sections worth a link, in order', () => {
+    expect(linkableSections(['hero', 'process', 'services', 'stats', 'gallery', 'reviews', 'cta', 'contact'])).toEqual([
+      'process',
+      'services',
+      'gallery',
+      'reviews',
+      'contact',
+    ]);
   });
 });
 

@@ -53,17 +53,36 @@ No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
 ## Public site
 
 - **Header:** white (`bg-bg`), logo mark in primary, nav links `text-fg`, "Rezerviši termin" button `bg-primary text-primary-fg`.
+  Below `md` the links move into a menu button (`MobileMenu`) and the name is screen-reader only below `sm`.
 - **Hero:** label chip above the headline (`bg-primary text-primary-fg`, from `content.eyebrow`); the last words
-  of the headline in `text-primary`; photo frame `bg-ink`.
-- **Kako radimo (process):** full-width band `bg-primary`, white text; numbered circles cycle white (`bg-bg`),
-  `bg-surface`, `bg-ink` (with matching text colour).
-- **Services:** white cards, `border-border`, duration chip, price bold.
-- **Gallery "Prije i poslije":** `bg-ink` section, before/after tiles, text `text-on-ink`, headings white.
-  Photos come from the `gallery` bucket as `<tenant_id>/<key>-before.jpg` + `<tenant_id>/<key>-after.jpg`
-  (jpg, png or webp), sorted by key. The first pair's "after" photo also fills the hero frame.
-  Without photos the section shows empty tiles and "Fotografije radova uskoro."
+  of the headline in `text-primary`; photo frame `bg-ink`. Without a gallery photo the hero is text-only and centered
+  on `bg-surface` (dot grid + soft `bg-primary/15` glow) with a facts row: city, first opening-hours group, phone.
+- **Stats (`stats`):** strip under the hero, up to 4 items from `content.stats` (`value` big in `text-primary`, `label` muted).
+- **Kako radimo (process):** full-width band `bg-primary`, white text; numbered circles all `bg-bg text-primary`,
+  one row on `lg` joined by a dashed line.
+- **Services:** white cards, `border-border`, duration chip, price bold ("Cijena na upit" small and muted), hover lift.
+- **Price list:** rows on the left, `bg-surface` side card with opening hours + booking button on `lg`.
+- **Team:** photo cards when any staff member has a photo, otherwise compact cards with a round `bg-primary` monogram.
+- **Contact:** `bg-surface` cards with a `bg-primary` icon tile (address, phone + Viber/WhatsApp, hours).
+- **Motion:** cards use `.reveal` (fade/slide in on scroll via `animation-timeline: view()`), only with
+  `prefers-reduced-motion: no-preference` and browser support; otherwise content is simply shown.
+- **Gallery "Naši radovi":** `bg-ink` section, text `text-on-ink`, headings white. Bento grid (`GalleryGrid`): in each
+  page of 7 the 1st tile is 2×2 and the 5th and 7th are 2 wide, so a full page fills 3 rows of 4; "Prikaži još" adds 7.
+  Before/after tiles cross-fade to the before photo on hover. A tile opens a full-screen `<dialog>` viewer
+  (prev/next, arrow keys, swipe, counter); before/after jobs get a drag-to-compare slider (a real range input).
+  Viewer images skip the Next image optimizer (uploads are already 2000 px JPEGs).
+  Optional captions (`gallery_captions`, max 120 chars, owners write) sit on the tile over a strong `ink` gradient and
+  under the photo in the viewer; they also become the photo's alt text.
+  Photos come from the `gallery` bucket as `<tenant_id>/<key>-after.jpg` + optional `<tenant_id>/<key>-before.jpg`
+  (jpg, png or webp), newest key first. The newest "after" photo also fills the hero frame.
+  Owners upload in admin → Galerija (resized to 2000 px JPEG in the browser, EXIF/GPS removed).
+  Without photos the section is hidden (and dropped from the nav).
+- **Reviews "Utisci" (`reviews`):** `bg-surface` band, white quote cards from `content.reviews`
+  (`quote`, `author`, `detail`), optional "Sve recenzije" link from `content.reviewsUrl`. Only real reviews.
 - **Call to action:** rounded box `bg-primary`, white text, a white button (`bg-bg text-primary`) and a white outline button.
 - Section components render with `id="<section id>"` (`services`, `gallery`, …): the footer's quick links point there.
+- Sections with nothing to show (no photos, services, staff, stats or reviews) are skipped by `shownSections()`,
+  and header/footer links only list shown sections.
 
 ## Footer (`components/layout/site-footer.tsx`, rendered by `[tenant]/layout.tsx`)
 
@@ -82,12 +101,18 @@ No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
 
 ## Admin
 
-- Sidebar `bg-ink`, links `text-on-ink`, active item `bg-primary text-primary-fg`, count badge `bg-bg text-fg`.
+- Sidebar `bg-ink`, links `text-on-ink`, active item `bg-primary text-primary-fg`, count badge `bg-bg text-fg`, lucide icon per item.
+- Page content is left-aligned next to the sidebar (`px-4 md:px-10`, no `mx-auto`) so titles don't move between pages.
 - KPI cards `bg-surface`; "Novi upiti za ponudu" card `bg-primary text-primary-fg`.
 - Capacity chart: bars `bg-primary`, fully booked day `bg-ink`, empty track `bg-primary-soft`. Legend next to the
   title (Zauzeto / Puno / Slobodno). A full day is labelled "4/4 · puno": never colour alone.
 - Status labels: see fixed tokens above. "Čeka materijal" is the `waiting_material` booking status (day-capacity
   businesses only); "Dolazi danas" is shown for pending/confirmed jobs starting today. Other statuses use the grey tone.
+- "Sadržaj stranice" (owners only, `/admin/<slug>/content`): hero texts, up to 4 stats, up to 6 reviews + reviews link.
+  Saving `stats`/`reviews` content also adds the section to `config.sections` if it is missing (`applyContent`).
+- "Galerija" (owners only, `/admin/<slug>/gallery`): show/hide switch (`features.gallery` + section), upload work photo
+  with optional before photo and caption, edit captions inline, delete with a confirm step. Max 60 jobs.
+- Month grid: past days `bg-surface text-muted` with grey bars and no "N slobodna" label.
 - Calendar: one panel per working day with the count ("2/4", "4/4 · puno"); multi-day jobs appear on every day they
   occupy with "dan 2/3". Status changes on the booking page are plain form buttons (work without JavaScript).
 
