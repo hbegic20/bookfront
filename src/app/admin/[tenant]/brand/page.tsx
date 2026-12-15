@@ -28,7 +28,7 @@ export default async function BrandPage({ params }: { params: Promise<{ tenant: 
   const { config } = tenant;
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
+    <div className="flex max-w-6xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
       <div>
         <h1 className={pageTitle}>{t('title')}</h1>
         <p className="mt-2 max-w-2xl text-muted">{t('intro')}</p>

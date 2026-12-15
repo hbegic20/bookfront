@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { RegisterServiceWorker } from '@/components/pwa/register-sw';
 import { iconPath, iconVersion } from '@/lib/pwa/manifest';
-import { getTenant, getWorkingHours } from '@/lib/tenant/get-tenant';
+import { getShownSections, getTenant, getWorkingHours } from '@/lib/tenant/get-tenant';
 import { getBasePath } from '@/lib/tenant/base-path';
 import { googleFontsHref, themeToCssVars } from '@/lib/theme/theme';
 
@@ -18,7 +18,7 @@ export default async function TenantLayout({ children, params }: Props & { child
   if (!tenant) notFound();
 
   const { theme, timezone } = tenant.config;
-  const [hours, basePath] = await Promise.all([getWorkingHours(tenant.id), getBasePath(slug)]);
+  const [hours, basePath, sections] = await Promise.all([getWorkingHours(tenant.id), getBasePath(slug), getShownSections(tenant)]);
   const year = Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: timezone }).format(new Date()));
 
   return (
@@ -27,7 +27,7 @@ export default async function TenantLayout({ children, params }: Props & { child
       <link rel="stylesheet" href={googleFontsHref(theme)} />
       <div style={themeToCssVars(theme) as CSSProperties} className="flex min-h-dvh flex-col bg-bg font-body text-fg">
         <div className="flex-1">{children}</div>
-        <SiteFooter config={tenant.config} basePath={basePath} hours={hours} year={year} />
+        <SiteFooter config={tenant.config} basePath={basePath} sections={sections} hours={hours} year={year} />
       </div>
       <RegisterServiceWorker />
     </>

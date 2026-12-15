@@ -43,7 +43,7 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
   const today = zonedParts(now, config.timezone).date;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
+    <div className="flex max-w-3xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
       <div>
         <h1 className={pageTitle}>{t('title')}</h1>
         <p className="mt-2 text-muted">{t('intro')}</p>

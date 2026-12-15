@@ -45,13 +45,19 @@ export async function AdminShell({
           <nav aria-label={t('menu')} className="px-2 py-3 md:flex-1 md:px-3 md:py-0">
             <AdminNav
               items={[
-                { href: `/admin/${slug}`, label: t('overview'), match: 'exact' },
-                { href: `/admin/${slug}/calendar`, label: t('calendar'), match: 'prefix', also: [`/admin/${slug}/bookings`] },
-                { href: `/admin/${slug}/requests`, label: t('requests'), match: 'prefix', badge: pendingRequests },
+                { href: `/admin/${slug}`, label: t('overview'), icon: 'overview', match: 'exact' },
+                { href: `/admin/${slug}/calendar`, label: t('calendar'), icon: 'calendar', match: 'prefix', also: [`/admin/${slug}/bookings`] },
+                { href: `/admin/${slug}/requests`, label: t('requests'), icon: 'requests', match: 'prefix', badge: pendingRequests },
                 ...(newQuotes === null
                   ? []
-                  : [{ href: `/admin/${slug}/quotes`, label: t('quotes'), match: 'prefix' as const, badge: newQuotes }]),
-                ...(isOwner ? [{ href: `/admin/${slug}/brand`, label: t('brand'), match: 'prefix' as const }] : []),
+                  : [{ href: `/admin/${slug}/quotes`, label: t('quotes'), icon: 'quotes' as const, match: 'prefix' as const, badge: newQuotes }]),
+                ...(isOwner
+                  ? [
+                      { href: `/admin/${slug}/content`, label: t('content'), icon: 'content' as const, match: 'prefix' as const },
+                      { href: `/admin/${slug}/gallery`, label: t('gallery'), icon: 'gallery' as const, match: 'prefix' as const },
+                      { href: `/admin/${slug}/brand`, label: t('brand'), icon: 'brand' as const, match: 'prefix' as const },
+                    ]
+                  : []),
               ]}
               publicHref={`/${slug}`}
               publicLabel={t('publicSite')}

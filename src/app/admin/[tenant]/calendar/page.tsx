@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -70,20 +71,20 @@ export default async function CalendarPage({
     const monthHref = (m: string) => `${base}?month=${m.slice(0, 7)}`;
 
     return (
-      <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-6 md:px-8 md:py-10">
+      <div className="flex max-w-5xl flex-col gap-8 px-4 py-6 md:px-10 md:py-10">
         <Header
           title={t('title')}
           subtitle={monthTitle}
           nav={
             <>
               <a href={monthHref(shiftMonth(first, -1))} aria-label={t('prevMonth')} className={navButton}>
-                ←
+                <ChevronLeft aria-hidden="true" size={20} />
               </a>
               <a href={base} aria-current={today.startsWith(month) ? 'page' : undefined} className={navButton}>
                 {t('thisMonth')}
               </a>
               <a href={monthHref(shiftMonth(first, 1))} aria-label={t('nextMonth')} className={navButton}>
-                →
+                <ChevronRight aria-hidden="true" size={20} />
               </a>
             </>
           }
@@ -205,20 +206,20 @@ export default async function CalendarPage({
   const dayHref = (d: string) => `${base}?date=${d}`;
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
+    <div className="flex max-w-6xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
       <Header
         title={t('title')}
         subtitle={dates.long(date)}
         nav={
           <>
             <a href={dayHref(addDays(date, -1))} aria-label={t('prevDay')} className={navButton}>
-              ←
+              <ChevronLeft aria-hidden="true" size={20} />
             </a>
             <a href={base} aria-current={date === today ? 'page' : undefined} className={navButton}>
               {t('today')}
             </a>
             <a href={dayHref(addDays(date, 1))} aria-label={t('nextDay')} className={navButton}>
-              →
+              <ChevronRight aria-hidden="true" size={20} />
             </a>
           </>
         }

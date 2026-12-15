@@ -5,7 +5,9 @@
     "gallery": "Galerija",
     "contact": "Kontakt",
     "bookSlot": "Zakaži termin",
-    "menu": "Glavna navigacija"
+    "menu": "Glavna navigacija",
+    "closeMenu": "Zatvori meni",
+    "openMenu": "Otvori meni"
   },
   "booking": {
     "next": "Dalje",
@@ -104,10 +106,11 @@
     "process": "Kako radimo",
     "services": "Usluge",
     "priceList": "Cjenovnik",
-    "gallery": "Prije i poslije",
+    "gallery": "Naši radovi",
     "team": "Tim",
     "reviews": "Utisci",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "stats": "U brojkama"
   },
   "weekdays": {
     "0": "Ned",
@@ -147,9 +150,8 @@
     "minutes": "{count} min",
     "before": "Prije",
     "after": "Poslije",
-    "galleryIntro": "Radovi iz naše radionice.",
-    "galleryEmpty": "Fotografije radova uskoro.",
-    "beforeAfterAlt": "{label}: rad {key}",
+    "galleryIntro": "Pogledajte neke od naših radova.",
+    "beforeAfterAlt": "{label}: rad {n}",
     "ctaTitle": "Spremni za termin?",
     "ctaBody": "Rezervišite online za minut ili nas nazovite.",
     "contactHours": "Radno vrijeme",
@@ -188,7 +190,19 @@
           "body": "Bez čekanja u redu."
         }
       ]
-    }
+    },
+    "reviewsIntro": "Šta kažu naši klijenti.",
+    "reviewsAll": "Sve recenzije",
+    "workAlt": "Naš rad {n}",
+    "galleryHint": "Kliknite na rad i povucite klizač da uporedite prije i poslije.",
+    "galleryOpen": "Otvori rad",
+    "galleryClose": "Zatvori",
+    "galleryPrev": "Prethodni rad",
+    "galleryNext": "Sljedeći rad",
+    "galleryCompare": "Prije i poslije: povucite za poređenje",
+    "galleryMore": "Prikaži još",
+    "galleryCounter": "{n} / {total}",
+    "galleryInstagram": "Više radova na Instagramu"
   },
   "weekdaysLong": {
     "0": "nedjelja",
@@ -264,7 +278,9 @@
       "openMenu": "Otvori meni",
       "openMenuCount": "Otvori meni, {count, plural, one {# nova stavka} few {# nove stavke} other {# novih stavki}}",
       "closeMenu": "Zatvori meni",
-      "brand": "Izgled brenda"
+      "brand": "Izgled brenda",
+      "content": "Sadržaj stranice",
+      "gallery": "Galerija"
     },
     "dashboard": {
       "title": "Pregled",
@@ -512,6 +528,110 @@
         "invalid": "Neke vrijednosti nisu ispravne. Provjerite formu i pokušajte ponovo.",
         "forbidden": "Samo vlasnici mogu mijenjati izgled brenda.",
         "failed": "Spremanje nije uspjelo. Pokušajte ponovo."
+      }
+    },
+    "content": {
+      "title": "Sadržaj stranice",
+      "intro": "Tekstovi na vašoj javnoj stranici. Promjene kupci vide nakon što ih sačuvate.",
+      "hero": {
+        "title": "Naslovna",
+        "intro": "Prvo što kupac vidi kad otvori stranicu.",
+        "eyebrow": "Oznaka iznad naslova",
+        "eyebrowHint": "Kratko, npr. „Auto tapetarija“.",
+        "headline": "Glavni naslov",
+        "headlineHint": "Dio iza zadnjeg zareza (ili zadnje dvije riječi) prikazuje se u glavnoj boji.",
+        "subheadline": "Podnaslov"
+      },
+      "stats": {
+        "title": "Brojke",
+        "intro": "Do 4 kratke činjenice ispod naslovne, npr. „12“ – „godina iskustva“. Bez brojki se traka ne prikazuje.",
+        "empty": "Još nema brojki.",
+        "value": "Brojka {n}",
+        "label": "Opis {n}",
+        "valuePlaceholder": "npr. 800+",
+        "labelPlaceholder": "npr. presvučenih auta",
+        "remove": "Ukloni brojku {n}",
+        "add": "Dodaj brojku",
+        "max": "Najviše {max} brojke"
+      },
+      "reviews": {
+        "title": "Utisci kupaca",
+        "intro": "Samo stvarni utisci, uz dozvolu kupca. Bez utisaka se sekcija ne prikazuje.",
+        "empty": "Još nema utisaka.",
+        "item": "Utisak {n}",
+        "quote": "Šta je kupac rekao",
+        "author": "Ime",
+        "authorPlaceholder": "npr. Amer K.",
+        "detail": "Detalj (nije obavezno)",
+        "detailPlaceholder": "npr. Golf 7, presvlačenje sjedišta",
+        "remove": "Ukloni utisak {n}",
+        "add": "Dodaj utisak",
+        "max": "Najviše {max} utisaka",
+        "url": "Link na sve recenzije (nije obavezno)",
+        "urlHint": "Npr. vaš Google ili Facebook profil s recenzijama.",
+        "urlInvalid": "Upišite cijeli link koji počinje s https://"
+      },
+      "incomplete": "Popunite ili uklonite prazne redove prije spremanja.",
+      "save": "Sačuvaj promjene",
+      "saving": "Spremanje…",
+      "reset": "Poništi",
+      "view": "Pogledaj stranicu",
+      "saved": "Sačuvano. Stranica je ažurirana.",
+      "errors": {
+        "invalid": "Neki podaci nisu ispravni. Provjerite polja i pokušajte ponovo.",
+        "forbidden": "Samo vlasnik može mijenjati sadržaj stranice.",
+        "failed": "Spremanje nije uspjelo. Pokušajte ponovo."
+      }
+    },
+    "gallery": {
+      "title": "Galerija",
+      "intro": "Fotografije vaših radova na javnoj stranici. Najnovija fotografija se prikazuje i na naslovnoj.",
+      "view": "Pogledaj galeriju",
+      "visible": {
+        "title": "Prikaži galeriju na stranici",
+        "on": "Galerija je vidljiva kupcima (kad ima bar jednu fotografiju).",
+        "off": "Galerija je skrivena. Fotografije ostaju sačuvane."
+      },
+      "add": {
+        "title": "Dodaj rad",
+        "intro": "Fotografija gotovog rada, i po želji fotografija prije. Slike se automatski smanje, a podaci o lokaciji se uklone.",
+        "after": "Gotov rad",
+        "afterHint": "Obavezno. JPG, PNG ili WebP.",
+        "before": "Prije (nije obavezno)",
+        "beforeHint": "Ako dodate, prikazuje se kao „prije i poslije“.",
+        "choose": "Izaberi fotografiju",
+        "clear": "Ukloni",
+        "submit": "Dodaj u galeriju",
+        "resizing": "Pripremam fotografije…",
+        "uploading": "Učitavanje…",
+        "done": "Dodano u galeriju.",
+        "full": "Galerija je puna ({max} radova). Obrišite neki rad da dodate novi.",
+        "errorType": "Koristite JPG, PNG ili WebP fotografiju.",
+        "errorSize": "Fotografija je veća od 25 MB.",
+        "errorRead": "Ova fotografija se ne može otvoriti. Pokušajte drugu.",
+        "errorUpload": "Učitavanje nije uspjelo. Provjerite internet i pokušajte ponovo.",
+        "caption": "Opis (nije obavezno)",
+        "captionHint": "Kratko, prikazuje se ispod fotografije.",
+        "captionPlaceholder": "npr. Golf 7 – presvlačenje sjedišta",
+        "errorCaption": "Fotografija je dodana, ali opis nije sačuvan. Dodajte ga ponovo na kartici ispod."
+      },
+      "list": {
+        "title": "Vaši radovi ({count})",
+        "empty": "Još nema fotografija. Dodajte prvi rad iznad.",
+        "inHero": "Na naslovnoj",
+        "pair": "Prije i poslije",
+        "single": "Fotografija",
+        "beforeAlt": "Rad {n}, prije",
+        "afterAlt": "Rad {n}",
+        "delete": "Obriši rad {n}",
+        "confirm": "Obriši",
+        "cancel": "Odustani",
+        "deleteFailed": "Brisanje nije uspjelo. Pokušajte ponovo.",
+        "caption": "Opis",
+        "addCaption": "Dodaj opis",
+        "editCaption": "Uredi opis rada {n}",
+        "saveCaption": "Sačuvaj",
+        "captionFailed": "Opis nije sačuvan. Pokušajte ponovo."
       }
     }
   },

@@ -1,9 +1,9 @@
 import 'server-only';
 import { cache } from 'react';
 import { createSupabaseAnonClient as publicClient } from '../supabase/anon';
-import { galleryPairs, type GalleryPair } from './display';
+import { galleryItems, shownSections, type GalleryItem } from './display';
 import type { WorkingHoursRow } from './opening-hours';
-import { parseTenantConfig, type TenantConfig } from './schema';
+import { parseTenantConfig, type SectionId, type TenantConfig } from './schema';
 
 export interface Tenant {
   id: string;
@@ -71,12 +71,33 @@ export const getStaff = cache(async (tenantId: string): Promise<PublicStaff[]> =
   return data ?? [];
 });
 
-export const getGalleryPairs = cache(async (tenantId: string): Promise<GalleryPair[]> => {
-  const { data, error } = await publicClient().storage.from('gallery').list(tenantId, { limit: 200 });
-  if (error) throw error;
-  return galleryPairs((data ?? []).map((f) => f.name)).map((p) => ({
+export interface GalleryPhotoItem extends GalleryItem {
+  caption: string;
+}
+
+export const getGalleryItems = cache(async (tenantId: string): Promise<GalleryPhotoItem[]> => {
+  const client = publicClient();
+  const [files, captions] = await Promise.all([
+    client.storage.from('gallery').list(tenantId, { limit: 200 }),
+    client.from('gallery_captions').select('key, caption').eq('tenant_id', tenantId),
+  ]);
+  if (files.error) throw files.error;
+  if (captions.error) throw captions.error;
+  const byKey = new Map((captions.data ?? []).map((c: { key: string; caption: string }) => [c.key, c.caption]));
+  return galleryItems((files.data ?? []).map((f) => f.name)).map((p) => ({
     key: p.key,
-    before: `${tenantId}/${p.before}`,
+    before: p.before ? `${tenantId}/${p.before}` : null,
     after: `${tenantId}/${p.after}`,
+    caption: byKey.get(p.key) ?? '',
   }));
+});
+
+export const getShownSections = cache(async (tenant: Tenant): Promise<SectionId[]> => {
+  const { sections, features } = tenant.config;
+  const [photos, services, staff] = await Promise.all([
+    features.gallery && sections.includes('gallery') ? getGalleryItems(tenant.id) : [],
+    sections.includes('services') || sections.includes('priceList') ? getServices(tenant.id) : [],
+    sections.includes('team') ? getStaff(tenant.id) : [],
+  ]);
+  return shownSections(tenant.config, { galleryItems: photos.length, services: services.length, staff: staff.length });
 });

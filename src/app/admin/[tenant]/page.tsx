@@ -33,7 +33,7 @@ export default async function Dashboard({ params }: { params: Promise<{ tenant: 
   if (tenant.config.booking.mode === 'day_capacity') {
     const d = await loadDayDashboard(tenant, now);
     return (
-      <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-6 md:px-8 md:py-10">
+      <div className="flex max-w-5xl flex-col gap-8 px-4 py-6 md:px-10 md:py-10">
         <header>
           <h1 className={pageTitle}>{t('title')}</h1>
           <p className="mt-1 text-muted">{t('today', { date: dates.long(d.today) })}</p>
@@ -96,7 +96,7 @@ export default async function Dashboard({ params }: { params: Promise<{ tenant: 
 
   const s = await loadSlotDashboard(tenant, now);
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-6 md:px-8 md:py-10">
+    <div className="flex max-w-5xl flex-col gap-8 px-4 py-6 md:px-10 md:py-10">
       <header>
         <h1 className={pageTitle}>{t('title')}</h1>
         <p className="mt-1 text-muted">{t('today', { date: dates.long(s.today) })}</p>

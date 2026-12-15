@@ -5,7 +5,9 @@
     "gallery": "Gallery",
     "contact": "Contact",
     "bookSlot": "Book a time",
-    "menu": "Main navigation"
+    "menu": "Main navigation",
+    "closeMenu": "Close menu",
+    "openMenu": "Open menu"
   },
   "booking": {
     "next": "Next",
@@ -104,10 +106,11 @@
     "process": "How we work",
     "services": "Services",
     "priceList": "Prices",
-    "gallery": "Before and after",
+    "gallery": "Our work",
     "team": "Team",
     "reviews": "Reviews",
-    "contact": "Contact"
+    "contact": "Contact",
+    "stats": "In numbers"
   },
   "weekdays": {
     "0": "Sun",
@@ -147,9 +150,8 @@
     "minutes": "{count} min",
     "before": "Before",
     "after": "After",
-    "galleryIntro": "Work from our workshop.",
-    "galleryEmpty": "Photos of our work coming soon.",
-    "beforeAfterAlt": "{label}: job {key}",
+    "galleryIntro": "A few of the jobs we have done.",
+    "beforeAfterAlt": "{label}: job {n}",
     "ctaTitle": "Ready to book?",
     "ctaBody": "Book online in a minute or give us a call.",
     "contactHours": "Opening hours",
@@ -188,7 +190,19 @@
           "body": "No waiting in line."
         }
       ]
-    }
+    },
+    "reviewsIntro": "What our customers say.",
+    "reviewsAll": "All reviews",
+    "workAlt": "Our work {n}",
+    "galleryHint": "Open a job and drag the slider to compare before and after.",
+    "galleryOpen": "Open job",
+    "galleryClose": "Close",
+    "galleryPrev": "Previous job",
+    "galleryNext": "Next job",
+    "galleryCompare": "Before and after: drag to compare",
+    "galleryMore": "Show more",
+    "galleryCounter": "{n} / {total}",
+    "galleryInstagram": "More of our work on Instagram"
   },
   "weekdaysLong": {
     "0": "Sunday",
@@ -264,7 +278,9 @@
       "openMenu": "Open menu",
       "openMenuCount": "Open menu, {count, plural, one {# new item} other {# new items}}",
       "closeMenu": "Close menu",
-      "brand": "Brand"
+      "brand": "Brand",
+      "content": "Page content",
+      "gallery": "Gallery"
     },
     "dashboard": {
       "title": "Overview",
@@ -512,6 +528,110 @@
         "invalid": "Some values are not valid. Check the form and try again.",
         "forbidden": "Only owners can change brand settings.",
         "failed": "Saving failed. Try again."
+      }
+    },
+    "content": {
+      "title": "Page content",
+      "intro": "The texts on your public website. Customers see changes once you save them.",
+      "hero": {
+        "title": "Hero",
+        "intro": "The first thing customers see when they open your page.",
+        "eyebrow": "Label above the headline",
+        "eyebrowHint": "Short, e.g. “Car upholstery”.",
+        "headline": "Headline",
+        "headlineHint": "The part after the last comma (or the last two words) is shown in your main colour.",
+        "subheadline": "Subheadline"
+      },
+      "stats": {
+        "title": "Numbers",
+        "intro": "Up to 4 short facts under the hero, e.g. “12” – “years of experience”. Without numbers the strip is hidden.",
+        "empty": "No numbers yet.",
+        "value": "Number {n}",
+        "label": "Label {n}",
+        "valuePlaceholder": "e.g. 800+",
+        "labelPlaceholder": "e.g. cars reupholstered",
+        "remove": "Remove number {n}",
+        "add": "Add a number",
+        "max": "At most {max} numbers"
+      },
+      "reviews": {
+        "title": "Customer reviews",
+        "intro": "Only real reviews, with the customer’s permission. Without reviews the section is hidden.",
+        "empty": "No reviews yet.",
+        "item": "Review {n}",
+        "quote": "What the customer said",
+        "author": "Name",
+        "authorPlaceholder": "e.g. Amer K.",
+        "detail": "Detail (optional)",
+        "detailPlaceholder": "e.g. Golf 7, seat reupholstery",
+        "remove": "Remove review {n}",
+        "add": "Add a review",
+        "max": "At most {max} reviews",
+        "url": "Link to all reviews (optional)",
+        "urlHint": "E.g. your Google or Facebook reviews page.",
+        "urlInvalid": "Enter the full link starting with https://"
+      },
+      "incomplete": "Fill in or remove empty rows before saving.",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "reset": "Discard",
+      "view": "View page",
+      "saved": "Saved. Your page is updated.",
+      "errors": {
+        "invalid": "Some fields are not valid. Check them and try again.",
+        "forbidden": "Only the owner can change page content.",
+        "failed": "Saving failed. Please try again."
+      }
+    },
+    "gallery": {
+      "title": "Gallery",
+      "intro": "Photos of your work on the public page. The newest photo is also shown in the hero.",
+      "view": "View gallery",
+      "visible": {
+        "title": "Show the gallery on the page",
+        "on": "Customers see the gallery (once it has at least one photo).",
+        "off": "The gallery is hidden. Your photos stay saved."
+      },
+      "add": {
+        "title": "Add work",
+        "intro": "A photo of the finished job, and optionally one from before. Photos are resized and location data is removed.",
+        "after": "Finished job",
+        "afterHint": "Required. JPG, PNG or WebP.",
+        "before": "Before (optional)",
+        "beforeHint": "If added, it is shown as “before and after”.",
+        "choose": "Choose a photo",
+        "clear": "Remove",
+        "submit": "Add to gallery",
+        "resizing": "Preparing photos…",
+        "uploading": "Uploading…",
+        "done": "Added to the gallery.",
+        "full": "The gallery is full ({max} jobs). Delete one to add a new one.",
+        "errorType": "Use a JPG, PNG or WebP photo.",
+        "errorSize": "The photo is larger than 25 MB.",
+        "errorRead": "This photo can't be opened. Try another one.",
+        "errorUpload": "Upload failed. Check your connection and try again.",
+        "caption": "Caption (optional)",
+        "captionHint": "Short, shown under the photo.",
+        "captionPlaceholder": "e.g. Golf 7 – seat reupholstery",
+        "errorCaption": "The photo was added, but the caption was not saved. Add it again on the card below."
+      },
+      "list": {
+        "title": "Your work ({count})",
+        "empty": "No photos yet. Add your first job above.",
+        "inHero": "In hero",
+        "pair": "Before and after",
+        "single": "Photo",
+        "beforeAlt": "Job {n}, before",
+        "afterAlt": "Job {n}",
+        "delete": "Delete job {n}",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "deleteFailed": "Deleting failed. Please try again.",
+        "caption": "Caption",
+        "addCaption": "Add a caption",
+        "editCaption": "Edit caption of job {n}",
+        "saveCaption": "Save",
+        "captionFailed": "The caption was not saved. Please try again."
       }
     }
   },
