@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { barber, carUpholstery } from './presets';
-import { galleryPairs, linkableSections, mapHref, priceLabel, shownSections, splitHeadline, telHref } from './display';
+import { galleryItems, linkableSections, mapHref, priceLabel, shownSections, splitHeadline, telHref } from './display';
 
 describe('splitHeadline', () => {
   it('highlights the part after the last comma', () => {
@@ -26,17 +26,24 @@ describe('priceLabel', () => {
   });
 });
 
-describe('galleryPairs', () => {
-  it('pairs before/after files by name and ignores unmatched files', () => {
-    expect(galleryPairs(['10-after.jpg', '2-before.webp', '2-after.webp', '10-before.JPG', 'solo-before.png', 'notes.txt'])).toEqual([
-      { key: '2', before: '2-before.webp', after: '2-after.webp' },
+describe('galleryItems', () => {
+  it('pairs before/after files by name, newest key first, and ignores unmatched files', () => {
+    expect(galleryItems(['10-after.jpg', '2-before.webp', '2-after.webp', '10-before.JPG', 'solo-before.png', 'notes.txt'])).toEqual([
       { key: '10', before: '10-before.JPG', after: '10-after.jpg' },
+      { key: '2', before: '2-before.webp', after: '2-after.webp' },
+    ]);
+  });
+
+  it('keeps a single work photo without a before photo', () => {
+    expect(galleryItems(['1734000000000-after.jpg', '3-before.jpg', '3-after.jpg'])).toEqual([
+      { key: '1734000000000', before: null, after: '1734000000000-after.jpg' },
+      { key: '3', before: '3-before.jpg', after: '3-after.jpg' },
     ]);
   });
 });
 
 describe('shownSections', () => {
-  const data = { galleryPairs: 2, services: 4, staff: 3 };
+  const data = { galleryItems: 2, services: 4, staff: 3 };
 
   it('keeps sections that have something to show, in config order', () => {
     expect(shownSections(carUpholstery.config, data)).toEqual(['hero', 'process', 'services', 'gallery', 'cta', 'contact']);
@@ -44,7 +51,7 @@ describe('shownSections', () => {
   });
 
   it('hides the gallery without photo pairs or when the feature is off', () => {
-    expect(shownSections(carUpholstery.config, { ...data, galleryPairs: 0 })).not.toContain('gallery');
+    expect(shownSections(carUpholstery.config, { ...data, galleryItems: 0 })).not.toContain('gallery');
     const off = { ...carUpholstery.config, features: { ...carUpholstery.config.features, gallery: false } };
     expect(shownSections(off, data)).not.toContain('gallery');
   });

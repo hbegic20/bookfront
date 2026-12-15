@@ -106,7 +106,7 @@
     "process": "Kako radimo",
     "services": "Usluge",
     "priceList": "Cjenovnik",
-    "gallery": "Prije i poslije",
+    "gallery": "Naši radovi",
     "team": "Tim",
     "reviews": "Utisci",
     "contact": "Kontakt",
@@ -150,8 +150,8 @@
     "minutes": "{count} min",
     "before": "Prije",
     "after": "Poslije",
-    "galleryIntro": "Radovi iz naše radionice.",
-    "beforeAfterAlt": "{label}: rad {key}",
+    "galleryIntro": "Pogledajte neke od naših radova.",
+    "beforeAfterAlt": "{label}: rad {n}",
     "ctaTitle": "Spremni za termin?",
     "ctaBody": "Rezervišite online za minut ili nas nazovite.",
     "contactHours": "Radno vrijeme",
@@ -192,7 +192,8 @@
       ]
     },
     "reviewsIntro": "Šta kažu naši klijenti.",
-    "reviewsAll": "Sve recenzije"
+    "reviewsAll": "Sve recenzije",
+    "workAlt": "Naš rad {n}"
   },
   "weekdaysLong": {
     "0": "nedjelja",
@@ -269,7 +270,8 @@
       "openMenuCount": "Otvori meni, {count, plural, one {# nova stavka} few {# nove stavke} other {# novih stavki}}",
       "closeMenu": "Zatvori meni",
       "brand": "Izgled brenda",
-      "content": "Sadržaj stranice"
+      "content": "Sadržaj stranice",
+      "gallery": "Galerija"
     },
     "dashboard": {
       "title": "Pregled",
@@ -570,6 +572,48 @@
         "invalid": "Neki podaci nisu ispravni. Provjerite polja i pokušajte ponovo.",
         "forbidden": "Samo vlasnik može mijenjati sadržaj stranice.",
         "failed": "Spremanje nije uspjelo. Pokušajte ponovo."
+      }
+    },
+    "gallery": {
+      "title": "Galerija",
+      "intro": "Fotografije vaših radova na javnoj stranici. Najnovija fotografija se prikazuje i na naslovnoj.",
+      "view": "Pogledaj galeriju",
+      "visible": {
+        "title": "Prikaži galeriju na stranici",
+        "on": "Galerija je vidljiva kupcima (kad ima bar jednu fotografiju).",
+        "off": "Galerija je skrivena. Fotografije ostaju sačuvane."
+      },
+      "add": {
+        "title": "Dodaj rad",
+        "intro": "Fotografija gotovog rada, i po želji fotografija prije. Slike se automatski smanje, a podaci o lokaciji se uklone.",
+        "after": "Gotov rad",
+        "afterHint": "Obavezno. JPG, PNG ili WebP.",
+        "before": "Prije (nije obavezno)",
+        "beforeHint": "Ako dodate, prikazuje se kao „prije i poslije“.",
+        "choose": "Izaberi fotografiju",
+        "clear": "Ukloni",
+        "submit": "Dodaj u galeriju",
+        "resizing": "Pripremam fotografije…",
+        "uploading": "Učitavanje…",
+        "done": "Dodano u galeriju.",
+        "full": "Galerija je puna ({max} radova). Obrišite neki rad da dodate novi.",
+        "errorType": "Koristite JPG, PNG ili WebP fotografiju.",
+        "errorSize": "Fotografija je veća od 25 MB.",
+        "errorRead": "Ova fotografija se ne može otvoriti. Pokušajte drugu.",
+        "errorUpload": "Učitavanje nije uspjelo. Provjerite internet i pokušajte ponovo."
+      },
+      "list": {
+        "title": "Vaši radovi ({count})",
+        "empty": "Još nema fotografija. Dodajte prvi rad iznad.",
+        "inHero": "Na naslovnoj",
+        "pair": "Prije i poslije",
+        "single": "Fotografija",
+        "beforeAlt": "Rad {n}, prije",
+        "afterAlt": "Rad {n}",
+        "delete": "Obriši rad {n}",
+        "confirm": "Obriši",
+        "cancel": "Odustani",
+        "deleteFailed": "Brisanje nije uspjelo. Pokušajte ponovo."
       }
     }
   },

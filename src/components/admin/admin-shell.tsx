@@ -54,6 +54,7 @@ export async function AdminShell({
                 ...(isOwner
                   ? [
                       { href: `/admin/${slug}/content`, label: t('content'), icon: 'content' as const, match: 'prefix' as const },
+                      { href: `/admin/${slug}/gallery`, label: t('gallery'), icon: 'gallery' as const, match: 'prefix' as const },
                       { href: `/admin/${slug}/brand`, label: t('brand'), icon: 'brand' as const, match: 'prefix' as const },
                     ]
                   : []),

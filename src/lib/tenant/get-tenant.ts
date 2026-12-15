@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { createSupabaseAnonClient as publicClient } from '../supabase/anon';
-import { galleryPairs, shownSections, type GalleryPair } from './display';
+import { galleryItems, shownSections, type GalleryItem } from './display';
 import type { WorkingHoursRow } from './opening-hours';
 import { parseTenantConfig, type SectionId, type TenantConfig } from './schema';
 
@@ -71,22 +71,22 @@ export const getStaff = cache(async (tenantId: string): Promise<PublicStaff[]> =
   return data ?? [];
 });
 
-export const getGalleryPairs = cache(async (tenantId: string): Promise<GalleryPair[]> => {
+export const getGalleryItems = cache(async (tenantId: string): Promise<GalleryItem[]> => {
   const { data, error } = await publicClient().storage.from('gallery').list(tenantId, { limit: 200 });
   if (error) throw error;
-  return galleryPairs((data ?? []).map((f) => f.name)).map((p) => ({
+  return galleryItems((data ?? []).map((f) => f.name)).map((p) => ({
     key: p.key,
-    before: `${tenantId}/${p.before}`,
+    before: p.before ? `${tenantId}/${p.before}` : null,
     after: `${tenantId}/${p.after}`,
   }));
 });
 
 export const getShownSections = cache(async (tenant: Tenant): Promise<SectionId[]> => {
   const { sections, features } = tenant.config;
-  const [pairs, services, staff] = await Promise.all([
-    features.gallery && sections.includes('gallery') ? getGalleryPairs(tenant.id) : [],
+  const [photos, services, staff] = await Promise.all([
+    features.gallery && sections.includes('gallery') ? getGalleryItems(tenant.id) : [],
     sections.includes('services') || sections.includes('priceList') ? getServices(tenant.id) : [],
     sections.includes('team') ? getStaff(tenant.id) : [],
   ]);
-  return shownSections(tenant.config, { galleryPairs: pairs.length, services: services.length, staff: staff.length });
+  return shownSections(tenant.config, { galleryItems: photos.length, services: services.length, staff: staff.length });
 });

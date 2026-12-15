@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { ButtonLink } from '@/components/ui/button-link';
 import { publicStorageUrl } from '@/lib/supabase/storage-url';
 import { bookLabelKey, splitHeadline, telHref } from '@/lib/tenant/display';
-import { getGalleryPairs, getWorkingHours, type Tenant } from '@/lib/tenant/get-tenant';
+import { getGalleryItems, getWorkingHours, type Tenant } from '@/lib/tenant/get-tenant';
 import { openingHoursGroups } from '@/lib/tenant/opening-hours';
 import { container, type SectionProps } from './types';
 
@@ -15,7 +15,7 @@ export async function Hero({ tenant, basePath }: SectionProps) {
   const locale = config.defaultLocale;
   const [t, pairs] = await Promise.all([
     getTranslations({ locale, namespace: 'home' }),
-    config.features.gallery ? getGalleryPairs(tenant.id) : [],
+    config.features.gallery ? getGalleryItems(tenant.id) : [],
   ]);
   const photo = pairs[0];
 
@@ -46,7 +46,7 @@ export async function Hero({ tenant, basePath }: SectionProps) {
       <div className="relative aspect-[4/3] overflow-hidden rounded-brand bg-ink md:aspect-[5/6]">
         <Image
           src={publicStorageUrl('gallery', photo.after)}
-          alt={t('beforeAfterAlt', { label: t('after'), key: photo.key })}
+          alt={photo.before ? t('beforeAfterAlt', { label: t('after'), n: 1 }) : t('workAlt', { n: 1 })}
           fill
           priority
           sizes="(min-width: 768px) 45vw, 100vw"

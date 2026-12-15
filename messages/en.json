@@ -106,7 +106,7 @@
     "process": "How we work",
     "services": "Services",
     "priceList": "Prices",
-    "gallery": "Before and after",
+    "gallery": "Our work",
     "team": "Team",
     "reviews": "Reviews",
     "contact": "Contact",
@@ -150,8 +150,8 @@
     "minutes": "{count} min",
     "before": "Before",
     "after": "After",
-    "galleryIntro": "Work from our workshop.",
-    "beforeAfterAlt": "{label}: job {key}",
+    "galleryIntro": "A few of the jobs we have done.",
+    "beforeAfterAlt": "{label}: job {n}",
     "ctaTitle": "Ready to book?",
     "ctaBody": "Book online in a minute or give us a call.",
     "contactHours": "Opening hours",
@@ -192,7 +192,8 @@
       ]
     },
     "reviewsIntro": "What our customers say.",
-    "reviewsAll": "All reviews"
+    "reviewsAll": "All reviews",
+    "workAlt": "Our work {n}"
   },
   "weekdaysLong": {
     "0": "Sunday",
@@ -269,7 +270,8 @@
       "openMenuCount": "Open menu, {count, plural, one {# new item} other {# new items}}",
       "closeMenu": "Close menu",
       "brand": "Brand",
-      "content": "Page content"
+      "content": "Page content",
+      "gallery": "Gallery"
     },
     "dashboard": {
       "title": "Overview",
@@ -570,6 +572,48 @@
         "invalid": "Some fields are not valid. Check them and try again.",
         "forbidden": "Only the owner can change page content.",
         "failed": "Saving failed. Please try again."
+      }
+    },
+    "gallery": {
+      "title": "Gallery",
+      "intro": "Photos of your work on the public page. The newest photo is also shown in the hero.",
+      "view": "View gallery",
+      "visible": {
+        "title": "Show the gallery on the page",
+        "on": "Customers see the gallery (once it has at least one photo).",
+        "off": "The gallery is hidden. Your photos stay saved."
+      },
+      "add": {
+        "title": "Add work",
+        "intro": "A photo of the finished job, and optionally one from before. Photos are resized and location data is removed.",
+        "after": "Finished job",
+        "afterHint": "Required. JPG, PNG or WebP.",
+        "before": "Before (optional)",
+        "beforeHint": "If added, it is shown as “before and after”.",
+        "choose": "Choose a photo",
+        "clear": "Remove",
+        "submit": "Add to gallery",
+        "resizing": "Preparing photos…",
+        "uploading": "Uploading…",
+        "done": "Added to the gallery.",
+        "full": "The gallery is full ({max} jobs). Delete one to add a new one.",
+        "errorType": "Use a JPG, PNG or WebP photo.",
+        "errorSize": "The photo is larger than 25 MB.",
+        "errorRead": "This photo can't be opened. Try another one.",
+        "errorUpload": "Upload failed. Check your connection and try again."
+      },
+      "list": {
+        "title": "Your work ({count})",
+        "empty": "No photos yet. Add your first job above.",
+        "inHero": "In hero",
+        "pair": "Before and after",
+        "single": "Photo",
+        "beforeAlt": "Job {n}, before",
+        "afterAlt": "Job {n}",
+        "delete": "Delete job {n}",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "deleteFailed": "Deleting failed. Please try again."
       }
     }
   },

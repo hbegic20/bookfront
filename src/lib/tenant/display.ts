@@ -4,14 +4,14 @@ import type { SectionId, TenantConfig } from './schema';
 const LINKABLE: SectionId[] = ['process', 'services', 'priceList', 'gallery', 'team', 'reviews', 'contact'];
 
 export interface SectionData {
-  galleryPairs: number;
+  galleryItems: number;
   services: number;
   staff: number;
 }
 
 export function shownSections(config: Pick<TenantConfig, 'sections' | 'features' | 'content'>, data: SectionData): SectionId[] {
   const hasContent: Partial<Record<SectionId, boolean>> = {
-    gallery: config.features.gallery && data.galleryPairs > 0,
+    gallery: config.features.gallery && data.galleryItems > 0,
     services: data.services > 0,
     priceList: data.services > 0,
     team: data.staff > 0,
@@ -59,13 +59,13 @@ export function formatPrice(value: number, currency: string, locale: string): st
   return p.kind === 'exact' ? p.price : '';
 }
 
-export interface GalleryPair {
+export interface GalleryItem {
   key: string;
-  before: string;
+  before: string | null;
   after: string;
 }
 
-export function galleryPairs(fileNames: string[]): GalleryPair[] {
+export function galleryItems(fileNames: string[]): GalleryItem[] {
   const byKey = new Map<string, { before?: string; after?: string }>();
   for (const name of fileNames) {
     const m = /^(.+)-(before|after)\.(jpe?g|png|webp)$/i.exec(name);
@@ -76,9 +76,9 @@ export function galleryPairs(fileNames: string[]): GalleryPair[] {
     byKey.set(key, entry);
   }
   return [...byKey.entries()]
-    .filter((e): e is [string, { before: string; after: string }] => Boolean(e[1].before && e[1].after))
-    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-    .map(([key, { before, after }]) => ({ key, before, after }));
+    .filter((e): e is [string, { before?: string; after: string }] => Boolean(e[1].after))
+    .sort(([a], [b]) => b.localeCompare(a, undefined, { numeric: true }))
+    .map(([key, { before, after }]) => ({ key, before: before ?? null, after }));
 }
 
 export function bookLabelKey(mode: TenantConfig['booking']['mode']): 'book' | 'bookSlot' {

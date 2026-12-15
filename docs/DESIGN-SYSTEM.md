@@ -66,9 +66,10 @@ No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
 - **Contact:** `bg-surface` cards with a `bg-primary` icon tile (address, phone + Viber/WhatsApp, hours).
 - **Motion:** cards use `.reveal` (fade/slide in on scroll via `animation-timeline: view()`), only with
   `prefers-reduced-motion: no-preference` and browser support; otherwise content is simply shown.
-- **Gallery "Prije i poslije":** `bg-ink` section, before/after tiles, text `text-on-ink`, headings white.
-  Photos come from the `gallery` bucket as `<tenant_id>/<key>-before.jpg` + `<tenant_id>/<key>-after.jpg`
-  (jpg, png or webp), sorted by key. The first pair's "after" photo also fills the hero frame.
+- **Gallery "Naši radovi":** `bg-ink` section, 4:3 tiles (before/after halves, or one full photo), text `text-on-ink`, headings white.
+  Photos come from the `gallery` bucket as `<tenant_id>/<key>-after.jpg` + optional `<tenant_id>/<key>-before.jpg`
+  (jpg, png or webp), newest key first. The newest "after" photo also fills the hero frame.
+  Owners upload in admin → Galerija (resized to 2000 px JPEG in the browser, EXIF/GPS removed).
   Without photos the section is hidden (and dropped from the nav).
 - **Reviews "Utisci" (`reviews`):** `bg-surface` band, white quote cards from `content.reviews`
   (`quote`, `author`, `detail`), optional "Sve recenzije" link from `content.reviewsUrl`. Only real reviews.
@@ -103,6 +104,8 @@ No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
   businesses only); "Dolazi danas" is shown for pending/confirmed jobs starting today. Other statuses use the grey tone.
 - "Sadržaj stranice" (owners only, `/admin/<slug>/content`): hero texts, up to 4 stats, up to 6 reviews + reviews link.
   Saving `stats`/`reviews` content also adds the section to `config.sections` if it is missing (`applyContent`).
+- "Galerija" (owners only, `/admin/<slug>/gallery`): show/hide switch (`features.gallery` + section), upload work photo
+  with optional before photo, delete with a confirm step. Max 60 jobs.
 - Month grid: past days `bg-surface text-muted` with grey bars and no "N slobodna" label.
 - Calendar: one panel per working day with the count ("2/4", "4/4 · puno"); multi-day jobs appear on every day they
   occupy with "dan 2/3". Status changes on the booking page are plain form buttons (work without JavaScript).
