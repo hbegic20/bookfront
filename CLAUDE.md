@@ -68,7 +68,7 @@ npm run test:e2e     # playwright
 npx supabase start   # local Supabase (Docker)
 npx supabase db reset  # re-run migrations + seed.sql locally
 npx supabase gen types typescript --local > src/lib/supabase/database.types.ts
-npm run member:add -- <email> <slug> [owner|staff]   # give someone admin access
+npm run member:add -- <email|phone> <slug> [owner|staff] [--password <pw>]   # give someone admin access
 ```
 
 ## Layout

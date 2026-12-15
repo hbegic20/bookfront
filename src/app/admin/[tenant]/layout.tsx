@@ -42,7 +42,7 @@ export default async function AdminLayout({ children, params }: Props & { childr
         <AdminShell
           slug={slug}
           config={tenant.config}
-          userEmail={user.email ?? ''}
+          userLabel={user.email || (user.phone ? `+${user.phone}` : '')}
           newQuotes={newQuotes}
           pendingRequests={pendingRequests}
           isOwner={role === 'owner'}
