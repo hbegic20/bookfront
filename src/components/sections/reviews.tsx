@@ -32,7 +32,7 @@ export async function Reviews({ tenant }: SectionProps) {
         </div>
         <ul className="mt-10 grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
           {reviews.map((r) => (
-            <li key={`${r.author}-${r.quote.slice(0, 24)}`}>
+            <li key={`${r.author}-${r.quote.slice(0, 24)}`} className="reveal">
               <figure className="flex h-full flex-col rounded-brand border border-border bg-bg p-7">
                 <Quote aria-hidden="true" size={28} className="text-primary" />
                 <blockquote className="mt-4 flex-1 text-lg leading-relaxed">{r.quote}</blockquote>

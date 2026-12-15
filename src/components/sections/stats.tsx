@@ -13,7 +13,7 @@ export async function Stats({ tenant }: SectionProps) {
       </h2>
       <dl className={`${container} grid grid-cols-2 gap-y-10 py-12 md:flex md:justify-between md:py-14`}>
         {stats.map((s) => (
-          <div key={s.label} className="flex flex-col-reverse gap-1 px-2 md:flex-1 md:border-l md:border-border md:px-8 md:first:border-l-0 md:first:pl-0">
+          <div key={s.label} className="reveal flex flex-col-reverse gap-1 px-2 md:flex-1 md:border-l md:border-border md:px-8 md:first:border-l-0 md:first:pl-0">
             <dt className="text-[15px] text-muted">{s.label}</dt>
             <dd className="font-heading text-[40px] leading-none font-bold tracking-tight text-primary md:text-[52px]">{s.value}</dd>
           </div>
