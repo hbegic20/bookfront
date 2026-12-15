@@ -71,13 +71,24 @@ export const getStaff = cache(async (tenantId: string): Promise<PublicStaff[]> =
   return data ?? [];
 });
 
-export const getGalleryItems = cache(async (tenantId: string): Promise<GalleryItem[]> => {
-  const { data, error } = await publicClient().storage.from('gallery').list(tenantId, { limit: 200 });
-  if (error) throw error;
-  return galleryItems((data ?? []).map((f) => f.name)).map((p) => ({
+export interface GalleryPhotoItem extends GalleryItem {
+  caption: string;
+}
+
+export const getGalleryItems = cache(async (tenantId: string): Promise<GalleryPhotoItem[]> => {
+  const client = publicClient();
+  const [files, captions] = await Promise.all([
+    client.storage.from('gallery').list(tenantId, { limit: 200 }),
+    client.from('gallery_captions').select('key, caption').eq('tenant_id', tenantId),
+  ]);
+  if (files.error) throw files.error;
+  if (captions.error) throw captions.error;
+  const byKey = new Map((captions.data ?? []).map((c: { key: string; caption: string }) => [c.key, c.caption]));
+  return galleryItems((files.data ?? []).map((f) => f.name)).map((p) => ({
     key: p.key,
     before: p.before ? `${tenantId}/${p.before}` : null,
     after: `${tenantId}/${p.after}`,
+    caption: byKey.get(p.key) ?? '',
   }));
 });
 

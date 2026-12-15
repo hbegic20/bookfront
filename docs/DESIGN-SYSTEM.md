@@ -71,6 +71,8 @@ No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
   Before/after tiles cross-fade to the before photo on hover. A tile opens a full-screen `<dialog>` viewer
   (prev/next, arrow keys, swipe, counter); before/after jobs get a drag-to-compare slider (a real range input).
   Viewer images skip the Next image optimizer (uploads are already 2000 px JPEGs).
+  Optional captions (`gallery_captions`, max 120 chars, owners write) sit on the tile over a strong `ink` gradient and
+  under the photo in the viewer; they also become the photo's alt text.
   Photos come from the `gallery` bucket as `<tenant_id>/<key>-after.jpg` + optional `<tenant_id>/<key>-before.jpg`
   (jpg, png or webp), newest key first. The newest "after" photo also fills the hero frame.
   Owners upload in admin → Galerija (resized to 2000 px JPEG in the browser, EXIF/GPS removed).
@@ -109,7 +111,7 @@ No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
 - "Sadržaj stranice" (owners only, `/admin/<slug>/content`): hero texts, up to 4 stats, up to 6 reviews + reviews link.
   Saving `stats`/`reviews` content also adds the section to `config.sections` if it is missing (`applyContent`).
 - "Galerija" (owners only, `/admin/<slug>/gallery`): show/hide switch (`features.gallery` + section), upload work photo
-  with optional before photo, delete with a confirm step. Max 60 jobs.
+  with optional before photo and caption, edit captions inline, delete with a confirm step. Max 60 jobs.
 - Month grid: past days `bg-surface text-muted` with grey bars and no "N slobodna" label.
 - Calendar: one panel per working day with the count ("2/4", "4/4 · puno"); multi-day jobs appear on every day they
   occupy with "dan 2/3". Status changes on the booking page are plain form buttons (work without JavaScript).

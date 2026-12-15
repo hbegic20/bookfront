@@ -16,8 +16,19 @@ export async function Gallery({ tenant }: SectionProps) {
     key: item.key,
     after: publicStorageUrl('gallery', item.after),
     before: item.before ? publicStorageUrl('gallery', item.before) : null,
-    alt: item.before ? t('beforeAfterAlt', { label: t('after'), n: i + 1 }) : t('workAlt', { n: i + 1 }),
-    beforeAlt: item.before ? t('beforeAfterAlt', { label: t('before'), n: i + 1 }) : null,
+    caption: item.caption,
+    alt: item.caption
+      ? item.before
+        ? `${item.caption} (${t('after')})`
+        : item.caption
+      : item.before
+        ? t('beforeAfterAlt', { label: t('after'), n: i + 1 })
+        : t('workAlt', { n: i + 1 }),
+    beforeAlt: item.before
+      ? item.caption
+        ? `${item.caption} (${t('before')})`
+        : t('beforeAfterAlt', { label: t('before'), n: i + 1 })
+      : null,
   }));
 
   return (

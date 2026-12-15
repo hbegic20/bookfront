@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { barber, carUpholstery } from '../tenant/presets';
-import { applyGalleryVisibility, checkPhotoFile, fitWithin, galleryFileKey, galleryPath, isGalleryKey, withGallerySection } from './gallery';
+import { applyGalleryVisibility, captionSchema, checkPhotoFile, fitWithin, galleryFileKey, galleryPath, isGalleryKey, withGallerySection } from './gallery';
 
 const TENANT = '11111111-1111-4111-8111-111111111111';
 const raw = (config: typeof barber.config) => ({
@@ -34,6 +34,14 @@ describe('photo files', () => {
     expect(galleryFileKey('a-after.jpg')).toBe('a');
     expect(galleryFileKey('a-b-before.webp')).toBe('a-b');
     expect(galleryFileKey('notes.txt')).toBeNull();
+  });
+});
+
+describe('captions', () => {
+  it('trims captions and allows up to 120 characters', () => {
+    expect(captionSchema.parse('  Golf 7 – presvlačenje sjedišta  ')).toBe('Golf 7 – presvlačenje sjedišta');
+    expect(captionSchema.parse('')).toBe('');
+    expect(captionSchema.safeParse('x'.repeat(121)).success).toBe(false);
   });
 });
 

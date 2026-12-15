@@ -608,7 +608,11 @@
         "errorType": "Koristite JPG, PNG ili WebP fotografiju.",
         "errorSize": "Fotografija je veća od 25 MB.",
         "errorRead": "Ova fotografija se ne može otvoriti. Pokušajte drugu.",
-        "errorUpload": "Učitavanje nije uspjelo. Provjerite internet i pokušajte ponovo."
+        "errorUpload": "Učitavanje nije uspjelo. Provjerite internet i pokušajte ponovo.",
+        "caption": "Opis (nije obavezno)",
+        "captionHint": "Kratko, prikazuje se ispod fotografije.",
+        "captionPlaceholder": "npr. Golf 7 – presvlačenje sjedišta",
+        "errorCaption": "Fotografija je dodana, ali opis nije sačuvan. Dodajte ga ponovo na kartici ispod."
       },
       "list": {
         "title": "Vaši radovi ({count})",
@@ -621,7 +625,12 @@
         "delete": "Obriši rad {n}",
         "confirm": "Obriši",
         "cancel": "Odustani",
-        "deleteFailed": "Brisanje nije uspjelo. Pokušajte ponovo."
+        "deleteFailed": "Brisanje nije uspjelo. Pokušajte ponovo.",
+        "caption": "Opis",
+        "addCaption": "Dodaj opis",
+        "editCaption": "Uredi opis rada {n}",
+        "saveCaption": "Sačuvaj",
+        "captionFailed": "Opis nije sačuvan. Pokušajte ponovo."
       }
     }
   },

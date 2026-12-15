@@ -1,9 +1,13 @@
+import { z } from 'zod';
 import { tenantConfigSchema, type SectionId } from '../tenant/schema';
 
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const PHOTO_MAX_INPUT_BYTES = 25 * 1024 * 1024;
 export const PHOTO_MAX_SIDE = 2000;
 export const GALLERY_MAX_ITEMS = 60;
+export const CAPTION_MAX = 120;
+
+export const captionSchema = z.string().trim().max(CAPTION_MAX);
 
 export type PhotoCheck = 'ok' | 'type' | 'size';
 

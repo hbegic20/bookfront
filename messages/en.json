@@ -608,7 +608,11 @@
         "errorType": "Use a JPG, PNG or WebP photo.",
         "errorSize": "The photo is larger than 25 MB.",
         "errorRead": "This photo can't be opened. Try another one.",
-        "errorUpload": "Upload failed. Check your connection and try again."
+        "errorUpload": "Upload failed. Check your connection and try again.",
+        "caption": "Caption (optional)",
+        "captionHint": "Short, shown under the photo.",
+        "captionPlaceholder": "e.g. Golf 7 – seat reupholstery",
+        "errorCaption": "The photo was added, but the caption was not saved. Add it again on the card below."
       },
       "list": {
         "title": "Your work ({count})",
@@ -621,7 +625,12 @@
         "delete": "Delete job {n}",
         "confirm": "Delete",
         "cancel": "Cancel",
-        "deleteFailed": "Deleting failed. Please try again."
+        "deleteFailed": "Deleting failed. Please try again.",
+        "caption": "Caption",
+        "addCaption": "Add a caption",
+        "editCaption": "Edit caption of job {n}",
+        "saveCaption": "Save",
+        "captionFailed": "The caption was not saved. Please try again."
       }
     }
   },

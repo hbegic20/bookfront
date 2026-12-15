@@ -8,6 +8,7 @@ export interface GalleryPhoto {
   key: string;
   after: string;
   before: string | null;
+  caption: string;
   alt: string;
   beforeAlt: string | null;
 }
@@ -48,7 +49,7 @@ export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels
             <button
               type="button"
               onClick={() => setOpen(i)}
-              aria-label={`${labels.open} ${i + 1}`}
+              aria-label={photo.caption ? `${labels.open}: ${photo.caption}` : `${labels.open} ${i + 1}`}
               className="group relative block size-full overflow-hidden rounded-brand bg-bg/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg"
             >
               <Image
@@ -67,11 +68,21 @@ export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels
                   className="object-cover opacity-0 transition duration-500 group-hover:opacity-100 motion-safe:group-hover:scale-105"
                 />
               ) : null}
-              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-80" />
+              <span
+                aria-hidden="true"
+                className={`absolute inset-0 bg-gradient-to-t to-transparent ${
+                  photo.caption ? 'from-ink/95 via-ink/25 via-40%' : 'from-ink/70 via-transparent opacity-80'
+                }`}
+              />
               {photo.before ? (
                 <span aria-hidden="true" className="absolute top-3 left-3 flex gap-1">
                   <span className={`${chip} bg-ink text-bg transition-opacity group-hover:opacity-100 md:opacity-60`}>{labels.before}</span>
                   <span className={`${chip} bg-primary text-primary-fg transition-opacity group-hover:opacity-60`}>{labels.after}</span>
+                </span>
+              ) : null}
+              {photo.caption ? (
+                <span className="absolute right-16 bottom-3 left-3 text-left text-[15px] leading-snug font-semibold text-bg [text-shadow:0_1px_8px_rgb(0_0_0/0.5)] line-clamp-2">
+                  {photo.caption}
                 </span>
               ) : null}
               <span
@@ -183,6 +194,7 @@ function Lightbox({
         <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
           <p className="text-sm font-semibold tabular-nums text-on-ink" aria-live="polite">
             {labels.counter.replace('{n}', String(index + 1)).replace('{total}', String(photos.length))}
+            {photo.caption ? <span className="sr-only">{`, ${photo.caption}`}</span> : null}
           </p>
           <button type="button" onClick={onClose} aria-label={labels.close} className={`${navButton} inline-flex`}>
             <X aria-hidden="true" size={22} />
@@ -215,6 +227,9 @@ function Lightbox({
             <ChevronRight aria-hidden="true" size={24} />
           </button>
         </div>
+        {photo.caption ? (
+          <p className="px-6 pb-4 text-center text-lg font-semibold text-bg md:pb-6">{photo.caption}</p>
+        ) : null}
         <div className="flex justify-center gap-6 pb-6 md:hidden">
           <button type="button" onClick={() => onIndex(index - 1)} disabled={!hasPrev} aria-label={labels.prev} className={`${navButton} inline-flex`}>
             <ChevronLeft aria-hidden="true" size={24} />
