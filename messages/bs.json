@@ -268,7 +268,8 @@
       "openMenu": "Otvori meni",
       "openMenuCount": "Otvori meni, {count, plural, one {# nova stavka} few {# nove stavke} other {# novih stavki}}",
       "closeMenu": "Zatvori meni",
-      "brand": "Izgled brenda"
+      "brand": "Izgled brenda",
+      "content": "Sadržaj stranice"
     },
     "dashboard": {
       "title": "Pregled",
@@ -515,6 +516,59 @@
       "errors": {
         "invalid": "Neke vrijednosti nisu ispravne. Provjerite formu i pokušajte ponovo.",
         "forbidden": "Samo vlasnici mogu mijenjati izgled brenda.",
+        "failed": "Spremanje nije uspjelo. Pokušajte ponovo."
+      }
+    },
+    "content": {
+      "title": "Sadržaj stranice",
+      "intro": "Tekstovi na vašoj javnoj stranici. Promjene kupci vide nakon što ih sačuvate.",
+      "hero": {
+        "title": "Naslovna",
+        "intro": "Prvo što kupac vidi kad otvori stranicu.",
+        "eyebrow": "Oznaka iznad naslova",
+        "eyebrowHint": "Kratko, npr. „Auto tapetarija“.",
+        "headline": "Glavni naslov",
+        "headlineHint": "Dio iza zadnjeg zareza (ili zadnje dvije riječi) prikazuje se u glavnoj boji.",
+        "subheadline": "Podnaslov"
+      },
+      "stats": {
+        "title": "Brojke",
+        "intro": "Do 4 kratke činjenice ispod naslovne, npr. „12“ – „godina iskustva“. Bez brojki se traka ne prikazuje.",
+        "empty": "Još nema brojki.",
+        "value": "Brojka {n}",
+        "label": "Opis {n}",
+        "valuePlaceholder": "npr. 800+",
+        "labelPlaceholder": "npr. presvučenih auta",
+        "remove": "Ukloni brojku {n}",
+        "add": "Dodaj brojku",
+        "max": "Najviše {max} brojke"
+      },
+      "reviews": {
+        "title": "Utisci kupaca",
+        "intro": "Samo stvarni utisci, uz dozvolu kupca. Bez utisaka se sekcija ne prikazuje.",
+        "empty": "Još nema utisaka.",
+        "item": "Utisak {n}",
+        "quote": "Šta je kupac rekao",
+        "author": "Ime",
+        "authorPlaceholder": "npr. Amer K.",
+        "detail": "Detalj (nije obavezno)",
+        "detailPlaceholder": "npr. Golf 7, presvlačenje sjedišta",
+        "remove": "Ukloni utisak {n}",
+        "add": "Dodaj utisak",
+        "max": "Najviše {max} utisaka",
+        "url": "Link na sve recenzije (nije obavezno)",
+        "urlHint": "Npr. vaš Google ili Facebook profil s recenzijama.",
+        "urlInvalid": "Upišite cijeli link koji počinje s https://"
+      },
+      "incomplete": "Popunite ili uklonite prazne redove prije spremanja.",
+      "save": "Sačuvaj promjene",
+      "saving": "Spremanje…",
+      "reset": "Poništi",
+      "view": "Pogledaj stranicu",
+      "saved": "Sačuvano. Stranica je ažurirana.",
+      "errors": {
+        "invalid": "Neki podaci nisu ispravni. Provjerite polja i pokušajte ponovo.",
+        "forbidden": "Samo vlasnik može mijenjati sadržaj stranice.",
         "failed": "Spremanje nije uspjelo. Pokušajte ponovo."
       }
     }

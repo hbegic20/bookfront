@@ -101,6 +101,8 @@ No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
   title (Zauzeto / Puno / Slobodno). A full day is labelled "4/4 · puno": never colour alone.
 - Status labels: see fixed tokens above. "Čeka materijal" is the `waiting_material` booking status (day-capacity
   businesses only); "Dolazi danas" is shown for pending/confirmed jobs starting today. Other statuses use the grey tone.
+- "Sadržaj stranice" (owners only, `/admin/<slug>/content`): hero texts, up to 4 stats, up to 6 reviews + reviews link.
+  Saving `stats`/`reviews` content also adds the section to `config.sections` if it is missing (`applyContent`).
 - Month grid: past days `bg-surface text-muted` with grey bars and no "N slobodna" label.
 - Calendar: one panel per working day with the count ("2/4", "4/4 · puno"); multi-day jobs appear on every day they
   occupy with "dan 2/3". Status changes on the booking page are plain form buttons (work without JavaScript).

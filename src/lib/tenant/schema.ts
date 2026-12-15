@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a 6-digit hex colour like #2563EB');
 const weekday = z.number().int().min(0).max(6);
+export const webUrl = z.string().url().regex(/^https?:\/\//i, 'Use an http(s) link');
 
 export const sectionIds = [
   'hero',
@@ -56,6 +57,28 @@ const timeSlotsBooking = z.object({
 export const bookingSchema = z.discriminatedUnion('mode', [dayCapacityBooking, timeSlotsBooking]);
 export type BookingConfig = z.infer<typeof bookingSchema>;
 
+export const pageContentSchema = z.object({
+  eyebrow: z.string().default(''),
+  headline: z.string().default(''),
+  subheadline: z.string().default(''),
+  stats: z
+    .array(z.object({ value: z.string().min(1).max(12), label: z.string().min(1).max(48) }))
+    .max(4)
+    .default([]),
+  reviews: z
+    .array(
+      z.object({
+        quote: z.string().min(1).max(400),
+        author: z.string().min(1).max(60),
+        detail: z.string().max(60).default(''),
+      }),
+    )
+    .max(6)
+    .default([]),
+  reviewsUrl: webUrl.or(z.literal('')).default(''),
+});
+export type PageContent = z.infer<typeof pageContentSchema>;
+
 export const tenantConfigSchema = z.object({
   name: z.string().min(1).max(80),
   preset: z.enum(['car-upholstery', 'barber', 'salon', 'car-wash', 'custom']),
@@ -79,28 +102,7 @@ export const tenantConfigSchema = z.object({
     gallery: z.boolean().default(true),
   }),
   sections: z.array(z.enum(sectionIds)).min(1),
-  content: z
-    .object({
-      eyebrow: z.string().default(''),
-      headline: z.string().default(''),
-      subheadline: z.string().default(''),
-      stats: z
-        .array(z.object({ value: z.string().min(1).max(12), label: z.string().min(1).max(48) }))
-        .max(4)
-        .default([]),
-      reviews: z
-        .array(
-          z.object({
-            quote: z.string().min(1).max(400),
-            author: z.string().min(1).max(60),
-            detail: z.string().max(60).default(''),
-          }),
-        )
-        .max(6)
-        .default([]),
-      reviewsUrl: z.string().url().or(z.literal('')).default(''),
-    })
-    .default({ eyebrow: '', headline: '', subheadline: '', stats: [], reviews: [], reviewsUrl: '' }),
+  content: pageContentSchema.default({ eyebrow: '', headline: '', subheadline: '', stats: [], reviews: [], reviewsUrl: '' }),
   contact: z.object({
     phone: z.string().default(''),
     email: z.string().email().or(z.literal('')).default(''),

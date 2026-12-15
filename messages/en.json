@@ -268,7 +268,8 @@
       "openMenu": "Open menu",
       "openMenuCount": "Open menu, {count, plural, one {# new item} other {# new items}}",
       "closeMenu": "Close menu",
-      "brand": "Brand"
+      "brand": "Brand",
+      "content": "Page content"
     },
     "dashboard": {
       "title": "Overview",
@@ -516,6 +517,59 @@
         "invalid": "Some values are not valid. Check the form and try again.",
         "forbidden": "Only owners can change brand settings.",
         "failed": "Saving failed. Try again."
+      }
+    },
+    "content": {
+      "title": "Page content",
+      "intro": "The texts on your public website. Customers see changes once you save them.",
+      "hero": {
+        "title": "Hero",
+        "intro": "The first thing customers see when they open your page.",
+        "eyebrow": "Label above the headline",
+        "eyebrowHint": "Short, e.g. “Car upholstery”.",
+        "headline": "Headline",
+        "headlineHint": "The part after the last comma (or the last two words) is shown in your main colour.",
+        "subheadline": "Subheadline"
+      },
+      "stats": {
+        "title": "Numbers",
+        "intro": "Up to 4 short facts under the hero, e.g. “12” – “years of experience”. Without numbers the strip is hidden.",
+        "empty": "No numbers yet.",
+        "value": "Number {n}",
+        "label": "Label {n}",
+        "valuePlaceholder": "e.g. 800+",
+        "labelPlaceholder": "e.g. cars reupholstered",
+        "remove": "Remove number {n}",
+        "add": "Add a number",
+        "max": "At most {max} numbers"
+      },
+      "reviews": {
+        "title": "Customer reviews",
+        "intro": "Only real reviews, with the customer’s permission. Without reviews the section is hidden.",
+        "empty": "No reviews yet.",
+        "item": "Review {n}",
+        "quote": "What the customer said",
+        "author": "Name",
+        "authorPlaceholder": "e.g. Amer K.",
+        "detail": "Detail (optional)",
+        "detailPlaceholder": "e.g. Golf 7, seat reupholstery",
+        "remove": "Remove review {n}",
+        "add": "Add a review",
+        "max": "At most {max} reviews",
+        "url": "Link to all reviews (optional)",
+        "urlHint": "E.g. your Google or Facebook reviews page.",
+        "urlInvalid": "Enter the full link starting with https://"
+      },
+      "incomplete": "Fill in or remove empty rows before saving.",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "reset": "Discard",
+      "view": "View page",
+      "saved": "Saved. Your page is updated.",
+      "errors": {
+        "invalid": "Some fields are not valid. Check them and try again.",
+        "forbidden": "Only the owner can change page content.",
+        "failed": "Saving failed. Please try again."
       }
     }
   },

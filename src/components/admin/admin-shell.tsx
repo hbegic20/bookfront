@@ -51,7 +51,12 @@ export async function AdminShell({
                 ...(newQuotes === null
                   ? []
                   : [{ href: `/admin/${slug}/quotes`, label: t('quotes'), icon: 'quotes' as const, match: 'prefix' as const, badge: newQuotes }]),
-                ...(isOwner ? [{ href: `/admin/${slug}/brand`, label: t('brand'), icon: 'brand' as const, match: 'prefix' as const }] : []),
+                ...(isOwner
+                  ? [
+                      { href: `/admin/${slug}/content`, label: t('content'), icon: 'content' as const, match: 'prefix' as const },
+                      { href: `/admin/${slug}/brand`, label: t('brand'), icon: 'brand' as const, match: 'prefix' as const },
+                    ]
+                  : []),
               ]}
               publicHref={`/${slug}`}
               publicLabel={t('publicSite')}
