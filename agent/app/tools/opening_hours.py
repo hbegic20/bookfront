@@ -1,5 +1,6 @@
-from datetime import date, timedelta
-from typing import TypedDict
+from datetime import date, datetime, timedelta
+from typing import TypedDict, cast
+from zoneinfo import ZoneInfo
 
 from supabase import Client
 
@@ -12,6 +13,7 @@ class HoursRow(TypedDict):
     opens: str
     closes: str
     staff_id: str | None
+
 
 class ClosureRow(TypedDict):
     date_from: str
@@ -37,18 +39,25 @@ def weekly_hours(rows: list[HoursRow]) -> dict[str, list[str]]:
     return week
 
 
-def get_opening_hours(client: Client, tenant_slug: str) -> dict[str, list[str]]:
+def get_opening_hours(client: Client, tenant_slug: str) -> dict[str, object]:
     tenant = client.table("tenants").select("id").eq("slug", tenant_slug).eq("is_active", True).maybe_single().execute()
     if tenant is None or tenant.data is None:
         raise ValueError(f"Unknown tenant: {tenant_slug}")
+    tenant_id = cast(dict[str, str], tenant.data)["id"]
 
-    rows = (
-        client.table("working_hours")
-        .select("weekday, opens, closes, staff_id")
-        .eq("tenant_id", tenant.data["id"])
-        .execute()
+    rows = client.table("working_hours").select("weekday, opens, closes, staff_id").eq("tenant_id", tenant_id).execute()
+
+    closure_rows = (
+        client.table("closures").select("date_from, date_to, reason, staff_id").eq("tenant_id", tenant_id).execute()
     )
-    return weekly_hours(rows.data)
+
+    today = datetime.now(ZoneInfo("Europe/Sarajevo")).date()
+
+    return {
+        "weekly_hours": weekly_hours(cast(list[HoursRow], rows.data)),
+        "upcoming_closures": upcoming_closures(cast(list[ClosureRow], closure_rows.data), today),
+    }
+
 
 def upcoming_closures(rows: list[ClosureRow], today: date, days: int = 30) -> list[dict[str, str]]:
     upcoming: list[dict[str, str]] = []
