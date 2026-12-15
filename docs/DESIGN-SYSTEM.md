@@ -53,13 +53,19 @@ No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
 ## Public site
 
 - **Header:** white (`bg-bg`), logo mark in primary, nav links `text-fg`, "Rezerviši termin" button `bg-primary text-primary-fg`.
+  Below `md` the links move into a menu button (`MobileMenu`) and the name is screen-reader only below `sm`.
 - **Hero:** label chip above the headline (`bg-primary text-primary-fg`, from `content.eyebrow`); the last words
   of the headline in `text-primary`; photo frame `bg-ink`. Without a gallery photo the hero is text-only and centered
   on `bg-surface` (dot grid + soft `bg-primary/15` glow) with a facts row: city, first opening-hours group, phone.
 - **Stats (`stats`):** strip under the hero, up to 4 items from `content.stats` (`value` big in `text-primary`, `label` muted).
-- **Kako radimo (process):** full-width band `bg-primary`, white text; numbered circles cycle white (`bg-bg`),
-  `bg-surface`, `bg-ink` (with matching text colour).
-- **Services:** white cards, `border-border`, duration chip, price bold.
+- **Kako radimo (process):** full-width band `bg-primary`, white text; numbered circles all `bg-bg text-primary`,
+  one row on `lg` joined by a dashed line.
+- **Services:** white cards, `border-border`, duration chip, price bold ("Cijena na upit" small and muted), hover lift.
+- **Price list:** rows on the left, `bg-surface` side card with opening hours + booking button on `lg`.
+- **Team:** photo cards when any staff member has a photo, otherwise compact cards with a round `bg-primary` monogram.
+- **Contact:** `bg-surface` cards with a `bg-primary` icon tile (address, phone + Viber/WhatsApp, hours).
+- **Motion:** cards use `.reveal` (fade/slide in on scroll via `animation-timeline: view()`), only with
+  `prefers-reduced-motion: no-preference` and browser support; otherwise content is simply shown.
 - **Gallery "Prije i poslije":** `bg-ink` section, before/after tiles, text `text-on-ink`, headings white.
   Photos come from the `gallery` bucket as `<tenant_id>/<key>-before.jpg` + `<tenant_id>/<key>-after.jpg`
   (jpg, png or webp), sorted by key. The first pair's "after" photo also fills the hero frame.
