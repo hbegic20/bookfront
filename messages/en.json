@@ -5,7 +5,9 @@
     "gallery": "Gallery",
     "contact": "Contact",
     "bookSlot": "Book a time",
-    "menu": "Main navigation"
+    "menu": "Main navigation",
+    "closeMenu": "Close menu",
+    "openMenu": "Open menu"
   },
   "booking": {
     "next": "Next",

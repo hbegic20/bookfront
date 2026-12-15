@@ -5,7 +5,9 @@
     "gallery": "Galerija",
     "contact": "Kontakt",
     "bookSlot": "Zakaži termin",
-    "menu": "Glavna navigacija"
+    "menu": "Glavna navigacija",
+    "closeMenu": "Zatvori meni",
+    "openMenu": "Otvori meni"
   },
   "booking": {
     "next": "Dalje",
