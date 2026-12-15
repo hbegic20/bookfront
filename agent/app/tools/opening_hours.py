@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 from typing import TypedDict
 
 from supabase import Client
@@ -10,6 +11,12 @@ class HoursRow(TypedDict):
     weekday: int
     opens: str
     closes: str
+    staff_id: str | None
+
+class ClosureRow(TypedDict):
+    date_from: str
+    date_to: str
+    reason: str
     staff_id: str | None
 
 
@@ -42,3 +49,17 @@ def get_opening_hours(client: Client, tenant_slug: str) -> dict[str, list[str]]:
         .execute()
     )
     return weekly_hours(rows.data)
+
+def upcoming_closures(rows: list[ClosureRow], today: date, days: int = 30) -> list[dict[str, str]]:
+    upcoming: list[dict[str, str]] = []
+    for row in rows:
+        if row["staff_id"] is not None:
+            continue
+        date_from = date.fromisoformat(row["date_from"])
+        date_to = date.fromisoformat(row["date_to"])
+        if date_to < today:
+            continue
+        if date_from > today + timedelta(days=days):
+            continue
+        upcoming.append({"from": row["date_from"], "to": row["date_to"], "reason": row["reason"]})
+    return sorted(upcoming, key=lambda x: x["from"])
