@@ -42,3 +42,8 @@ def test_staff_rows_are_merged_when_no_shop_rows() -> None:
 def test_lunch_break_stays_a_gap() -> None:
     week = weekly_hours([row(3, "09:00:00", "13:00:00", "a"), row(3, "14:00:00", "20:00:00", "a")])
     assert week["wednesday"] == ["09:00-13:00", "14:00-20:00"]
+
+
+def test_touching_ranges_are_merged() -> None:
+    week = weekly_hours([row(4, "09:00:00", "13:00:00", "a"), row(4, "13:00:00", "17:00:00", "a")])
+    assert week["thursday"] == ["09:00-17:00"]

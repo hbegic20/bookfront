@@ -26,9 +26,9 @@ them on the same test conversations:
 
 ## Stage 1: Python and tools (free)
 
-- [ ] 1. **Claude** – Python 3.12 with `uv` in `agent/`; first tool `get_opening_hours` reads M&S hours from local Supabase
+- [x] 1. **Claude** – Python 3.12 with `uv` in `agent/`; first tool `get_opening_hours` reads M&S hours from local Supabase
   - Learn: `uv` vs npm, modules and imports, functions and type hints, dicts and lists, the Supabase Python client
-- [ ] 2. **Claude** – tests for `get_opening_hours` with fake rows (pytest)
+- [x] 2. **Claude** – tests for `get_opening_hours` with fake rows (pytest)
   - Learn: pytest vs Vitest, pure functions vs I/O, why tools are tested without a database
 - [ ] 3. **you** – add upcoming closures (holidays) to `get_opening_hours`
 - [ ] 4. **you** – `list_services` (name, duration, price from), tests written first by Claude
@@ -68,3 +68,7 @@ After this we continue with `PLAN.md` Week 12 onwards (route handler, widget, bo
 ## Notes
 
 Write here what you learned, or want to revisit, after each task.
+
+- Task 2: passing tests only prove the cases you test. Changing `<=` to `<` passed all 6 tests; the missing case was touching ranges (09–13 + 13–17). Added `test_touching_ranges_are_merged`, saw it fail, then pass.
+- Strings compare letter by letter: `"9:00" > "14:00"` because `"9" > "1"`. Zero-padded times sort correctly; Postgres `time` always returns `HH:MM:SS`.
+- Tools return neutral data (English keys, 24h times). The brain writes the reply in the customer's language.
