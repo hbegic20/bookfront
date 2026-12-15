@@ -10,11 +10,12 @@ and one database serve many businesses. Each business ("tenant") gets:
 
 - a public website (presentation + online booking), rebranded from config
 - an admin panel for the owners (calendar, bookings, quote requests, brand settings)
+- an AI booking assistant (chat on the public site, owner inbox for handoffs): `docs/AI-ASSISTANT.md`
 
 First real client: **M&S design** (car upholstery: headliners, seat reupholstery).
 Demo tenant: **Oštrica** (barber shop) – proves the template works for a different business.
 
-Full plan: `docs/PLAN.md`. Architecture: `docs/ARCHITECTURE.md`.
+Full plan: `docs/PLAN.md`. Architecture: `docs/ARCHITECTURE.md`. AI assistant: `docs/AI-ASSISTANT.md`.
 
 ## Stack
 
@@ -24,6 +25,8 @@ Full plan: `docs/PLAN.md`. Architecture: `docs/ARCHITECTURE.md`.
 - next-intl for translations (`bs` default, `en`)
 - Vitest (unit), Playwright (e2e)
 - Hosted on Netlify (OpenNext adapter, zero config)
+- AI agent: Python 3.12 + FastAPI in `agent/` (uv, ruff, mypy, pytest), LLM tool calling, SSE streaming,
+  Docker; infrastructure in `infra/` (Terraform)
 - PWA: per-tenant manifests + icons, hand-written `public/sw.js`, web-push for owner notifications (`docs/PWA.md`)
 
 ## Golden rules
@@ -56,6 +59,15 @@ Full plan: `docs/PLAN.md`. Architecture: `docs/ARCHITECTURE.md`.
     `src/lib/pwa/sw.test.ts`. Change both together and bump `VERSION`.
 11. Tenant links: on a custom domain the public base path is `""`, on the platform host `/<slug>`
     (`tenantBasePath()`). Manifest and icon URLs always use the real path `/<slug>/...`.
+12. **The AI agent only reads public data and proposes.** Its tools use the anon key and public
+    RPCs for one tenant. It never writes bookings or quotes: it returns a card, the customer
+    confirms, and the existing actions in `src/app/[tenant]/book/actions.ts` run. Never give the
+    agent the service-role key.
+13. **The agent is stateless.** Next.js (`src/app/api/assistant/[tenant]/`) owns conversations,
+    rate limiting and handoff; the agent gets tenant context + history and streams a reply.
+    Agent request/response types live in one place on each side and must match (contract test).
+14. **Every assistant change needs an eval.** New tool or prompt rule → add a case in
+    `agent/evals/` and keep the eval run green.
 
 ## Commands
 
@@ -69,6 +81,13 @@ npx supabase start   # local Supabase (Docker)
 npx supabase db reset  # re-run migrations + seed.sql locally
 npx supabase gen types typescript --local > src/lib/supabase/database.types.ts
 npm run member:add -- <email|phone> <slug> [owner|staff] [--password <pw>]   # give someone admin access
+
+# AI agent (from agent/)
+uv run fastapi dev app/main.py   # agent on :8000 (set AGENT_URL=http://localhost:8000 in .env.local)
+uv run pytest                    # unit tests
+uv run python -m evals.run       # conversation evals
+uv run ruff check . && uv run mypy .
+docker compose up agent          # agent in Docker next to supabase start
 ```
 
 ## Layout
@@ -83,11 +102,14 @@ src/
       manifest.webmanifest/  icons/[file]/   # PWA per tenant
     admin/[tenant]/      # owner dashboard (Supabase Auth required) + admin manifest
     api/push/subscribe/  # save/remove owner push subscriptions
+    api/assistant/[tenant]/  # chat endpoint: rate limit, store messages, call agent, stream
     offline/             # offline page (cached by the service worker)
   components/
     sections/            # Hero, Process, Services, Gallery, Team, Cta, Contact…
     booking/             # DayPicker, SlotPicker, StaffPicker, ServicePicker…
     pwa/                 # RegisterServiceWorker, InstallPrompt, PushToggle
+    assistant/           # AssistantWidget, message list, booking/quote cards
+    admin/inbox/         # conversation list, thread, reply box
     ui/                  # shadcn/ui components (theme-variable based)
   lib/
     booking/             # pure availability engine + tests
@@ -102,12 +124,15 @@ public/
 supabase/
   migrations/            # schema, RLS, RPC functions
   seed.sql               # M&S design + Oštrica demo
-docs/                    # plan, architecture, booking engine, design system
+docs/                    # plan, architecture, booking engine, design system, AI assistant
+agent/                   # Python FastAPI agent: app/ (api, tools, prompts, llm), tests/, evals/, Dockerfile
+infra/                   # Terraform for the agent host
 ```
 
 ## Workflow
 
 - Work in small vertical slices; one PR per item in `docs/PLAN.md`; tick the box when done.
-- Before finishing a task: `npm run lint && npm run typecheck && npm test`.
+- Before finishing a task: `npm run lint && npm run typecheck && npm test`
+  (and in `agent/`: `uv run ruff check . && uv run mypy . && uv run pytest` when you touched it).
 - Schema change = new migration file (never edit an applied one) + regenerate types.
 - Design reference: the Claude design canvas (link in `docs/DESIGN-SYSTEM.md`).
