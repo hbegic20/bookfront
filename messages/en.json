@@ -201,7 +201,8 @@
     "galleryNext": "Next job",
     "galleryCompare": "Before and after: drag to compare",
     "galleryMore": "Show more",
-    "galleryCounter": "{n} / {total}"
+    "galleryCounter": "{n} / {total}",
+    "galleryInstagram": "More of our work on Instagram"
   },
   "weekdaysLong": {
     "0": "Sunday",

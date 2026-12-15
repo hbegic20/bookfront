@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { InstagramIcon } from '@/components/brand/social-icons';
 import { publicStorageUrl } from '@/lib/supabase/storage-url';
 import { getGalleryItems } from '@/lib/tenant/get-tenant';
 import { GalleryGrid } from './gallery-grid';
@@ -39,7 +40,20 @@ export async function Gallery({ tenant }: SectionProps) {
             <h2 className={`${sectionTitle} text-bg`}>{tSections('gallery')}</h2>
             <p className="mt-3 text-lg">{t('galleryIntro')}</p>
           </div>
-          {photos.some((p) => p.before) ? <p className="text-sm">{t('galleryHint')}</p> : null}
+          <div className="flex flex-col items-start gap-2 md:items-end">
+            {photos.some((p) => p.before) ? <p className="text-sm">{t('galleryHint')}</p> : null}
+            {tenant.config.social.instagram ? (
+              <a
+                href={tenant.config.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 font-semibold text-bg underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg"
+              >
+                <InstagramIcon />
+                {t('galleryInstagram')}
+              </a>
+            ) : null}
+          </div>
         </div>
         <GalleryGrid
           photos={photos}

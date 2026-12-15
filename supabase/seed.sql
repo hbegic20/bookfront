@@ -21,7 +21,7 @@ insert into public.tenants (id, slug, config) values
                  "subheadline": "Zamjena neba, presvlačenje sjedišta, volana i ručice mjenjača." },
     "contact": { "phone": "[TELEFON]", "email": "", "address": "[ADRESA]", "city": "[GRAD]",
                  "hoursText": "Pon–Pet 8–17, Sub 8–13", "viber": true, "whatsapp": false, "mapUrl": "" },
-    "social": { "facebook": "https://www.facebook.com/p/MS-Design-100095493915910/", "instagram": "" }
+    "social": { "facebook": "https://www.facebook.com/p/MS-Design-100095493915910/", "instagram": "https://www.instagram.com/msdesign219/" }
   }$json$::jsonb
 ),
 (

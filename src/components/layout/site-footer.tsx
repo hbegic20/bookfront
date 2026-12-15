@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { LogoMark } from '@/components/brand/logo-mark';
+import { FacebookIcon, InstagramIcon } from '@/components/brand/social-icons';
 import { OpeningHoursList } from '@/components/layout/opening-hours-list';
 import type { WorkingHoursRow } from '@/lib/tenant/opening-hours';
 import { bookLabelKey, fullAddress, linkableSections, mapHref, telHref } from '@/lib/tenant/display';
@@ -137,23 +138,5 @@ export async function SiteFooter({
         </div>
       </div>
     </footer>
-  );
-}
-
-function FacebookIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z" />
-    </svg>
-  );
-}
-
-function InstagramIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" stroke="none" />
-    </svg>
   );
 }

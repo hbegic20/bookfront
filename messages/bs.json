@@ -201,7 +201,8 @@
     "galleryNext": "Sljedeći rad",
     "galleryCompare": "Prije i poslije: povucite za poređenje",
     "galleryMore": "Prikaži još",
-    "galleryCounter": "{n} / {total}"
+    "galleryCounter": "{n} / {total}",
+    "galleryInstagram": "Više radova na Instagramu"
   },
   "weekdaysLong": {
     "0": "nedjelja",
