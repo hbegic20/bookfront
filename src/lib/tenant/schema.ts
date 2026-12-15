@@ -111,12 +111,12 @@ export const tenantConfigSchema = z.object({
     hoursText: z.string().default(''),
     viber: z.boolean().default(false),
     whatsapp: z.boolean().default(false),
-    mapUrl: z.string().url().or(z.literal('')).default(''),
+    mapUrl: webUrl.or(z.literal('')).default(''),
   }),
   social: z
     .object({
-      facebook: z.string().url().or(z.literal('')).default(''),
-      instagram: z.string().url().or(z.literal('')).default(''),
+      facebook: webUrl.or(z.literal('')).default(''),
+      instagram: webUrl.or(z.literal('')).default(''),
     })
     .default({ facebook: '', instagram: '' }),
 });
