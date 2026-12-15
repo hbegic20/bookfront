@@ -10,8 +10,8 @@ const LOCALE = 'bs';
 
 export const metadata: Metadata = { title: 'Admin', robots: { index: false, follow: false } };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
-  const { next, error } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
   const [t, messages] = await Promise.all([
     getTranslations({ locale: LOCALE, namespace: 'admin.login' }),
     getMessages({ locale: LOCALE }),
@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="w-full max-w-md rounded-brand border border-border bg-bg p-6 md:p-8">
         <h1 className="mb-5 text-[26px] leading-tight font-bold">{t('title')}</h1>
         <NextIntlClientProvider locale={LOCALE} messages={{ admin: { login: (messages.admin as { login: object }).login } }}>
-          <LoginForm next={safeAdminPath(next)} linkFailed={error === 'link'} />
+          <LoginForm next={safeAdminPath(next)} />
         </NextIntlClientProvider>
       </div>
     </main>
