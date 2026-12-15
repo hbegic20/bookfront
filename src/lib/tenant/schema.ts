@@ -10,6 +10,7 @@ export const sectionIds = [
   'priceList',
   'gallery',
   'team',
+  'stats',
   'reviews',
   'cta',
   'contact',
@@ -83,8 +84,23 @@ export const tenantConfigSchema = z.object({
       eyebrow: z.string().default(''),
       headline: z.string().default(''),
       subheadline: z.string().default(''),
+      stats: z
+        .array(z.object({ value: z.string().min(1).max(12), label: z.string().min(1).max(48) }))
+        .max(4)
+        .default([]),
+      reviews: z
+        .array(
+          z.object({
+            quote: z.string().min(1).max(400),
+            author: z.string().min(1).max(60),
+            detail: z.string().max(60).default(''),
+          }),
+        )
+        .max(6)
+        .default([]),
+      reviewsUrl: z.string().url().or(z.literal('')).default(''),
     })
-    .default({ eyebrow: '', headline: '', subheadline: '' }),
+    .default({ eyebrow: '', headline: '', subheadline: '', stats: [], reviews: [], reviewsUrl: '' }),
   contact: z.object({
     phone: z.string().default(''),
     email: z.string().email().or(z.literal('')).default(''),

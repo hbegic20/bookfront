@@ -107,7 +107,8 @@
     "gallery": "Prije i poslije",
     "team": "Tim",
     "reviews": "Utisci",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "stats": "U brojkama"
   },
   "weekdays": {
     "0": "Ned",
@@ -148,7 +149,6 @@
     "before": "Prije",
     "after": "Poslije",
     "galleryIntro": "Radovi iz naše radionice.",
-    "galleryEmpty": "Fotografije radova uskoro.",
     "beforeAfterAlt": "{label}: rad {key}",
     "ctaTitle": "Spremni za termin?",
     "ctaBody": "Rezervišite online za minut ili nas nazovite.",
@@ -188,7 +188,9 @@
           "body": "Bez čekanja u redu."
         }
       ]
-    }
+    },
+    "reviewsIntro": "Šta kažu naši klijenti.",
+    "reviewsAll": "Sve recenzije"
   },
   "weekdaysLong": {
     "0": "nedjelja",

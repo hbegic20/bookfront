@@ -107,7 +107,8 @@
     "gallery": "Before and after",
     "team": "Team",
     "reviews": "Reviews",
-    "contact": "Contact"
+    "contact": "Contact",
+    "stats": "In numbers"
   },
   "weekdays": {
     "0": "Sun",
@@ -148,7 +149,6 @@
     "before": "Before",
     "after": "After",
     "galleryIntro": "Work from our workshop.",
-    "galleryEmpty": "Photos of our work coming soon.",
     "beforeAfterAlt": "{label}: job {key}",
     "ctaTitle": "Ready to book?",
     "ctaBody": "Book online in a minute or give us a call.",
@@ -188,7 +188,9 @@
           "body": "No waiting in line."
         }
       ]
-    }
+    },
+    "reviewsIntro": "What our customers say.",
+    "reviewsAll": "All reviews"
   },
   "weekdaysLong": {
     "0": "Sunday",

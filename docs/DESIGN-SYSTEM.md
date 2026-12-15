@@ -54,16 +54,22 @@ No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
 
 - **Header:** white (`bg-bg`), logo mark in primary, nav links `text-fg`, "Rezerviši termin" button `bg-primary text-primary-fg`.
 - **Hero:** label chip above the headline (`bg-primary text-primary-fg`, from `content.eyebrow`); the last words
-  of the headline in `text-primary`; photo frame `bg-ink`.
+  of the headline in `text-primary`; photo frame `bg-ink`. Without a gallery photo the hero is text-only and centered
+  on `bg-surface` (dot grid + soft `bg-primary/15` glow) with a facts row: city, first opening-hours group, phone.
+- **Stats (`stats`):** strip under the hero, up to 4 items from `content.stats` (`value` big in `text-primary`, `label` muted).
 - **Kako radimo (process):** full-width band `bg-primary`, white text; numbered circles cycle white (`bg-bg`),
   `bg-surface`, `bg-ink` (with matching text colour).
 - **Services:** white cards, `border-border`, duration chip, price bold.
 - **Gallery "Prije i poslije":** `bg-ink` section, before/after tiles, text `text-on-ink`, headings white.
   Photos come from the `gallery` bucket as `<tenant_id>/<key>-before.jpg` + `<tenant_id>/<key>-after.jpg`
   (jpg, png or webp), sorted by key. The first pair's "after" photo also fills the hero frame.
-  Without photos the section shows empty tiles and "Fotografije radova uskoro."
+  Without photos the section is hidden (and dropped from the nav).
+- **Reviews "Utisci" (`reviews`):** `bg-surface` band, white quote cards from `content.reviews`
+  (`quote`, `author`, `detail`), optional "Sve recenzije" link from `content.reviewsUrl`. Only real reviews.
 - **Call to action:** rounded box `bg-primary`, white text, a white button (`bg-bg text-primary`) and a white outline button.
 - Section components render with `id="<section id>"` (`services`, `gallery`, …): the footer's quick links point there.
+- Sections with nothing to show (no photos, services, staff, stats or reviews) are skipped by `shownSections()`,
+  and header/footer links only list shown sections.
 
 ## Footer (`components/layout/site-footer.tsx`, rendered by `[tenant]/layout.tsx`)
 

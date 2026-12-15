@@ -3,8 +3,26 @@ import type { SectionId, TenantConfig } from './schema';
 
 const LINKABLE: SectionId[] = ['process', 'services', 'priceList', 'gallery', 'team', 'reviews', 'contact'];
 
-export function linkableSections(config: Pick<TenantConfig, 'sections' | 'features'>): SectionId[] {
-  return config.sections.filter((s) => LINKABLE.includes(s) && (s !== 'gallery' || config.features.gallery));
+export interface SectionData {
+  galleryPairs: number;
+  services: number;
+  staff: number;
+}
+
+export function shownSections(config: Pick<TenantConfig, 'sections' | 'features' | 'content'>, data: SectionData): SectionId[] {
+  const hasContent: Partial<Record<SectionId, boolean>> = {
+    gallery: config.features.gallery && data.galleryPairs > 0,
+    services: data.services > 0,
+    priceList: data.services > 0,
+    team: data.staff > 0,
+    stats: config.content.stats.length > 0,
+    reviews: config.content.reviews.length > 0,
+  };
+  return config.sections.filter((s) => hasContent[s] ?? true);
+}
+
+export function linkableSections(sections: SectionId[]): SectionId[] {
+  return sections.filter((s) => LINKABLE.includes(s));
 }
 
 export function splitHeadline(headline: string): [string, string] {

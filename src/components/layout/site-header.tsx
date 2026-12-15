@@ -2,9 +2,17 @@ import { getTranslations } from 'next-intl/server';
 import { LogoMark } from '@/components/brand/logo-mark';
 import { ButtonLink } from '@/components/ui/button-link';
 import { bookLabelKey, linkableSections } from '@/lib/tenant/display';
-import type { TenantConfig } from '@/lib/tenant/schema';
+import type { SectionId, TenantConfig } from '@/lib/tenant/schema';
 
-export async function SiteHeader({ config, basePath }: { config: TenantConfig; basePath: string }) {
+export async function SiteHeader({
+  config,
+  basePath,
+  sections,
+}: {
+  config: TenantConfig;
+  basePath: string;
+  sections: SectionId[];
+}) {
   const locale = config.defaultLocale;
   const tNav = await getTranslations({ locale, namespace: 'nav' });
   const tSections = await getTranslations({ locale, namespace: 'sections' });
@@ -18,7 +26,7 @@ export async function SiteHeader({ config, basePath }: { config: TenantConfig; b
         </a>
         <nav aria-label={tNav('menu')} className="hidden md:block">
           <ul className="flex gap-6 text-[15px]">
-            {linkableSections(config).map((s) => (
+            {linkableSections(sections).map((s) => (
               <li key={s}>
                 <a href={`#${s}`} className="inline-flex min-h-11 items-center text-fg hover:text-primary">
                   {tSections(s)}

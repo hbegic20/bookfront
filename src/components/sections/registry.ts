@@ -6,7 +6,9 @@ import { Gallery } from './gallery';
 import { Hero } from './hero';
 import { PriceList } from './price-list';
 import { Process } from './process';
+import { Reviews } from './reviews';
 import { Services } from './services';
+import { Stats } from './stats';
 import { Team } from './team';
 import type { SectionProps } from './types';
 
@@ -17,6 +19,8 @@ export const sectionRegistry: Partial<Record<SectionId, ComponentType<SectionPro
   priceList: PriceList,
   gallery: Gallery,
   team: Team,
+  stats: Stats,
+  reviews: Reviews,
   cta: Cta,
   contact: Contact,
 };

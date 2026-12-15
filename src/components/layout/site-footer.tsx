@@ -3,7 +3,7 @@ import { LogoMark } from '@/components/brand/logo-mark';
 import { OpeningHoursList } from '@/components/layout/opening-hours-list';
 import type { WorkingHoursRow } from '@/lib/tenant/opening-hours';
 import { bookLabelKey, fullAddress, linkableSections, mapHref, telHref } from '@/lib/tenant/display';
-import type { TenantConfig } from '@/lib/tenant/schema';
+import type { SectionId, TenantConfig } from '@/lib/tenant/schema';
 
 const headingClass = 'mb-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-bg';
 const linkClass =
@@ -12,11 +12,13 @@ const linkClass =
 export async function SiteFooter({
   config,
   basePath,
+  sections,
   hours,
   year,
 }: {
   config: TenantConfig;
   basePath: string;
+  sections: SectionId[];
   hours: WorkingHoursRow[];
   year: number;
 }) {
@@ -27,7 +29,7 @@ export async function SiteFooter({
 
   const { name, contact, social, content } = config;
   const home = basePath || '/';
-  const links = linkableSections(config);
+  const links = linkableSections(sections);
 
   const messaging = contact.viber && contact.whatsapp ? t('viberAndWhatsapp') : contact.viber ? 'Viber' : contact.whatsapp ? 'WhatsApp' : '';
   const address = fullAddress(contact);

@@ -1,9 +1,9 @@
 import 'server-only';
 import { cache } from 'react';
 import { createSupabaseAnonClient as publicClient } from '../supabase/anon';
-import { galleryPairs, type GalleryPair } from './display';
+import { galleryPairs, shownSections, type GalleryPair } from './display';
 import type { WorkingHoursRow } from './opening-hours';
-import { parseTenantConfig, type TenantConfig } from './schema';
+import { parseTenantConfig, type SectionId, type TenantConfig } from './schema';
 
 export interface Tenant {
   id: string;
@@ -79,4 +79,14 @@ export const getGalleryPairs = cache(async (tenantId: string): Promise<GalleryPa
     before: `${tenantId}/${p.before}`,
     after: `${tenantId}/${p.after}`,
   }));
+});
+
+export const getShownSections = cache(async (tenant: Tenant): Promise<SectionId[]> => {
+  const { sections, features } = tenant.config;
+  const [pairs, services, staff] = await Promise.all([
+    features.gallery && sections.includes('gallery') ? getGalleryPairs(tenant.id) : [],
+    sections.includes('services') || sections.includes('priceList') ? getServices(tenant.id) : [],
+    sections.includes('team') ? getStaff(tenant.id) : [],
+  ]);
+  return shownSections(tenant.config, { galleryPairs: pairs.length, services: services.length, staff: staff.length });
 });
