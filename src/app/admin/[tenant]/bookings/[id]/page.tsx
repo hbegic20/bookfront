@@ -152,7 +152,7 @@ export default async function BookingPage({
   ];
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-6 md:px-8 md:py-10">
+    <div className="flex max-w-2xl flex-col gap-8 px-4 py-6 md:px-10 md:py-10">
       <div>
         <a
           href={`/admin/${slug}/calendar?date=${calendarDate}`}

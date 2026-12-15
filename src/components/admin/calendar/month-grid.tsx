@@ -7,6 +7,8 @@ const STATE_CLASS: Record<DayAvailability['status'], string> = {
   closed: 'border-transparent bg-surface text-muted',
 };
 
+const PAST_CLASS = 'border-border bg-surface text-muted hover:border-primary';
+
 export function MonthGrid({
   weeks,
   days,
@@ -52,6 +54,7 @@ export function MonthGrid({
           const day = days.get(date);
           if (!day) return <span key={date} />;
           const outside = !date.startsWith(month);
+          const past = date < today;
           const isSelected = date === selected;
           return (
             <a
@@ -59,7 +62,7 @@ export function MonthGrid({
               href={hrefFor(date)}
               aria-label={cellLabel(day)}
               aria-current={isSelected ? 'date' : undefined}
-              className={`flex min-h-14 flex-col justify-between rounded-brand border p-1.5 md:min-h-20 md:p-2 ${STATE_CLASS[day.status]} ${
+              className={`flex min-h-14 flex-col justify-between rounded-brand border p-1.5 md:min-h-20 md:p-2 ${past && day.status !== 'closed' ? PAST_CLASS : STATE_CLASS[day.status]} ${
                 outside ? 'border-dashed' : ''
               } ${isSelected ? 'outline-2 outline-offset-2 outline-primary' : ''}`}
             >
@@ -72,17 +75,19 @@ export function MonthGrid({
               </span>
               {day.status === 'closed' ? null : (
                 <span className="flex flex-col gap-1">
-                  <span className="hidden text-[12px] leading-tight font-medium md:block">{stateLabel(day)}</span>
+                  {past ? null : <span className="hidden text-[12px] leading-tight font-medium md:block">{stateLabel(day)}</span>}
                   <span aria-hidden="true" className="flex gap-0.5">
                     {Array.from({ length: Math.min(capacity, 8) }, (_, i) => (
                       <span
                         key={i}
                         className={`h-1.5 flex-1 rounded-full ${
                           i < Math.round((Math.min(day.used, capacity) / capacity) * Math.min(capacity, 8))
-                            ? day.status === 'full'
+                            ? day.status === 'full' && !past
                               ? 'bg-bg'
-                              : 'bg-primary'
-                            : day.status === 'full'
+                              : past
+                                ? 'bg-muted'
+                                : 'bg-primary'
+                            : day.status === 'full' && !past
                               ? 'bg-bg/30'
                               : 'bg-border'
                         }`}
