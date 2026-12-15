@@ -193,7 +193,15 @@
     },
     "reviewsIntro": "What our customers say.",
     "reviewsAll": "All reviews",
-    "workAlt": "Our work {n}"
+    "workAlt": "Our work {n}",
+    "galleryHint": "Open a job and drag the slider to compare before and after.",
+    "galleryOpen": "Open job",
+    "galleryClose": "Close",
+    "galleryPrev": "Previous job",
+    "galleryNext": "Next job",
+    "galleryCompare": "Before and after: drag to compare",
+    "galleryMore": "Show more",
+    "galleryCounter": "{n} / {total}"
   },
   "weekdaysLong": {
     "0": "Sunday",

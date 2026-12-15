@@ -66,7 +66,11 @@ No black (`#000`, `#111`) backgrounds anywhere. Dark areas are always `bg-ink`.
 - **Contact:** `bg-surface` cards with a `bg-primary` icon tile (address, phone + Viber/WhatsApp, hours).
 - **Motion:** cards use `.reveal` (fade/slide in on scroll via `animation-timeline: view()`), only with
   `prefers-reduced-motion: no-preference` and browser support; otherwise content is simply shown.
-- **Gallery "Naši radovi":** `bg-ink` section, 4:3 tiles (before/after halves, or one full photo), text `text-on-ink`, headings white.
+- **Gallery "Naši radovi":** `bg-ink` section, text `text-on-ink`, headings white. Bento grid (`GalleryGrid`): in each
+  page of 7 the 1st tile is 2×2 and the 5th and 7th are 2 wide, so a full page fills 3 rows of 4; "Prikaži još" adds 7.
+  Before/after tiles cross-fade to the before photo on hover. A tile opens a full-screen `<dialog>` viewer
+  (prev/next, arrow keys, swipe, counter); before/after jobs get a drag-to-compare slider (a real range input).
+  Viewer images skip the Next image optimizer (uploads are already 2000 px JPEGs).
   Photos come from the `gallery` bucket as `<tenant_id>/<key>-after.jpg` + optional `<tenant_id>/<key>-before.jpg`
   (jpg, png or webp), newest key first. The newest "after" photo also fills the hero frame.
   Owners upload in admin → Galerija (resized to 2000 px JPEG in the browser, EXIF/GPS removed).

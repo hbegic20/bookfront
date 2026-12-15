@@ -193,7 +193,15 @@
     },
     "reviewsIntro": "Šta kažu naši klijenti.",
     "reviewsAll": "Sve recenzije",
-    "workAlt": "Naš rad {n}"
+    "workAlt": "Naš rad {n}",
+    "galleryHint": "Kliknite na rad i povucite klizač da uporedite prije i poslije.",
+    "galleryOpen": "Otvori rad",
+    "galleryClose": "Zatvori",
+    "galleryPrev": "Prethodni rad",
+    "galleryNext": "Sljedeći rad",
+    "galleryCompare": "Prije i poslije: povucite za poređenje",
+    "galleryMore": "Prikaži još",
+    "galleryCounter": "{n} / {total}"
   },
   "weekdaysLong": {
     "0": "nedjelja",
