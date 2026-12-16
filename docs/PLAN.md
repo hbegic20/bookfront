@@ -11,18 +11,18 @@ About 10 weeks part-time. One PR per checkbox. Tick boxes as you go.
 
 ## Week 2: Foundation
 - [ ] Scaffold Next.js app (see `SETUP.md`), Tailwind, shadcn/ui, ESLint, Prettier
-- [ ] Copy starter files from this kit into the scaffold; `npm test` green
+- [x] Copy starter files from this kit into the scaffold; `npm test` green
 - [ ] Supabase project (EU region) + local `supabase start`; apply migration + seed
 - [ ] Generate DB types; Supabase server/browser clients
-- [ ] Tenant resolution: path (`/msdesign`) and custom domain (`proxy.ts`)
-- [ ] Load tenant config, validate with Zod, inject CSS variables in `[tenant]/layout.tsx`
+- [x] Tenant resolution: path (`/msdesign`) and custom domain (`proxy.ts`)
+- [x] Load tenant config, validate with Zod, inject CSS variables in `[tenant]/layout.tsx`
 - [ ] GitHub Actions CI (lint, typecheck, test) + Netlify deploy from `main`
 - [ ] PWA basics (files are in the kit): service worker registered, `/offline` page, per-tenant manifest + icons; Lighthouse "Installable" passes for `/msdesign` and `/ostrica`
 
 ## Weeks 3–4: Booking engine
-- [ ] `day_capacity` engine + tests (multi-day jobs, closures, weekends, capacity)
-- [ ] `time_slots` engine + tests (staff hours, breaks, buffers, "any staff", past times)
-- [ ] RPC `get_busy_days` / `get_busy_slots` wired to the UI
+- [x] `day_capacity` engine + tests (multi-day jobs, closures, weekends, capacity)
+- [x] `time_slots` engine + tests (staff hours, breaks, buffers, "any staff", past times)
+- [x] RPC `get_busy_days` / `get_busy_slots` wired to the UI
 - [ ] RPC `create_day_booking` / `create_slot_booking`; race test: two parallel requests for the last spot, one must fail
 - [ ] Rate limiting / basic spam protection on public RPCs (Netlify edge or Supabase function)
 
@@ -31,7 +31,7 @@ About 10 weeks part-time. One PR per checkbox. Tick boxes as you go.
 - [x] Section registry rendering `config.sections`
 - [x] Booking flow for both modes (service → [staff] → day/slot → details → done)
 - [x] Quote request with photo upload (Storage bucket `quote-photos`)
-- [ ] next-intl: `bs` + `en`
+- [x] next-intl: `bs` + `en`
 
 ## Week 6: Admin panel
 - [x] Supabase Auth login (email or phone + password), `tenant_members` roles
@@ -42,18 +42,27 @@ About 10 weeks part-time. One PR per checkbox. Tick boxes as you go.
 - [ ] Admin PWA: "<Name> admin" manifest and icons, first-run card with install steps + `PushToggle`
 
 ## Week 7: Presets + onboarding
-- [ ] Presets: car-upholstery, barber (+ salon, car-wash later)
+- [x] Presets: car-upholstery, barber (+ salon, car-wash later)
 - [ ] Super-admin wizard: create tenant from preset in < 10 minutes
 - [ ] Create Oštrica demo through the wizard (not by seed) to prove it works
 
 ## Week 8: Notifications + status
-- [ ] Push to owners: VAPID keys, `push_subscriptions` migration, `/api/push/subscribe`, booking/quote actions send with `after()` (see `PWA.md`)
+- [x] Push to owners: VAPID keys, `push_subscriptions` migration, `/api/push/subscribe`, booking/quote actions send with `after()` (see `PWA.md`)
 - [ ] Test push on a real Android phone and a real iPhone (installed app only)
 - [ ] Customer install card on the booking confirmation / status page
 - [ ] Email via Resend (confirmation, reminder day before, "ready for pickup")
 - [ ] Public status page `/[tenant]/status/[token]`
 - [ ] Scheduled reminders (Supabase cron or Netlify scheduled function)
 - [ ] Later: SMS / Viber
+
+## Landing redesign + media (Dec 2026)
+- [x] Landing redesign: before/after hero with sweep and drag, service ticker, count-up stats, shared section header
+- [x] Gallery lightbox serves resized photos at their own shape; shared `Lightbox` for gallery, videos and admin photos
+- [x] Videos section: admin upload (poster, captions, order, show/hide), public 3D carousel, `videos` bucket + table
+- [x] Admin: prices accepted as typed (`120 KM`, `1.200,00`), errors stay on the requests list
+- [x] Bookings from accepted quote offers start confirmed
+- [x] Owner sets the drop-off time when approving a day booking
+- [x] Quote photos open in a lightbox in the admin
 
 ## Weeks 9–10: Launch + portfolio
 - [ ] Accessibility pass, Lighthouse ≥ 90, phone testing
