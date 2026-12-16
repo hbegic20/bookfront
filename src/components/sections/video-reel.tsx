@@ -48,6 +48,7 @@ export function VideoReel({ videos, portrait, labels }: { videos: ReelVideo[]; p
   const swipe = useRef<{ x: number; moved: boolean } | null>(null);
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
+  const cards = useRef<(HTMLButtonElement | null)[]>([]);
   const [inView, setInView] = useState(false);
   const [preview, setPreview] = useState(false);
   const current = videos[active]!;
@@ -65,6 +66,14 @@ export function VideoReel({ videos, portrait, labels }: { videos: ReelVideo[]; p
   }, []);
 
   const go = (i: number) => setActive(Math.min(videos.length - 1, Math.max(0, i)));
+
+  function close() {
+    const last = open;
+    setOpen(null);
+    if (last === null) return;
+    setActive(last);
+    requestAnimationFrame(() => cards.current[last]?.focus());
+  }
 
   return (
     <>
@@ -100,6 +109,9 @@ export function VideoReel({ videos, portrait, labels }: { videos: ReelVideo[]; p
           return (
             <button
               key={video.key}
+              ref={(el) => {
+                cards.current[i] = el;
+              }}
               type="button"
               tabIndex={Math.abs(offset) > 1 ? -1 : 0}
               aria-hidden={Math.abs(offset) > 2 ? true : undefined}
@@ -192,7 +204,7 @@ export function VideoReel({ videos, portrait, labels }: { videos: ReelVideo[]; p
         ) : null}
       </div>
 
-      {open !== null ? <VideoLightbox videos={videos} index={open} labels={labels} onIndex={setOpen} onClose={() => setOpen(null)} /> : null}
+      {open !== null ? <VideoLightbox videos={videos} index={open} labels={labels} onIndex={setOpen} onClose={close} /> : null}
     </>
   );
 }

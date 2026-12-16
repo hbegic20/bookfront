@@ -39,7 +39,14 @@ function tileShape(i: number): string {
 export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels: GalleryLabels }) {
   const [shown, setShown] = useState(PAGE);
   const [open, setOpen] = useState<number | null>(null);
+  const triggers = useRef<(HTMLButtonElement | null)[]>([]);
   const visible = photos.slice(0, shown);
+
+  function close() {
+    const last = open;
+    setOpen(null);
+    if (last !== null) requestAnimationFrame(() => triggers.current[last]?.focus());
+  }
 
   return (
     <>
@@ -47,6 +54,9 @@ export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels
         {visible.map((photo, i) => (
           <li key={photo.key} className={`reveal ${tileShape(i)}`}>
             <button
+              ref={(el) => {
+                triggers.current[i] = el;
+              }}
               type="button"
               onClick={() => setOpen(i)}
               aria-label={photo.caption ? `${labels.open}: ${photo.caption}` : `${labels.open} ${i + 1}`}
@@ -115,7 +125,7 @@ export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels
             setOpen(i);
             if (i >= shown) setShown(Math.ceil((i + 1) / PAGE) * PAGE);
           }}
-          onClose={() => setOpen(null)}
+          onClose={close}
         />
       ) : null}
     </>
@@ -190,7 +200,7 @@ function Lightbox({
       aria-label={photo.alt}
       className="m-0 size-full max-h-none max-w-none bg-ink p-0 text-bg backdrop:bg-ink"
     >
-      <div className="flex h-full flex-col" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
+      <div className="flex h-full touch-pan-y flex-col" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
         <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
           <p className="text-sm font-semibold tabular-nums text-on-ink" aria-live="polite">
             {labels.counter.replace('{n}', String(index + 1)).replace('{total}', String(photos.length))}
@@ -205,7 +215,7 @@ function Lightbox({
             <Compare key={photo.key} photo={photo} labels={labels} />
           ) : (
             <div className="relative size-full">
-              <Image src={photo.after} alt={photo.alt} fill sizes="100vw" className="object-contain" />
+              <Image src={photo.after} alt={photo.alt} fill sizes="100vw" draggable={false} className="object-contain select-none" />
             </div>
           )}
           <button
@@ -257,6 +267,7 @@ function Compare({ photo, labels }: { photo: GalleryPhoto; labels: GalleryLabels
         alt={photo.alt}
         fill
         sizes="(min-width: 768px) calc(100vw - 10rem), 100vw"
+        draggable={false}
         onLoad={(e) => {
           const img = e.currentTarget;
           if (img.naturalWidth && img.naturalHeight) setRatio(img.naturalWidth / img.naturalHeight);
@@ -264,7 +275,14 @@ function Compare({ photo, labels }: { photo: GalleryPhoto; labels: GalleryLabels
         className="object-cover"
       />
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
-        <Image src={photo.before!} alt={photo.beforeAlt ?? ''} fill sizes="(min-width: 768px) calc(100vw - 10rem), 100vw" className="object-cover" />
+        <Image
+          src={photo.before!}
+          alt={photo.beforeAlt ?? ''}
+          fill
+          sizes="(min-width: 768px) calc(100vw - 10rem), 100vw"
+          draggable={false}
+          className="object-cover"
+        />
       </div>
       <span aria-hidden="true" className={`${chip} absolute top-3 left-3 bg-ink text-bg`}>
         {labels.before}
