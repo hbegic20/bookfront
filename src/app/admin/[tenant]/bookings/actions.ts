@@ -37,7 +37,9 @@ export async function decideRequest(form: FormData): Promise<void> {
   if (!target) return;
   const { slug, id, tenant, page, supabase } = target;
   const price = readPrice(form.get('price'), parsePrice);
-  if (decision === 'confirm' && !price.ok) redirect(`${page}?error=price`);
+  if (decision === 'confirm' && !price.ok) {
+    redirect(form.get('back') === 'requests' ? `/admin/${slug}/requests?error=price&id=${id}#request-${id}` : `${page}?error=price`);
+  }
 
   const { data, error } = await supabase
     .from('bookings')

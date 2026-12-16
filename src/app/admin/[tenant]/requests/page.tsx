@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { TargetFields } from '@/components/admin/target-fields';
+import { Alert } from '@/components/ui/alert';
 import { inputClass } from '@/components/booking/field';
 import { pageTitle, primaryButton, secondaryButton } from '@/components/ui/styles';
 import { suggestedPrice } from '@/lib/admin/price';
@@ -16,16 +17,23 @@ import { dateTools } from '../date-tools';
 
 export const instant = false;
 
-export default async function RequestsPage({ params }: { params: Promise<{ tenant: string }> }) {
-  const { tenant: slug } = await params;
+export default async function RequestsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ tenant: string }>;
+  searchParams: Promise<{ error?: string; id?: string }>;
+}) {
+  const [{ tenant: slug }, query] = await Promise.all([params, searchParams]);
   const tenant = await getTenant(slug);
   if (!tenant) notFound();
 
   const { config } = tenant;
   const locale = config.defaultLocale;
-  const [t, tDash, dates] = await Promise.all([
+  const [t, tDash, tBooking, dates] = await Promise.all([
     getTranslations({ locale, namespace: 'admin.requests' }),
     getTranslations({ locale, namespace: 'admin.dashboard' }),
+    getTranslations({ locale, namespace: 'admin.booking' }),
     dateTools(tenant),
   ]);
   const supabase = await createSupabaseServerClient();
@@ -59,8 +67,13 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
             const service = one(b.services as Joined<{ name: string; price_from: number | null; price_to: number | null }>);
             const when = dates.bookingWhen(b);
             const past = b.start_date ? b.start_date < today : b.starts_at ? new Date(b.starts_at) < now : false;
+            const priceError = query.error === 'price' && query.id === b.id;
             return (
-              <li key={b.id} className="flex flex-col gap-3 rounded-brand border border-border p-4 md:p-5">
+              <li
+                key={b.id}
+                id={`request-${b.id}`}
+                className={`flex scroll-mt-6 flex-col gap-3 rounded-brand border p-4 md:p-5 ${priceError ? 'border-primary' : 'border-border'}`}
+              >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <a
@@ -80,8 +93,10 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
                   <p className="rounded-brand bg-surface px-3 py-2 text-sm whitespace-pre-line">{b.customer_note}</p>
                 ) : null}
                 {past ? <p className="text-sm font-semibold">{t('past')}</p> : null}
+                {priceError ? <Alert>{tBooking('priceInvalid')}</Alert> : null}
                 <form action={decideRequest} className="flex flex-wrap items-end gap-2">
                   <TargetFields slug={slug} id={b.id} />
+                  <input type="hidden" name="back" value="requests" />
                   <div className="flex flex-col gap-1">
                     <label htmlFor={`price-${b.id}`} className="text-sm font-medium">
                       {t('price', { currency: config.currency })}
@@ -91,6 +106,7 @@ export default async function RequestsPage({ params }: { params: Promise<{ tenan
                       name="price"
                       inputMode="decimal"
                       aria-label={t('priceFor', { name: customer.name })}
+                      aria-invalid={priceError || undefined}
                       defaultValue={suggestedPrice(
                         b.price === null ? null : Number(b.price),
                         service?.price_from ?? null,
