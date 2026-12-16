@@ -55,6 +55,7 @@ export async function AdminShell({
                   ? [
                       { href: `/admin/${slug}/content`, label: t('content'), icon: 'content' as const, match: 'prefix' as const },
                       { href: `/admin/${slug}/gallery`, label: t('gallery'), icon: 'gallery' as const, match: 'prefix' as const },
+                      { href: `/admin/${slug}/videos`, label: t('videos'), icon: 'videos' as const, match: 'prefix' as const },
                       { href: `/admin/${slug}/brand`, label: t('brand'), icon: 'brand' as const, match: 'prefix' as const },
                     ]
                   : []),

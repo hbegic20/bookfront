@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { isBookingStatus, statusOptions } from '@/lib/admin/calendar';
+import { readDropOffTime } from '@/lib/admin/drop-off';
 import { readPrice } from '@/lib/admin/price';
 import { parsePrice } from '@/lib/quote/price';
 import { actionTarget } from '../action-target';
@@ -36,23 +37,41 @@ export async function decideRequest(form: FormData): Promise<void> {
   const target = await actionTarget(form, 'bookings');
   if (!target) return;
   const { slug, id, tenant, page, supabase } = target;
+  const fail = (error: 'price' | 'time') =>
+    redirect(form.get('back') === 'requests' ? `/admin/${slug}/requests?error=${error}&id=${id}#request-${id}` : `${page}?error=${error}`);
+
+  const confirm = decision === 'confirm';
   const price = readPrice(form.get('price'), parsePrice);
-  if (decision === 'confirm' && !price.ok) redirect(`${page}?error=price`);
+  if (confirm && !price.ok) fail('price');
+  const dropOff = readDropOffTime(form.get('dropOffTime'));
+  if (confirm && !dropOff.ok) fail('time');
+
+  const changes: Record<string, unknown> = { status: confirm ? 'confirmed' : 'cancelled' };
+  if (confirm && price.ok && price.price !== null) changes.price = price.price;
+  if (confirm && dropOff.ok && form.has('dropOffTime')) changes.drop_off_time = dropOff.time;
 
   const { data, error } = await supabase
     .from('bookings')
-    .update(
-      decision === 'confirm' && price.ok && price.price !== null
-        ? { status: 'confirmed', price: price.price }
-        : { status: decision === 'confirm' ? 'confirmed' : 'cancelled' },
-    )
+    .update(changes)
     .eq('id', id)
     .eq('tenant_id', tenant.id)
     .eq('status', 'pending')
     .select('id');
   revalidatePath(`/admin/${slug}`, 'layout');
   if (error) redirect(`${page}?error=generic`);
-  redirect(data.length === 0 ? `${page}?error=decided` : `${page}?notify=${decision === 'confirm' ? 'confirmed' : 'declined'}`);
+  redirect(data.length === 0 ? `${page}?error=decided` : `${page}?notify=${confirm ? 'confirmed' : 'declined'}`);
+}
+
+export async function saveDropOffTime(form: FormData): Promise<void> {
+  const target = await actionTarget(form, 'bookings');
+  if (!target) return;
+  const { slug, id, tenant, page, supabase } = target;
+  const dropOff = readDropOffTime(form.get('dropOffTime'));
+  if (!dropOff.ok) redirect(`${page}?error=time`);
+
+  const { error } = await supabase.from('bookings').update({ drop_off_time: dropOff.time }).eq('id', id).eq('tenant_id', tenant.id);
+  revalidatePath(`/admin/${slug}`, 'layout');
+  redirect(`${page}?${error ? 'error=generic' : 'timeSaved=1'}`);
 }
 
 export async function saveBookingPrice(form: FormData): Promise<void> {

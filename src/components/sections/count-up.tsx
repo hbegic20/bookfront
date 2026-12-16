@@ -1,0 +1,50 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+
+const DURATION_MS = 1400;
+const NUMBER = /^(\D*)(\d+)(.*)$/;
+
+export function CountUp({ value }: { value: string }) {
+  const el = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState<number | null>(null);
+  const match = NUMBER.exec(value);
+
+  useEffect(() => {
+    const node = el.current;
+    const target = Number(NUMBER.exec(value)?.[2] ?? 0);
+    if (!node || target === 0) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let frame = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) {
+          setShown(0);
+          return;
+        }
+        observer.disconnect();
+        let start: number | null = null;
+        const step = (now: number) => {
+          start ??= now;
+          const t = Math.min((now - start) / DURATION_MS, 1);
+          setShown(Math.round(target * (1 - (1 - t) ** 3)));
+          if (t < 1) frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [value]);
+
+  return (
+    <span ref={el}>
+      <span className="sr-only">{value}</span>
+      <span aria-hidden="true">{match && shown !== null ? `${match[1]}${shown}${match[3]}` : value}</span>
+    </span>
+  );
+}
