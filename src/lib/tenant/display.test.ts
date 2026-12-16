@@ -43,7 +43,7 @@ describe('galleryItems', () => {
 });
 
 describe('shownSections', () => {
-  const data = { galleryItems: 2, services: 4, staff: 3 };
+  const data = { galleryItems: 2, videos: 0, services: 4, staff: 3 };
 
   it('keeps sections that have something to show, in config order', () => {
     expect(shownSections(carUpholstery.config, data)).toEqual(['hero', 'process', 'services', 'gallery', 'cta', 'contact']);
@@ -54,6 +54,13 @@ describe('shownSections', () => {
     expect(shownSections(carUpholstery.config, { ...data, galleryItems: 0 })).not.toContain('gallery');
     const off = { ...carUpholstery.config, features: { ...carUpholstery.config.features, gallery: false } };
     expect(shownSections(off, data)).not.toContain('gallery');
+  });
+
+  it('shows videos only when the section is on and has videos', () => {
+    const on = { ...carUpholstery.config, sections: [...carUpholstery.config.sections, 'videos' as const] };
+    expect(shownSections(on, data)).not.toContain('videos');
+    expect(shownSections(on, { ...data, videos: 3 })).toContain('videos');
+    expect(shownSections(carUpholstery.config, { ...data, videos: 3 })).not.toContain('videos');
   });
 
   it('hides services, price list and team without rows', () => {

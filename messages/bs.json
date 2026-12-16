@@ -107,6 +107,7 @@
     "services": "Usluge",
     "priceList": "Cjenovnik",
     "gallery": "Naši radovi",
+    "videos": "Video",
     "team": "Tim",
     "reviews": "Utisci",
     "contact": "Kontakt",
@@ -203,7 +204,15 @@
     "galleryCompare": "Prije i poslije: povucite za poređenje",
     "galleryMore": "Prikaži još",
     "galleryCounter": "{n} / {total}",
-    "galleryInstagram": "Više radova na Instagramu"
+    "galleryInstagram": "Više radova na Instagramu",
+    "videosIntro": "Pogledajte kako radimo, korak po korak.",
+    "videoPlay": "Pusti video",
+    "videoPlayNamed": "Pusti video: {caption}",
+    "videoClose": "Zatvori video",
+    "videoShow": "Prikaži video {n}",
+    "videoPrev": "Prethodni video",
+    "videoNext": "Sljedeći video",
+    "videoWatch": "Pogledaj video"
   },
   "weekdaysLong": {
     "0": "nedjelja",
@@ -275,7 +284,8 @@
       "closeMenu": "Zatvori meni",
       "brand": "Izgled brenda",
       "content": "Sadržaj stranice",
-      "gallery": "Galerija"
+      "gallery": "Galerija",
+      "videos": "Video"
     },
     "dashboard": {
       "title": "Pregled",
@@ -625,6 +635,54 @@
         "caption": "Opis",
         "addCaption": "Dodaj opis",
         "editCaption": "Uredi opis rada {n}",
+        "saveCaption": "Sačuvaj",
+        "captionFailed": "Opis nije sačuvan. Pokušajte ponovo."
+      }
+    },
+    "videos": {
+      "title": "Video",
+      "intro": "Kratki videi vaših radova na javnoj stranici, npr. presvlačenje sjedišta od početka do kraja. Najbolje 15–30 sekundi.",
+      "view": "Pogledaj na stranici",
+      "visible": {
+        "title": "Prikaži video sekciju na stranici",
+        "on": "Video sekcija je vidljiva kupcima (kad ima bar jedan video).",
+        "off": "Video sekcija je skrivena. Videi ostaju sačuvani."
+      },
+      "add": {
+        "title": "Dodaj video",
+        "intro": "MP4, MOV ili WebM do 50 MB. Slika za pregled se napravi automatski iz videa.",
+        "tip": "Savjet: snimajte uspravno i kratko. Na iPhoneu uključite Postavke › Kamera › Formati › „Najkompatibilnije“ da video radi u svim preglednicima.",
+        "choose": "Izaberi video",
+        "change": "Promijeni video",
+        "clear": "Ukloni",
+        "caption": "Opis (nije obavezno)",
+        "captionHint": "Kratko, prikazuje se ispod videa.",
+        "captionPlaceholder": "npr. Golf 7 – zamjena neba",
+        "submit": "Dodaj video",
+        "preparing": "Pripremam video…",
+        "uploading": "Učitavanje… {percent}%",
+        "done": "Video je dodan.",
+        "full": "Imate maksimalan broj videa ({max}). Obrišite neki da dodate novi.",
+        "errorType": "Koristite MP4, MOV ili WebM video.",
+        "errorSize": "Video je veći od 50 MB. Skratite ga ili ga pošaljite komprimovanog (npr. preko WhatsAppa sebi) pa pokušajte ponovo.",
+        "errorRead": "Ovaj video se ne može otvoriti u pregledniku. Probajte MP4 format.",
+        "errorUpload": "Učitavanje nije uspjelo. Provjerite internet i pokušajte ponovo.",
+        "errorSave": "Video je učitan, ali nije sačuvan. Pokušajte ponovo."
+      },
+      "list": {
+        "title": "Vaši videi ({count})",
+        "empty": "Još nema videa. Dodajte prvi iznad.",
+        "videoAlt": "Video {n}",
+        "moveUp": "Pomjeri video {n} naprijed",
+        "moveDown": "Pomjeri video {n} nazad",
+        "delete": "Obriši video {n}",
+        "confirm": "Obriši",
+        "cancel": "Odustani",
+        "deleteFailed": "Brisanje nije uspjelo. Pokušajte ponovo.",
+        "moveFailed": "Redoslijed nije sačuvan. Pokušajte ponovo.",
+        "caption": "Opis",
+        "addCaption": "Dodaj opis",
+        "editCaption": "Uredi opis videa {n}",
         "saveCaption": "Sačuvaj",
         "captionFailed": "Opis nije sačuvan. Pokušajte ponovo."
       }

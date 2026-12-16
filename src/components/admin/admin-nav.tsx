@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, ExternalLink, FileText, Images, Inbox, LayoutDashboard, MessageSquareQuote, Palette } from 'lucide-react';
+import { CalendarDays, Clapperboard, ExternalLink, FileText, Images, Inbox, LayoutDashboard, MessageSquareQuote, Palette } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 const ICONS = {
@@ -10,6 +10,7 @@ const ICONS = {
   quotes: MessageSquareQuote,
   content: FileText,
   gallery: Images,
+  videos: Clapperboard,
   brand: Palette,
 };
 

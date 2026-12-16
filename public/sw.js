@@ -1,4 +1,4 @@
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = `static-${VERSION}`;
 const RUNTIME_CACHE = `runtime-${VERSION}`;
 const PAGES_CACHE = `pages-${VERSION}`;
@@ -10,6 +10,7 @@ function strategyFor(request) {
   const sameOrigin = url.origin === self.location.origin;
 
   if (request.method !== 'GET') return 'network-only';
+  if (request.headers.get('range') || /\.(mp4|webm|mov)$/i.test(url.pathname)) return 'network-only';
 
   if (!sameOrigin) {
     if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') return 'stale-while-revalidate';

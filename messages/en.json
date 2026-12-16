@@ -107,6 +107,7 @@
     "services": "Services",
     "priceList": "Prices",
     "gallery": "Our work",
+    "videos": "Videos",
     "team": "Team",
     "reviews": "Reviews",
     "contact": "Contact",
@@ -203,7 +204,15 @@
     "galleryCompare": "Before and after: drag to compare",
     "galleryMore": "Show more",
     "galleryCounter": "{n} / {total}",
-    "galleryInstagram": "More of our work on Instagram"
+    "galleryInstagram": "More of our work on Instagram",
+    "videosIntro": "See how we work, step by step.",
+    "videoPlay": "Play video",
+    "videoPlayNamed": "Play video: {caption}",
+    "videoClose": "Close video",
+    "videoShow": "Show video {n}",
+    "videoPrev": "Previous video",
+    "videoNext": "Next video",
+    "videoWatch": "Watch video"
   },
   "weekdaysLong": {
     "0": "Sunday",
@@ -275,7 +284,8 @@
       "closeMenu": "Close menu",
       "brand": "Brand",
       "content": "Page content",
-      "gallery": "Gallery"
+      "gallery": "Gallery",
+      "videos": "Videos"
     },
     "dashboard": {
       "title": "Overview",
@@ -625,6 +635,54 @@
         "caption": "Caption",
         "addCaption": "Add a caption",
         "editCaption": "Edit caption of job {n}",
+        "saveCaption": "Save",
+        "captionFailed": "The caption was not saved. Please try again."
+      }
+    },
+    "videos": {
+      "title": "Videos",
+      "intro": "Short videos of your work on the public site, e.g. a seat being reupholstered from start to finish. 15–30 seconds works best.",
+      "view": "View on the site",
+      "visible": {
+        "title": "Show the videos section on the site",
+        "on": "The videos section is visible to customers (once it has at least one video).",
+        "off": "The videos section is hidden. Your videos stay saved."
+      },
+      "add": {
+        "title": "Add a video",
+        "intro": "MP4, MOV or WebM up to 50 MB. A preview image is made from the video automatically.",
+        "tip": "Tip: film upright and keep it short. On iPhone, set Settings › Camera › Formats › \"Most Compatible\" so the video plays in every browser.",
+        "choose": "Choose a video",
+        "change": "Change video",
+        "clear": "Remove",
+        "caption": "Caption (optional)",
+        "captionHint": "Short, shown under the video.",
+        "captionPlaceholder": "e.g. Golf 7 – new headliner",
+        "submit": "Add video",
+        "preparing": "Preparing the video…",
+        "uploading": "Uploading… {percent}%",
+        "done": "Video added.",
+        "full": "You have the maximum number of videos ({max}). Delete one to add a new one.",
+        "errorType": "Use an MP4, MOV or WebM video.",
+        "errorSize": "The video is larger than 50 MB. Trim it or send it compressed (e.g. to yourself on WhatsApp) and try again.",
+        "errorRead": "This video cannot be opened in the browser. Try the MP4 format.",
+        "errorUpload": "The upload failed. Check your connection and try again.",
+        "errorSave": "The video was uploaded but not saved. Please try again."
+      },
+      "list": {
+        "title": "Your videos ({count})",
+        "empty": "No videos yet. Add the first one above.",
+        "videoAlt": "Video {n}",
+        "moveUp": "Move video {n} earlier",
+        "moveDown": "Move video {n} later",
+        "delete": "Delete video {n}",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "deleteFailed": "Delete failed. Please try again.",
+        "moveFailed": "The order was not saved. Please try again.",
+        "caption": "Caption",
+        "addCaption": "Add a caption",
+        "editCaption": "Edit the caption of video {n}",
         "saveCaption": "Save",
         "captionFailed": "The caption was not saved. Please try again."
       }

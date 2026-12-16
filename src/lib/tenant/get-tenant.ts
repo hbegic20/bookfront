@@ -92,12 +92,40 @@ export const getGalleryItems = cache(async (tenantId: string): Promise<GalleryPh
   }));
 });
 
+export interface PublicVideo {
+  key: string;
+  src: string;
+  poster: string;
+  caption: string;
+  width: number;
+  height: number;
+}
+
+export const getVideos = cache(async (tenantId: string): Promise<PublicVideo[]> => {
+  const { data, error } = await publicClient()
+    .from('videos')
+    .select('key, file_ext, caption, width, height')
+    .eq('tenant_id', tenantId)
+    .order('sort')
+    .order('created_at');
+  if (error) throw error;
+  return (data ?? []).map((v: { key: string; file_ext: string; caption: string; width: number; height: number }) => ({
+    key: v.key,
+    src: `${tenantId}/${v.key}.${v.file_ext}`,
+    poster: `${tenantId}/${v.key}-poster.jpg`,
+    caption: v.caption,
+    width: v.width,
+    height: v.height,
+  }));
+});
+
 export const getShownSections = cache(async (tenant: Tenant): Promise<SectionId[]> => {
   const { sections, features } = tenant.config;
-  const [photos, services, staff] = await Promise.all([
+  const [photos, videos, services, staff] = await Promise.all([
     features.gallery && sections.includes('gallery') ? getGalleryItems(tenant.id) : [],
+    sections.includes('videos') ? getVideos(tenant.id) : [],
     sections.includes('services') || sections.includes('priceList') ? getServices(tenant.id) : [],
     sections.includes('team') ? getStaff(tenant.id) : [],
   ]);
-  return shownSections(tenant.config, { galleryItems: photos.length, services: services.length, staff: staff.length });
+  return shownSections(tenant.config, { galleryItems: photos.length, videos: videos.length, services: services.length, staff: staff.length });
 });
