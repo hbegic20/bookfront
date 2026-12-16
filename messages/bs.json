@@ -698,8 +698,8 @@
     "pickDay": "Izaberite dan kada donosite auto",
     "confirm": "Potvrdi {date}",
     "pickFirst": "Izaberite dan",
-    "done": "Zahtjev je poslan",
-    "doneBody": "Traženi termin: {date}, dolazak do {time}. Uskoro ćemo vam se javiti da potvrdimo.",
+    "done": "Termin je potvrđen",
+    "doneBody": "Vaš termin: {date}, dolazak do {time}. Vidimo se!",
     "accepted": "Već ste rezervisali: {date}.",
     "closed": "Ova ponuda više nije aktivna. Nazovite nas."
   }

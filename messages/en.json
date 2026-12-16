@@ -698,8 +698,8 @@
     "pickDay": "Pick the day you bring the car",
     "confirm": "Confirm {date}",
     "pickFirst": "Pick a day",
-    "done": "Request sent",
-    "doneBody": "Requested: {date}, drop off by {time}. We will contact you soon to confirm.",
+    "done": "Your booking is confirmed",
+    "doneBody": "Your booking: {date}, drop off by {time}. See you then!",
     "accepted": "You already booked: {date}.",
     "closed": "This offer is no longer active. Please call us."
   }

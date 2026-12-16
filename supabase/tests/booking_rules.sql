@@ -83,6 +83,10 @@ begin
   if (select status from public.get_quote_offer('e1000000-0000-4000-8000-000000000001')) <> 'accepted' then
     raise exception 'FAIL: quote was not marked accepted';
   end if;
+  if (select b.status from public.bookings b join public.quote_requests q on q.booking_id = b.id
+      where q.public_token = 'e1000000-0000-4000-8000-000000000001') <> 'confirmed' then
+    raise exception 'FAIL: booking from an accepted offer should start confirmed';
+  end if;
   begin
     perform public.create_day_booking_from_quote('e1000000-0000-4000-8000-000000000001', wed + 1);
     raise exception 'FAIL: a quote link was used twice';
