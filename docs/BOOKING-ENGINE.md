@@ -31,8 +31,8 @@ for the same staff member impossible. `create_slot_booking` turns that into `slo
 
 The owner replies to a quote with a service, price and number of days (`quote_requests.status = quoted`). The
 customer opens `/<slug>/offer/<public_token>` (`get_quote_offer`) and picks a drop-off day;
-`create_day_booking_from_quote` books it with the quoted days and price and marks the quote `accepted`, so a link
-works once. Both booking functions use the internal `insert_day_booking` (capacity check + insert), which the
+`create_day_booking_from_quote` books it with the quoted days and price, already `confirmed` (the owner agreed to
+it when sending the offer, so it skips the requests list), and marks the quote `accepted`, so a link works once. Both booking functions use the internal `insert_day_booking` (capacity check + insert), which the
 public cannot call. Until email/SMS exist (week 8), the owner sends the link with the Viber/WhatsApp/SMS buttons.
 
 ## Error codes from the RPCs (map these to translated messages)

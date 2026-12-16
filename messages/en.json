@@ -59,7 +59,6 @@
     "doneSlot": "Requested: {date} at {time}",
     "doneContact": "We hold this time for you until we confirm it. We will contact you soon at {phone} via Viber, WhatsApp or SMS.",
     "dayLong": "{weekday}, {month} {day}",
-    "dayMonth": "{month} {day}",
     "donePending": "Waiting for confirmation"
   },
   "errors": {
@@ -107,6 +106,7 @@
     "services": "Services",
     "priceList": "Prices",
     "gallery": "Our work",
+    "videos": "Videos",
     "team": "Team",
     "reviews": "Reviews",
     "contact": "Contact",
@@ -199,10 +199,19 @@
     "galleryClose": "Close",
     "galleryPrev": "Previous job",
     "galleryNext": "Next job",
+    "heroDrag": "Drag",
     "galleryCompare": "Before and after: drag to compare",
     "galleryMore": "Show more",
     "galleryCounter": "{n} / {total}",
-    "galleryInstagram": "More of our work on Instagram"
+    "galleryInstagram": "More of our work on Instagram",
+    "videosIntro": "See how we work, step by step.",
+    "videoPlay": "Play video",
+    "videoPlayNamed": "Play video: {caption}",
+    "videoClose": "Close video",
+    "videoShow": "Show video {n}",
+    "videoPrev": "Previous video",
+    "videoNext": "Next video",
+    "videoWatch": "Watch video"
   },
   "weekdaysLong": {
     "0": "Sunday",
@@ -274,7 +283,8 @@
       "closeMenu": "Close menu",
       "brand": "Brand",
       "content": "Page content",
-      "gallery": "Gallery"
+      "gallery": "Gallery",
+      "videos": "Videos"
     },
     "dashboard": {
       "title": "Overview",
@@ -322,7 +332,6 @@
     "calendar": {
       "title": "Calendar",
       "dayCount": "{used}/{capacity}",
-      "dayCountFull": "{used}/{capacity} · full",
       "appointments": "{count, plural, one {# appointment} other {# appointments}}",
       "closed": "Closed",
       "empty": "No bookings.",
@@ -394,7 +403,14 @@
       "priceInvalid": "Enter the price as a number, e.g. 150 or 149.50.",
       "savePrice": "Save price",
       "priceSaved": "Price saved.",
-      "shareConfirmedPrice": "Hello {name}, your booking is confirmed: {service}, {when}. Price: {price}. See you! {business}"
+      "shareConfirmedPrice": "Hello {name}, your booking is confirmed: {service}, {when}. Price: {price}. See you! {business}",
+      "dropOffAt": "{date}, drop off at {time}",
+      "dropOffTime": "Drop-off time",
+      "dropOffTimeHint": "When the customer should bring the car. Shown in the message to the customer. Empty = {time} (usual).",
+      "timeInvalid": "Enter the time like 09:30.",
+      "saveDropOffTime": "Save time",
+      "dropOffSaved": "Time saved.",
+      "dropOffRow": "Drop-off"
     },
     "quotes": {
       "title": "Quote requests",
@@ -419,7 +435,7 @@
       "received": "Received",
       "photos": "Photos",
       "noPhotos": "The customer sent no photos.",
-      "openPhoto": "Open photo {n} full size",
+      "openPhoto": "Open photo {n}",
       "reply": "Offer",
       "replyHint": "The customer gets a link that shows the offer and lets them pick the drop-off day.",
       "service": "Service",
@@ -435,7 +451,12 @@
       "acceptedInfo": "The customer booked {date}.",
       "openBooking": "Open booking",
       "declinedInfo": "The request was declined.",
-      "invalid": "Check the price and number of days."
+      "invalid": "Check the price and number of days.",
+      "photoClose": "Close",
+      "photoPrev": "Previous photo",
+      "photoNext": "Next photo",
+      "photoCounter": "Photo {n} of {total}",
+      "photoOriginal": "Open original"
     },
     "requests": {
       "title": "Booking requests",
@@ -448,7 +469,9 @@
       "confirmFor": "Confirm booking for {name}",
       "declineFor": "Decline booking for {name}",
       "price": "Price ({currency})",
-      "priceFor": "Price for {name}"
+      "priceFor": "Price for {name}",
+      "dropOffTime": "Drop off at",
+      "dropOffTimeFor": "Drop-off time for {name}"
     },
     "brand": {
       "title": "Brand settings",
@@ -579,7 +602,7 @@
     },
     "gallery": {
       "title": "Gallery",
-      "intro": "Photos of your work on the public page. The newest photo is also shown in the hero.",
+      "intro": "Photos of your work on the public page. The work marked “In hero” is also shown at the top of the page (works with a before photo come first).",
       "view": "View gallery",
       "visible": {
         "title": "Show the gallery on the page",
@@ -627,6 +650,54 @@
         "saveCaption": "Save",
         "captionFailed": "The caption was not saved. Please try again."
       }
+    },
+    "videos": {
+      "title": "Videos",
+      "intro": "Short videos of your work on the public site, e.g. a seat being reupholstered from start to finish. 15–30 seconds works best.",
+      "view": "View on the site",
+      "visible": {
+        "title": "Show the videos section on the site",
+        "on": "The videos section is visible to customers (once it has at least one video).",
+        "off": "The videos section is hidden. Your videos stay saved."
+      },
+      "add": {
+        "title": "Add a video",
+        "intro": "MP4, MOV or WebM up to 50 MB. A preview image is made from the video automatically.",
+        "tip": "Tip: film upright and keep it short. On iPhone, set Settings › Camera › Formats › \"Most Compatible\" so the video plays in every browser.",
+        "choose": "Choose a video",
+        "change": "Change video",
+        "clear": "Remove",
+        "caption": "Caption (optional)",
+        "captionHint": "Short, shown under the video.",
+        "captionPlaceholder": "e.g. Golf 7 – new headliner",
+        "submit": "Add video",
+        "preparing": "Preparing the video…",
+        "uploading": "Uploading… {percent}%",
+        "done": "Video added.",
+        "full": "You have the maximum number of videos ({max}). Delete one to add a new one.",
+        "errorType": "Use an MP4, MOV or WebM video.",
+        "errorSize": "The video is larger than 50 MB. Trim it or send it compressed (e.g. to yourself on WhatsApp) and try again.",
+        "errorRead": "This video cannot be opened in the browser. Try the MP4 format.",
+        "errorUpload": "The upload failed. Check your connection and try again.",
+        "errorSave": "The video was uploaded but not saved. Please try again."
+      },
+      "list": {
+        "title": "Your videos ({count})",
+        "empty": "No videos yet. Add the first one above.",
+        "videoAlt": "Video {n}",
+        "moveUp": "Move video {n} earlier",
+        "moveDown": "Move video {n} later",
+        "delete": "Delete video {n}",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "deleteFailed": "Delete failed. Please try again.",
+        "moveFailed": "The order was not saved. Please try again.",
+        "caption": "Caption",
+        "addCaption": "Add a caption",
+        "editCaption": "Edit the caption of video {n}",
+        "saveCaption": "Save",
+        "captionFailed": "The caption was not saved. Please try again."
+      }
     }
   },
   "offer": {
@@ -639,8 +710,8 @@
     "pickDay": "Pick the day you bring the car",
     "confirm": "Confirm {date}",
     "pickFirst": "Pick a day",
-    "done": "Request sent",
-    "doneBody": "Requested: {date}, drop off by {time}. We will contact you soon to confirm.",
+    "done": "Your booking is confirmed",
+    "doneBody": "Your booking: {date}, drop off by {time}. See you then!",
     "accepted": "You already booked: {date}.",
     "closed": "This offer is no longer active. Please call us."
   }

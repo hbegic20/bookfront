@@ -43,6 +43,15 @@ describe('service worker caching rules', () => {
     expect(strategyFor(req('https://fonts.gstatic.com/s/inter/v1.woff2'))).toBe('stale-while-revalidate');
   });
 
+  it('never caches videos or partial (range) requests', () => {
+    expect(strategyFor(req('https://abc.supabase.co/storage/v1/object/public/videos/t/1.mp4'))).toBe('network-only');
+    expect(strategyFor(req('https://abc.supabase.co/storage/v1/object/public/videos/t/1.MOV'))).toBe('network-only');
+    expect(strategyFor(req('https://abc.supabase.co/storage/v1/object/public/videos/t/1-poster.jpg'))).toBe('stale-while-revalidate');
+    expect(strategyFor(req('https://abc.supabase.co/storage/v1/object/public/gallery/x.webp', { headers: { Range: 'bytes=0-' } }))).toBe(
+      'network-only',
+    );
+  });
+
   it('keeps public pages for offline, but not booking, status or admin pages', () => {
     expect(strategyFor(req('/msdesign', { mode: 'navigate' }))).toBe('network-first');
     expect(strategyFor(req('/', { mode: 'navigate' }))).toBe('network-first');

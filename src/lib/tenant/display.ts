@@ -1,10 +1,11 @@
 import { phoneDigits } from '../text';
 import type { SectionId, TenantConfig } from './schema';
 
-const LINKABLE: SectionId[] = ['process', 'services', 'priceList', 'gallery', 'team', 'reviews', 'contact'];
+const LINKABLE: SectionId[] = ['process', 'services', 'priceList', 'gallery', 'videos', 'team', 'reviews', 'contact'];
 
 export interface SectionData {
   galleryItems: number;
+  videos: number;
   services: number;
   staff: number;
 }
@@ -12,6 +13,7 @@ export interface SectionData {
 export function shownSections(config: Pick<TenantConfig, 'sections' | 'features' | 'content'>, data: SectionData): SectionId[] {
   const hasContent: Partial<Record<SectionId, boolean>> = {
     gallery: config.features.gallery && data.galleryItems > 0,
+    videos: data.videos > 0,
     services: data.services > 0,
     priceList: data.services > 0,
     team: data.staff > 0,

@@ -10,6 +10,7 @@ export const sectionIds = [
   'services',
   'priceList',
   'gallery',
+  'videos',
   'team',
   'stats',
   'reviews',
