@@ -205,7 +205,7 @@ function Lightbox({
             <Compare key={photo.key} photo={photo} labels={labels} />
           ) : (
             <div className="relative size-full">
-              <Image src={photo.after} alt={photo.alt} fill unoptimized className="object-contain" />
+              <Image src={photo.after} alt={photo.alt} fill sizes="100vw" className="object-contain" />
             </div>
           )}
           <button
@@ -245,12 +245,26 @@ function Lightbox({
 
 function Compare({ photo, labels }: { photo: GalleryPhoto; labels: GalleryLabels }) {
   const [split, setSplit] = useState(50);
+  const [ratio, setRatio] = useState(4 / 3);
 
   return (
-    <div className="relative aspect-[4/3] max-h-full w-full max-w-[min(100%,calc((100dvh-9rem)*4/3))] overflow-hidden rounded-brand select-none">
-      <Image src={photo.after} alt={photo.alt} fill unoptimized className="object-cover" />
+    <div
+      className="relative max-h-full w-full overflow-hidden rounded-brand select-none"
+      style={{ aspectRatio: ratio, maxWidth: `min(100%, calc((100dvh - 9rem) * ${ratio}))` }}
+    >
+      <Image
+        src={photo.after}
+        alt={photo.alt}
+        fill
+        sizes="(min-width: 768px) calc(100vw - 10rem), 100vw"
+        onLoad={(e) => {
+          const img = e.currentTarget;
+          if (img.naturalWidth && img.naturalHeight) setRatio(img.naturalWidth / img.naturalHeight);
+        }}
+        className="object-cover"
+      />
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
-        <Image src={photo.before!} alt={photo.beforeAlt ?? ''} fill unoptimized className="object-cover" />
+        <Image src={photo.before!} alt={photo.beforeAlt ?? ''} fill sizes="(min-width: 768px) calc(100vw - 10rem), 100vw" className="object-cover" />
       </div>
       <span aria-hidden="true" className={`${chip} absolute top-3 left-3 bg-ink text-bg`}>
         {labels.before}
