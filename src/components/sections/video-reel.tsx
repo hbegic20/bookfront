@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { Lightbox, lightboxButton, lightboxCounter, useReturnFocus } from '@/components/ui/lightbox';
 
-export interface ReelVideo {
+interface ReelVideo {
   key: string;
   src: string;
   poster: string;
@@ -20,9 +21,6 @@ interface ReelLabels {
   next: string;
   counter: string;
 }
-
-const navButton =
-  'size-12 items-center justify-center rounded-full bg-bg/15 text-bg backdrop-blur hover:bg-bg/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg disabled:opacity-30';
 
 const SWIPE_PX = 50;
 
@@ -48,7 +46,7 @@ export function VideoReel({ videos, portrait, labels }: { videos: ReelVideo[]; p
   const swipe = useRef<{ x: number; moved: boolean } | null>(null);
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
-  const cards = useRef<(HTMLButtonElement | null)[]>([]);
+  const returnFocus = useReturnFocus();
   const [inView, setInView] = useState(false);
   const [preview, setPreview] = useState(false);
   const current = videos[active]!;
@@ -68,11 +66,11 @@ export function VideoReel({ videos, portrait, labels }: { videos: ReelVideo[]; p
   const go = (i: number) => setActive(Math.min(videos.length - 1, Math.max(0, i)));
 
   function close() {
-    const last = open;
+    if (open !== null) {
+      setActive(open);
+      returnFocus.focus(open);
+    }
     setOpen(null);
-    if (last === null) return;
-    setActive(last);
-    requestAnimationFrame(() => cards.current[last]?.focus());
   }
 
   return (
@@ -109,9 +107,7 @@ export function VideoReel({ videos, portrait, labels }: { videos: ReelVideo[]; p
           return (
             <button
               key={video.key}
-              ref={(el) => {
-                cards.current[i] = el;
-              }}
+              ref={returnFocus.register(i)}
               type="button"
               tabIndex={Math.abs(offset) > 1 ? -1 : 0}
               aria-hidden={Math.abs(offset) > 2 ? true : undefined}
@@ -165,7 +161,7 @@ export function VideoReel({ videos, portrait, labels }: { videos: ReelVideo[]; p
         </p>
         {many ? (
           <div className="flex items-center gap-4">
-            <button type="button" onClick={() => go(active - 1)} disabled={active === 0} aria-label={labels.prev} className={`${navButton} inline-flex`}>
+            <button type="button" onClick={() => go(active - 1)} disabled={active === 0} aria-label={labels.prev} className={`${lightboxButton} inline-flex`}>
               <ChevronLeft aria-hidden="true" size={22} />
             </button>
             <span className="font-heading text-sm font-bold tracking-widest text-on-ink tabular-nums">
@@ -176,7 +172,7 @@ export function VideoReel({ videos, portrait, labels }: { videos: ReelVideo[]; p
               onClick={() => go(active + 1)}
               disabled={active === videos.length - 1}
               aria-label={labels.next}
-              className={`${navButton} inline-flex`}
+              className={`${lightboxButton} inline-flex`}
             >
               <ChevronRight aria-hidden="true" size={22} />
             </button>
@@ -222,95 +218,29 @@ function VideoLightbox({
   onIndex: (i: number) => void;
   onClose: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const video = videos[index]!;
-  const hasPrev = index > 0;
-  const hasNext = index < videos.length - 1;
-
-  useEffect(() => {
-    const el = dialog.current;
-    if (!el) return;
-    el.showModal();
-    const root = document.documentElement;
-    const previous = root.style.overflow;
-    root.style.overflow = 'hidden';
-    return () => {
-      root.style.overflow = previous;
-      if (el.open) el.close();
-    };
-  }, []);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft' && index > 0) onIndex(index - 1);
-      if (e.key === 'ArrowRight' && index < videos.length - 1) onIndex(index + 1);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [index, videos.length, onIndex]);
 
   return (
-    <dialog
-      ref={dialog}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      aria-label={video.play}
-      className="m-0 size-full max-h-none max-w-none bg-ink p-0 text-bg backdrop:bg-ink"
+    <Lightbox
+      label={video.play}
+      status={lightboxCounter(labels.counter, index + 1, videos.length)}
+      index={index}
+      count={videos.length}
+      labels={labels}
+      onIndex={onIndex}
+      onClose={onClose}
+      caption={video.caption}
     >
-      <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
-          <p className="text-sm font-semibold tabular-nums text-on-ink" aria-live="polite">
-            {labels.counter.replace('{n}', String(index + 1)).replace('{total}', String(videos.length))}
-          </p>
-          <button type="button" onClick={onClose} aria-label={labels.close} className={`${navButton} inline-flex`}>
-            <X aria-hidden="true" size={22} />
-          </button>
-        </div>
-        <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-4 md:px-20">
-          <video
-            key={video.key}
-            src={video.src}
-            poster={video.poster}
-            controls
-            autoPlay
-            playsInline
-            preload="auto"
-            className="max-h-full max-w-full rounded-brand bg-ink"
-          />
-          <button
-            type="button"
-            onClick={() => onIndex(index - 1)}
-            disabled={!hasPrev}
-            aria-label={labels.prev}
-            className={`${navButton} absolute top-1/2 left-4 hidden -translate-y-1/2 md:inline-flex`}
-          >
-            <ChevronLeft aria-hidden="true" size={24} />
-          </button>
-          <button
-            type="button"
-            onClick={() => onIndex(index + 1)}
-            disabled={!hasNext}
-            aria-label={labels.next}
-            className={`${navButton} absolute top-1/2 right-4 hidden -translate-y-1/2 md:inline-flex`}
-          >
-            <ChevronRight aria-hidden="true" size={24} />
-          </button>
-        </div>
-        {video.caption ? <p className="px-6 pb-4 text-center text-lg font-semibold text-bg md:pb-6">{video.caption}</p> : null}
-        <div className="flex justify-center gap-6 pb-6 md:hidden">
-          <button type="button" onClick={() => onIndex(index - 1)} disabled={!hasPrev} aria-label={labels.prev} className={`${navButton} inline-flex`}>
-            <ChevronLeft aria-hidden="true" size={24} />
-          </button>
-          <button type="button" onClick={() => onIndex(index + 1)} disabled={!hasNext} aria-label={labels.next} className={`${navButton} inline-flex`}>
-            <ChevronRight aria-hidden="true" size={24} />
-          </button>
-        </div>
-      </div>
-    </dialog>
+      <video
+        key={video.key}
+        src={video.src}
+        poster={video.poster}
+        controls
+        autoPlay
+        playsInline
+        preload="auto"
+        className="max-h-full max-w-full rounded-brand bg-ink"
+      />
+    </Lightbox>
   );
 }

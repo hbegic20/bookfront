@@ -59,7 +59,6 @@
     "doneSlot": "Traženi termin: {date} u {time}",
     "doneContact": "Termin čuvamo za vas dok ga ne potvrdimo. Uskoro ćemo vam se javiti na {phone} putem Vibera, WhatsAppa ili SMS-a.",
     "dayLong": "{weekday}, {day}. {month}",
-    "dayMonth": "{day}. {month}",
     "donePending": "Čeka potvrdu"
   },
   "errors": {
@@ -333,7 +332,6 @@
     "calendar": {
       "title": "Kalendar",
       "dayCount": "{used}/{capacity}",
-      "dayCountFull": "{used}/{capacity} · puno",
       "appointments": "{count, plural, one {# termin} few {# termina} other {# termina}}",
       "closed": "Ne radimo",
       "empty": "Nema rezervacija.",

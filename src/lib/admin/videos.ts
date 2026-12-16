@@ -2,13 +2,13 @@ import { z } from 'zod';
 import { tenantConfigSchema, type SectionId } from '../tenant/schema';
 import { captionSchema, type VisibilityResult } from './gallery';
 
-export const VIDEO_TYPES = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' } as const;
+const VIDEO_TYPES = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' } as const;
 export type VideoExt = (typeof VIDEO_TYPES)[keyof typeof VIDEO_TYPES];
-export const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
 export const VIDEOS_MAX = 6;
 export const POSTER_MAX_SIDE = 1280;
 
-export type VideoCheck = 'ok' | 'type' | 'size';
+type VideoCheck = 'ok' | 'type' | 'size';
 
 export function videoExt(type: string): VideoExt | null {
   return (VIDEO_TYPES as Record<string, VideoExt>)[type] ?? null;
@@ -39,7 +39,6 @@ export const newVideoSchema = z.object({
   width: z.number().int().min(1).max(10000),
   height: z.number().int().min(1).max(10000),
 });
-export type NewVideo = z.infer<typeof newVideoSchema>;
 
 export function moveKey(keys: string[], key: string, direction: -1 | 1): string[] {
   const from = keys.indexOf(key);

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, typ
 import Image from 'next/image';
 import { ChevronsLeftRight } from 'lucide-react';
 
-export interface HeroStageProps {
+interface HeroStageProps {
   after: { src: string; alt: string };
   before: { src: string; alt: string } | null;
   labels: { before: string; after: string; compare: string; drag: string };

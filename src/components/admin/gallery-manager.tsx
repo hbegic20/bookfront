@@ -3,9 +3,10 @@
 import { useId, useState, useTransition, type ChangeEvent } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ImagePlus, Pencil, Trash2 } from 'lucide-react';
+import { ImagePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { deleteGalleryItem, galleryAdded, saveGalleryCaption, setGalleryVisible } from '@/app/admin/[tenant]/gallery/actions';
+import { CaptionEditor, DeleteButton, VisibilitySwitch, mediaCard } from '@/components/admin/media-controls';
 import { Field, inputClass } from '@/components/booking/field';
 import { Alert } from '@/components/ui/alert';
 import { bigButton, quietLinkButton } from '@/components/ui/styles';
@@ -18,7 +19,6 @@ import type { GalleryPhotoItem } from '@/lib/tenant/get-tenant';
 type Picked = { file: File; url: string } | null;
 type UploadError = 'errorType' | 'errorSize' | 'errorUpload' | 'errorRead' | 'errorCaption';
 
-const card = 'flex flex-col gap-4 rounded-brand border border-border p-5';
 
 export function GalleryManager({
   slug,
@@ -41,7 +41,6 @@ export function GalleryManager({
   const [busy, setBusy] = useState<'resizing' | 'uploading' | null>(null);
   const [error, setError] = useState<UploadError | null>(null);
   const [added, setAdded] = useState(false);
-  const [pendingVisible, startVisible] = useTransition();
   const full = items.length >= GALLERY_MAX_ITEMS;
   const heroKey = (items.find((item) => item.before) ?? items[0])?.key;
 
@@ -112,41 +111,17 @@ export function GalleryManager({
     router.refresh();
   }
 
-  function toggleVisible() {
-    startVisible(async () => {
-      await setGalleryVisible(slug, !visible);
-      router.refresh();
-    });
-  }
-
   return (
     <div className="flex flex-col gap-8">
-      <section className={`${card} sm:flex-row sm:items-center sm:justify-between`} aria-labelledby="gallery-visible">
-        <div>
-          <h2 id="gallery-visible" className="text-xl font-bold">
-            {t('visible.title')}
-          </h2>
-          <p className="mt-1 text-sm text-muted">{visible ? t('visible.on') : t('visible.off')}</p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={visible}
-          aria-labelledby="gallery-visible"
-          disabled={pendingVisible}
-          onClick={toggleVisible}
-          className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60 ${
-            visible ? 'border-primary bg-primary' : 'border-border bg-surface'
-          }`}
-        >
-          <span
-            aria-hidden="true"
-            className={`inline-block size-6 rounded-full bg-bg shadow transition-transform ${visible ? 'translate-x-6' : 'translate-x-0.5'}`}
-          />
-        </button>
-      </section>
+      <VisibilitySwitch
+        id="gallery-visible"
+        title={t('visible.title')}
+        status={visible ? t('visible.on') : t('visible.off')}
+        visible={visible}
+        onToggle={(next) => setGalleryVisible(slug, next)}
+      />
 
-      <section className={card} aria-labelledby="gallery-add">
+      <section className={mediaCard} aria-labelledby="gallery-add">
         <div>
           <h2 id="gallery-add" className="text-xl font-bold">
             {t('add.title')}
@@ -280,34 +255,14 @@ function PhotoPicker({
 function GalleryTile({ slug, item, n, inHero }: { slug: string; item: GalleryPhotoItem; n: number; inHero: boolean }) {
   const t = useTranslations('admin.gallery.list');
   const router = useRouter();
-  const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(item.caption);
-  const [captionFailed, setCaptionFailed] = useState(false);
-
-  function saveCaption() {
-    start(async () => {
-      const result = await saveGalleryCaption(slug, item.key, draft);
-      if (!result.ok) {
-        setCaptionFailed(true);
-        return;
-      }
-      setCaptionFailed(false);
-      setEditing(false);
-      router.refresh();
-    });
-  }
 
   function remove() {
     start(async () => {
       const result = await deleteGalleryItem(slug, item.key);
-      if (!result.ok) {
-        setFailed(true);
-        return;
-      }
-      router.refresh();
+      setFailed(!result.ok);
+      if (result.ok) router.refresh();
     });
   }
 
@@ -329,90 +284,24 @@ function GalleryTile({ slug, item, n, inHero }: { slug: string; item: GalleryPho
         ) : null}
       </div>
       <div className="border-b border-border px-3 py-2">
-        {editing ? (
-          <div className="flex flex-col gap-2">
-            <label htmlFor={`caption-${item.key}`} className="text-sm font-medium">
-              {t('caption')}
-            </label>
-            <input
-              id={`caption-${item.key}`}
-              value={draft}
-              maxLength={CAPTION_MAX}
-              autoFocus
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') saveCaption();
-                if (e.key === 'Escape') {
-                  setDraft(item.caption);
-                  setEditing(false);
-                }
-              }}
-              className={inputClass}
-            />
-            <span className="flex gap-1">
-              <button
-                type="button"
-                onClick={saveCaption}
-                disabled={pending}
-                className="min-h-11 rounded-brand bg-primary px-3 text-sm font-semibold text-primary-fg hover:bg-primary/90"
-              >
-                {t('saveCaption')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDraft(item.caption);
-                  setEditing(false);
-                }}
-                className="min-h-11 px-2 text-sm font-semibold text-fg hover:underline"
-              >
-                {t('cancel')}
-              </button>
-            </span>
-            {captionFailed ? (
-              <p role="alert" className="text-sm font-medium">
-                {t('captionFailed')}
-              </p>
-            ) : null}
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            aria-label={t('editCaption', { n })}
-            className="flex min-h-11 w-full items-center justify-between gap-2 text-left hover:text-primary"
-          >
-            <span className={item.caption ? 'font-medium' : 'text-sm text-muted'}>{item.caption || t('addCaption')}</span>
-            <Pencil aria-hidden="true" size={16} className="shrink-0" />
-          </button>
-        )}
+        <CaptionEditor
+          id={`caption-${item.key}`}
+          caption={item.caption}
+          maxLength={CAPTION_MAX}
+          labels={{
+            caption: t('caption'),
+            add: t('addCaption'),
+            edit: t('editCaption', { n }),
+            save: t('saveCaption'),
+            cancel: t('cancel'),
+            failed: t('captionFailed'),
+          }}
+          onSave={(caption) => saveGalleryCaption(slug, item.key, caption)}
+        />
       </div>
       <div className="flex min-h-14 items-center justify-between gap-2 px-3 py-2">
         <span className="text-sm text-muted">{item.before ? t('pair') : t('single')}</span>
-        {confirming ? (
-          <span className="flex gap-1">
-            <button
-              type="button"
-              onClick={remove}
-              disabled={pending}
-              className="min-h-11 rounded-brand bg-fg px-3 text-sm font-semibold text-bg hover:bg-fg/90"
-            >
-              {t('confirm')}
-            </button>
-            <button type="button" onClick={() => setConfirming(false)} className="min-h-11 px-2 text-sm font-semibold text-fg hover:underline">
-              {t('cancel')}
-            </button>
-          </span>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setConfirming(true)}
-            aria-label={t('delete', { n })}
-            className="inline-flex size-11 items-center justify-center rounded-brand border border-border text-fg hover:border-primary hover:text-primary"
-          >
-            <Trash2 aria-hidden="true" size={18} />
-          </button>
-        )}
+        <DeleteButton label={t('delete', { n })} confirm={t('confirm')} cancel={t('cancel')} pending={pending} onDelete={remove} />
       </div>
       {failed ? (
         <p role="alert" className="px-3 pb-3 text-sm font-medium">

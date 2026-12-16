@@ -3,9 +3,10 @@
 import { useId, useState, useTransition, type ChangeEvent } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ArrowDown, ArrowUp, Clapperboard, Pencil, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Clapperboard } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { deleteVideo, moveVideo, saveVideoCaption, setVideosVisible, videoAdded } from '@/app/admin/[tenant]/videos/actions';
+import { CaptionEditor, DeleteButton, VisibilitySwitch, mediaCard, mediaIconButton } from '@/components/admin/media-controls';
 import { Field, inputClass } from '@/components/booking/field';
 import { Alert } from '@/components/ui/alert';
 import { bigButton, quietLinkButton } from '@/components/ui/styles';
@@ -20,9 +21,6 @@ import type { PublicVideo } from '@/lib/tenant/get-tenant';
 type Picked = { file: File; url: string } | null;
 type UploadError = 'errorType' | 'errorSize' | 'errorUpload' | 'errorRead' | 'errorSave' | 'full';
 
-const card = 'flex flex-col gap-4 rounded-brand border border-border p-5';
-const iconButton =
-  'inline-flex size-11 items-center justify-center rounded-brand border border-border text-fg hover:border-primary hover:text-primary disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg';
 
 export function VideoManager({
   slug,
@@ -46,7 +44,6 @@ export function VideoManager({
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<UploadError | null>(null);
   const [added, setAdded] = useState(false);
-  const [pendingVisible, startVisible] = useTransition();
   const full = videos.length >= VIDEOS_MAX;
 
   function pick(e: ChangeEvent<HTMLInputElement>) {
@@ -118,41 +115,17 @@ export function VideoManager({
     router.refresh();
   }
 
-  function toggleVisible() {
-    startVisible(async () => {
-      await setVideosVisible(slug, !visible);
-      router.refresh();
-    });
-  }
-
   return (
     <div className="flex flex-col gap-8">
-      <section className={`${card} sm:flex-row sm:items-center sm:justify-between`} aria-labelledby="videos-visible">
-        <div>
-          <h2 id="videos-visible" className="text-xl font-bold">
-            {t('visible.title')}
-          </h2>
-          <p className="mt-1 text-sm text-muted">{visible ? t('visible.on') : t('visible.off')}</p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={visible}
-          aria-labelledby="videos-visible"
-          disabled={pendingVisible}
-          onClick={toggleVisible}
-          className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60 ${
-            visible ? 'border-primary bg-primary' : 'border-border bg-surface'
-          }`}
-        >
-          <span
-            aria-hidden="true"
-            className={`inline-block size-6 rounded-full bg-bg shadow transition-transform ${visible ? 'translate-x-6' : 'translate-x-0.5'}`}
-          />
-        </button>
-      </section>
+      <VisibilitySwitch
+        id="videos-visible"
+        title={t('visible.title')}
+        status={visible ? t('visible.on') : t('visible.off')}
+        visible={visible}
+        onToggle={(next) => setVideosVisible(slug, next)}
+      />
 
-      <section className={card} aria-labelledby="videos-add">
+      <section className={mediaCard} aria-labelledby="videos-add">
         <div>
           <h2 id="videos-add" className="text-xl font-bold">
             {t('add.title')}
@@ -265,42 +238,14 @@ export function VideoManager({
 function VideoTile({ slug, video, n, last }: { slug: string; video: PublicVideo; n: number; last: boolean }) {
   const t = useTranslations('admin.videos.list');
   const router = useRouter();
-  const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState<'deleteFailed' | 'moveFailed' | null>(null);
   const [pending, start] = useTransition();
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(video.caption);
-  const [captionFailed, setCaptionFailed] = useState(false);
 
-  function saveCaption() {
+  function run(action: () => Promise<{ ok: boolean }>, error: 'deleteFailed' | 'moveFailed') {
     start(async () => {
-      const result = await saveVideoCaption(slug, video.key, draft);
-      if (!result.ok) {
-        setCaptionFailed(true);
-        return;
-      }
-      setCaptionFailed(false);
-      setEditing(false);
-      router.refresh();
-    });
-  }
-
-  function move(direction: -1 | 1) {
-    start(async () => {
-      const result = await moveVideo(slug, video.key, direction);
-      setFailed(result.ok ? null : 'moveFailed');
+      const result = await action();
+      setFailed(result.ok ? null : error);
       if (result.ok) router.refresh();
-    });
-  }
-
-  function remove() {
-    start(async () => {
-      const result = await deleteVideo(slug, video.key);
-      if (!result.ok) {
-        setFailed('deleteFailed');
-        return;
-      }
-      router.refresh();
     });
   }
 
@@ -319,92 +264,49 @@ function VideoTile({ slug, video, n, last }: { slug: string; video: PublicVideo;
         </span>
       </div>
       <div className="border-b border-border px-3 py-2">
-        {editing ? (
-          <div className="flex flex-col gap-2">
-            <label htmlFor={`video-caption-${video.key}`} className="text-sm font-medium">
-              {t('caption')}
-            </label>
-            <input
-              id={`video-caption-${video.key}`}
-              value={draft}
-              maxLength={CAPTION_MAX}
-              autoFocus
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') saveCaption();
-                if (e.key === 'Escape') {
-                  setDraft(video.caption);
-                  setEditing(false);
-                }
-              }}
-              className={inputClass}
-            />
-            <span className="flex gap-1">
-              <button
-                type="button"
-                onClick={saveCaption}
-                disabled={pending}
-                className="min-h-11 rounded-brand bg-primary px-3 text-sm font-semibold text-primary-fg hover:bg-primary/90"
-              >
-                {t('saveCaption')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDraft(video.caption);
-                  setEditing(false);
-                }}
-                className="min-h-11 px-2 text-sm font-semibold text-fg hover:underline"
-              >
-                {t('cancel')}
-              </button>
-            </span>
-            {captionFailed ? (
-              <p role="alert" className="text-sm font-medium">
-                {t('captionFailed')}
-              </p>
-            ) : null}
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            aria-label={t('editCaption', { n })}
-            className="flex min-h-11 w-full items-center justify-between gap-2 text-left hover:text-primary"
-          >
-            <span className={video.caption ? 'font-medium' : 'text-sm text-muted'}>{video.caption || t('addCaption')}</span>
-            <Pencil aria-hidden="true" size={16} className="shrink-0" />
-          </button>
-        )}
+        <CaptionEditor
+          id={`video-caption-${video.key}`}
+          caption={video.caption}
+          maxLength={CAPTION_MAX}
+          labels={{
+            caption: t('caption'),
+            add: t('addCaption'),
+            edit: t('editCaption', { n }),
+            save: t('saveCaption'),
+            cancel: t('cancel'),
+            failed: t('captionFailed'),
+          }}
+          onSave={(caption) => saveVideoCaption(slug, video.key, caption)}
+        />
       </div>
       <div className="flex min-h-14 items-center justify-between gap-2 px-3 py-2">
         <span className="flex gap-1">
-          <button type="button" onClick={() => move(-1)} disabled={pending || n === 1} aria-label={t('moveUp', { n })} className={iconButton}>
+          <button
+            type="button"
+            onClick={() => run(() => moveVideo(slug, video.key, -1), 'moveFailed')}
+            disabled={pending || n === 1}
+            aria-label={t('moveUp', { n })}
+            className={mediaIconButton}
+          >
             <ArrowUp aria-hidden="true" size={18} />
           </button>
-          <button type="button" onClick={() => move(1)} disabled={pending || last} aria-label={t('moveDown', { n })} className={iconButton}>
+          <button
+            type="button"
+            onClick={() => run(() => moveVideo(slug, video.key, 1), 'moveFailed')}
+            disabled={pending || last}
+            aria-label={t('moveDown', { n })}
+            className={mediaIconButton}
+          >
             <ArrowDown aria-hidden="true" size={18} />
           </button>
         </span>
-        {confirming ? (
-          <span className="flex gap-1">
-            <button
-              type="button"
-              onClick={remove}
-              disabled={pending}
-              className="min-h-11 rounded-brand bg-fg px-3 text-sm font-semibold text-bg hover:bg-fg/90"
-            >
-              {t('confirm')}
-            </button>
-            <button type="button" onClick={() => setConfirming(false)} className="min-h-11 px-2 text-sm font-semibold text-fg hover:underline">
-              {t('cancel')}
-            </button>
-          </span>
-        ) : (
-          <button type="button" onClick={() => setConfirming(true)} aria-label={t('delete', { n })} className={iconButton}>
-            <Trash2 aria-hidden="true" size={18} />
-          </button>
-        )}
+        <DeleteButton
+          label={t('delete', { n })}
+          confirm={t('confirm')}
+          cancel={t('cancel')}
+          pending={pending}
+          onDelete={() => run(() => deleteVideo(slug, video.key), 'deleteFailed')}
+        />
       </div>
       {failed ? (
         <p role="alert" className="px-3 pb-3 text-sm font-medium">

@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, ChevronsLeftRight, Expand, X } from 'lucide-react';
+import { ChevronsLeftRight, Expand } from 'lucide-react';
+import { Lightbox, lightboxCounter, useReturnFocus } from '@/components/ui/lightbox';
 
 export interface GalleryPhoto {
   key: string;
@@ -27,8 +28,6 @@ export interface GalleryLabels {
 
 const PAGE = 7;
 const chip = 'rounded-full px-2.5 py-1 text-[12px] font-semibold';
-const navButton =
-  'size-12 items-center justify-center rounded-full bg-bg/15 text-bg backdrop-blur hover:bg-bg/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg disabled:opacity-30';
 
 function tileShape(i: number): string {
   if (i % PAGE === 0) return 'col-span-2 row-span-2';
@@ -39,13 +38,12 @@ function tileShape(i: number): string {
 export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels: GalleryLabels }) {
   const [shown, setShown] = useState(PAGE);
   const [open, setOpen] = useState<number | null>(null);
-  const triggers = useRef<(HTMLButtonElement | null)[]>([]);
+  const returnFocus = useReturnFocus();
   const visible = photos.slice(0, shown);
 
   function close() {
-    const last = open;
+    if (open !== null) returnFocus.focus(open);
     setOpen(null);
-    if (last !== null) requestAnimationFrame(() => triggers.current[last]?.focus());
   }
 
   return (
@@ -54,9 +52,7 @@ export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels
         {visible.map((photo, i) => (
           <li key={photo.key} className={`reveal ${tileShape(i)}`}>
             <button
-              ref={(el) => {
-                triggers.current[i] = el;
-              }}
+              ref={returnFocus.register(i)}
               type="button"
               onClick={() => setOpen(i)}
               aria-label={photo.caption ? `${labels.open}: ${photo.caption}` : `${labels.open} ${i + 1}`}
@@ -117,7 +113,7 @@ export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels
         </div>
       ) : null}
       {open !== null ? (
-        <Lightbox
+        <GalleryLightbox
           photos={photos}
           index={open}
           labels={labels}
@@ -132,7 +128,7 @@ export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels
   );
 }
 
-function Lightbox({
+function GalleryLightbox({
   photos,
   index,
   labels,
@@ -145,111 +141,32 @@ function Lightbox({
   onIndex: (i: number) => void;
   onClose: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const swipeStart = useRef<number | null>(null);
   const photo = photos[index]!;
-  const hasPrev = index > 0;
-  const hasNext = index < photos.length - 1;
-
-  useEffect(() => {
-    const el = dialog.current;
-    if (!el) return;
-    el.showModal();
-    const root = document.documentElement;
-    const previous = root.style.overflow;
-    root.style.overflow = 'hidden';
-    return () => {
-      root.style.overflow = previous;
-      if (el.open) el.close();
-    };
-  }, []);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === 'INPUT') return;
-      if (e.key === 'ArrowLeft' && index > 0) onIndex(index - 1);
-      if (e.key === 'ArrowRight' && index < photos.length - 1) onIndex(index + 1);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [index, photos.length, onIndex]);
-
-  function onPointerDown(e: PointerEvent) {
-    if ((e.target as HTMLElement).tagName === 'INPUT') return;
-    swipeStart.current = e.clientX;
-  }
-
-  function onPointerUp(e: PointerEvent) {
-    if (swipeStart.current === null) return;
-    const dx = e.clientX - swipeStart.current;
-    swipeStart.current = null;
-    if (dx > 60 && hasPrev) onIndex(index - 1);
-    if (dx < -60 && hasNext) onIndex(index + 1);
-  }
 
   return (
-    <dialog
-      ref={dialog}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      aria-label={photo.alt}
-      className="m-0 size-full max-h-none max-w-none bg-ink p-0 text-bg backdrop:bg-ink"
+    <Lightbox
+      label={photo.alt}
+      status={
+        <>
+          {lightboxCounter(labels.counter, index + 1, photos.length)}
+          {photo.caption ? <span className="sr-only">{`, ${photo.caption}`}</span> : null}
+        </>
+      }
+      index={index}
+      count={photos.length}
+      labels={labels}
+      onIndex={onIndex}
+      onClose={onClose}
+      caption={photo.caption}
     >
-      <div className="flex h-full touch-pan-y flex-col" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
-        <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
-          <p className="text-sm font-semibold tabular-nums text-on-ink" aria-live="polite">
-            {labels.counter.replace('{n}', String(index + 1)).replace('{total}', String(photos.length))}
-            {photo.caption ? <span className="sr-only">{`, ${photo.caption}`}</span> : null}
-          </p>
-          <button type="button" onClick={onClose} aria-label={labels.close} className={`${navButton} inline-flex`}>
-            <X aria-hidden="true" size={22} />
-          </button>
+      {photo.before ? (
+        <Compare key={photo.key} photo={photo} labels={labels} />
+      ) : (
+        <div className="relative size-full">
+          <Image src={photo.after} alt={photo.alt} fill sizes="100vw" draggable={false} className="object-contain select-none" />
         </div>
-        <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-4 md:px-20">
-          {photo.before ? (
-            <Compare key={photo.key} photo={photo} labels={labels} />
-          ) : (
-            <div className="relative size-full">
-              <Image src={photo.after} alt={photo.alt} fill sizes="100vw" draggable={false} className="object-contain select-none" />
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => onIndex(index - 1)}
-            disabled={!hasPrev}
-            aria-label={labels.prev}
-            className={`${navButton} absolute top-1/2 left-4 hidden -translate-y-1/2 md:inline-flex`}
-          >
-            <ChevronLeft aria-hidden="true" size={24} />
-          </button>
-          <button
-            type="button"
-            onClick={() => onIndex(index + 1)}
-            disabled={!hasNext}
-            aria-label={labels.next}
-            className={`${navButton} absolute top-1/2 right-4 hidden -translate-y-1/2 md:inline-flex`}
-          >
-            <ChevronRight aria-hidden="true" size={24} />
-          </button>
-        </div>
-        {photo.caption ? (
-          <p className="px-6 pb-4 text-center text-lg font-semibold text-bg md:pb-6">{photo.caption}</p>
-        ) : null}
-        <div className="flex justify-center gap-6 pb-6 md:hidden">
-          <button type="button" onClick={() => onIndex(index - 1)} disabled={!hasPrev} aria-label={labels.prev} className={`${navButton} inline-flex`}>
-            <ChevronLeft aria-hidden="true" size={24} />
-          </button>
-          <button type="button" onClick={() => onIndex(index + 1)} disabled={!hasNext} aria-label={labels.next} className={`${navButton} inline-flex`}>
-            <ChevronRight aria-hidden="true" size={24} />
-          </button>
-        </div>
-      </div>
-    </dialog>
+      )}
+    </Lightbox>
   );
 }
 

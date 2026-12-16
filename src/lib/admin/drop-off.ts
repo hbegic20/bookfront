@@ -1,4 +1,4 @@
-export type DropOffInput = { ok: true; time: string | null } | { ok: false };
+type DropOffInput = { ok: true; time: string | null } | { ok: false };
 
 export function readDropOffTime(raw: FormDataEntryValue | null): DropOffInput {
   const value = String(raw ?? '').trim();
