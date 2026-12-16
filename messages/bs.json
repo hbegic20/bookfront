@@ -405,7 +405,14 @@
       "priceInvalid": "Upišite cijenu kao broj, npr. 150 ili 149,50.",
       "savePrice": "Sačuvaj cijenu",
       "priceSaved": "Cijena je sačuvana.",
-      "shareConfirmedPrice": "Poštovani {name}, vaš termin je potvrđen: {service}, {when}. Cijena: {price}. Vidimo se! {business}"
+      "shareConfirmedPrice": "Poštovani {name}, vaš termin je potvrđen: {service}, {when}. Cijena: {price}. Vidimo se! {business}",
+      "dropOffAt": "{date}, dolazak u {time}",
+      "dropOffTime": "Vrijeme dolaska",
+      "dropOffTimeHint": "Kada kupac treba dovesti auto. Prikazuje se u poruci kupcu. Prazno = {time} (uobičajeno).",
+      "timeInvalid": "Upišite vrijeme kao 09:30.",
+      "saveDropOffTime": "Sačuvaj vrijeme",
+      "dropOffSaved": "Vrijeme je sačuvano.",
+      "dropOffRow": "Dolazak"
     },
     "quotes": {
       "title": "Upiti za ponudu",
@@ -464,7 +471,9 @@
       "confirmFor": "Potvrdi termin za {name}",
       "declineFor": "Odbij termin za {name}",
       "price": "Cijena ({currency})",
-      "priceFor": "Cijena za {name}"
+      "priceFor": "Cijena za {name}",
+      "dropOffTime": "Dolazak u",
+      "dropOffTimeFor": "Vrijeme dolaska za {name}"
     },
     "brand": {
       "title": "Izgled brenda",

@@ -9,6 +9,7 @@ import { Alert } from '@/components/ui/alert';
 import { bigButton, pageTitle, primaryButton } from '@/components/ui/styles';
 import { jobDays, statusOptions } from '@/lib/admin/calendar';
 import { statusLabel, type BookingStatus } from '@/lib/admin/dashboard';
+import { dropOffLabel } from '@/lib/admin/drop-off';
 import { suggestedPrice } from '@/lib/admin/price';
 import { nameOf } from '@/lib/admin/rows';
 import { closureDates, zonedParts } from '@/lib/booking';
@@ -18,7 +19,7 @@ import { formatPrice, telHref } from '@/lib/tenant/display';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { tenantPublicUrl } from '@/lib/tenant/public-url';
 import { capitalize, UUID_RE } from '@/lib/text';
-import { decideRequest, saveBookingPrice, saveInternalNote, updateBookingStatus } from '../actions';
+import { decideRequest, saveBookingPrice, saveDropOffTime, saveInternalNote, updateBookingStatus } from '../actions';
 import { dateTools } from '../../date-tools';
 
 export const instant = false;
@@ -29,9 +30,9 @@ export default async function BookingPage({
   searchParams,
 }: {
   params: Promise<{ tenant: string; id: string }>;
-  searchParams: Promise<{ error?: string; saved?: string; notify?: string; priceSaved?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string; notify?: string; priceSaved?: string; timeSaved?: string }>;
 }) {
-  const [{ tenant: slug, id }, { error: errorCode, saved, notify, priceSaved }] = await Promise.all([params, searchParams]);
+  const [{ tenant: slug, id }, { error: errorCode, saved, notify, priceSaved, timeSaved }] = await Promise.all([params, searchParams]);
   if (!UUID_RE.test(id)) notFound();
   const tenant = await getTenant(slug);
   if (!tenant) notFound();
@@ -42,7 +43,7 @@ export default async function BookingPage({
   const { data: b } = await supabase
     .from('bookings')
     .select(
-      'id, start_date, days, starts_at, ends_at, status, price, customer_note, internal_note, created_at, services(name, price_from, price_to), staff(name), customers(name, phone, email)',
+      'id, start_date, days, starts_at, ends_at, drop_off_time, status, price, customer_note, internal_note, created_at, services(name, price_from, price_to), staff(name), customers(name, phone, email)',
     )
     .eq('id', id)
     .eq('tenant_id', tenant.id)
@@ -107,6 +108,29 @@ export default async function BookingPage({
       </p>
     </div>
   );
+  const dayBooking = Boolean(b.start_date) && config.booking.mode === 'day_capacity';
+  const defaultDropOff = config.booking.mode === 'day_capacity' ? config.booking.dropOffTime : '';
+  const dropOff = dropOffLabel(b.drop_off_time);
+  const dropOffField = (id: string) => (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="font-medium">
+        {t('dropOffTime')}
+      </label>
+      <input
+        id={id}
+        name="dropOffTime"
+        type="time"
+        step={300}
+        defaultValue={dropOff ?? defaultDropOff}
+        aria-describedby={`${id}-hint`}
+        aria-invalid={errorCode === 'time' || undefined}
+        className={`${inputClass} max-w-48`}
+      />
+      <p id={`${id}-hint`} className="text-sm text-muted">
+        {t('dropOffTimeHint', { time: defaultDropOff })}
+      </p>
+    </div>
+  );
   const shareKind = notify === 'confirmed' && status === 'confirmed' ? 'confirmed' : notify === 'declined' && status === 'cancelled' ? 'declined' : null;
   const shareText =
     shareKind === 'confirmed'
@@ -125,6 +149,7 @@ export default async function BookingPage({
   const rows: [string, React.ReactNode][] = [
     [t('service'), serviceName],
     [b.start_date ? t('when') : t('whenSlot'), when],
+    ...(dayBooking ? ([[t('dropOffRow'), dropOff ?? defaultDropOff]] as [string, string][]) : []),
     ...(b.staff ? ([[t('staff'), nameOf(b.staff)]] as [string, string][]) : []),
     [
       t('phone'),
@@ -172,6 +197,8 @@ export default async function BookingPage({
             ? t('alreadyDecided')
             : errorCode === 'price'
               ? t('priceInvalid')
+              : errorCode === 'time'
+                ? t('timeInvalid')
               : tErrors(errorCode === 'slot_taken' ? 'slot_taken' : 'generic')}
         </Alert>
       ) : null}
@@ -194,6 +221,7 @@ export default async function BookingPage({
           <form action={decideRequest} className="flex flex-col gap-4">
             <TargetFields slug={slug} id={b.id} />
             {priceField('request-price')}
+            {dayBooking ? dropOffField('request-time') : null}
             <div className="flex flex-wrap gap-2">
               <button
                 type="submit"
@@ -258,6 +286,28 @@ export default async function BookingPage({
               {priceSaved ? (
                 <span role="status" className="font-medium">
                   {t('priceSaved')}
+                </span>
+              ) : null}
+            </div>
+          </form>
+        </section>
+      ) : null}
+
+      {dayBooking && status !== 'pending' && status !== 'cancelled' && status !== 'no_show' ? (
+        <section>
+          <form action={saveDropOffTime} className="flex flex-col gap-2">
+            <TargetFields slug={slug} id={b.id} />
+            {dropOffField('drop-off-time')}
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                className="min-h-11 rounded-brand border border-primary px-5 font-semibold text-primary hover:bg-primary-soft"
+              >
+                {t('saveDropOffTime')}
+              </button>
+              {timeSaved ? (
+                <span role="status" className="font-medium">
+                  {t('dropOffSaved')}
                 </span>
               ) : null}
             </div>

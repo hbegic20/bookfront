@@ -405,7 +405,14 @@
       "priceInvalid": "Enter the price as a number, e.g. 150 or 149.50.",
       "savePrice": "Save price",
       "priceSaved": "Price saved.",
-      "shareConfirmedPrice": "Hello {name}, your booking is confirmed: {service}, {when}. Price: {price}. See you! {business}"
+      "shareConfirmedPrice": "Hello {name}, your booking is confirmed: {service}, {when}. Price: {price}. See you! {business}",
+      "dropOffAt": "{date}, drop off at {time}",
+      "dropOffTime": "Drop-off time",
+      "dropOffTimeHint": "When the customer should bring the car. Shown in the message to the customer. Empty = {time} (usual).",
+      "timeInvalid": "Enter the time like 09:30.",
+      "saveDropOffTime": "Save time",
+      "dropOffSaved": "Time saved.",
+      "dropOffRow": "Drop-off"
     },
     "quotes": {
       "title": "Quote requests",
@@ -464,7 +471,9 @@
       "confirmFor": "Confirm booking for {name}",
       "declineFor": "Decline booking for {name}",
       "price": "Price ({currency})",
-      "priceFor": "Price for {name}"
+      "priceFor": "Price for {name}",
+      "dropOffTime": "Drop off at",
+      "dropOffTimeFor": "Drop-off time for {name}"
     },
     "brand": {
       "title": "Brand settings",
