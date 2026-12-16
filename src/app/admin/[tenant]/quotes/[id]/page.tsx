@@ -1,7 +1,7 @@
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { DetailList } from '@/components/admin/detail-list';
+import { PhotoGrid } from '@/components/admin/photo-lightbox';
 import { QuoteReplyForm } from '@/components/admin/quote-reply-form';
 import { SharePanel } from '@/components/admin/share-panel';
 import { TargetFields } from '@/components/admin/target-fields';
@@ -114,28 +114,17 @@ export default async function QuotePage({
       <section>
         <h2 className="mb-3 text-lg font-semibold">{t('photos')}</h2>
         {photos.length ? (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {photos.map((url, i) => (
-              <li key={url}>
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener"
-                  aria-label={t('openPhoto', { n: i + 1 })}
-                  className="relative block aspect-square overflow-hidden rounded-brand bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <Image
-                    src={url}
-                    alt=""
-                    fill
-                    loading={i === 0 ? 'eager' : 'lazy'}
-                    sizes="(min-width: 640px) 240px, 50vw"
-                    className="object-cover"
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
+          <PhotoGrid
+            photos={photos}
+            labels={{
+              open: t.raw('openPhoto') as string,
+              close: t('photoClose'),
+              prev: t('photoPrev'),
+              next: t('photoNext'),
+              counter: t.raw('photoCounter') as string,
+              original: t('photoOriginal'),
+            }}
+          />
         ) : (
           <p className="text-muted">{t('noPhotos')}</p>
         )}

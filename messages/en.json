@@ -430,7 +430,7 @@
       "received": "Received",
       "photos": "Photos",
       "noPhotos": "The customer sent no photos.",
-      "openPhoto": "Open photo {n} full size",
+      "openPhoto": "Open photo {n}",
       "reply": "Offer",
       "replyHint": "The customer gets a link that shows the offer and lets them pick the drop-off day.",
       "service": "Service",
@@ -446,7 +446,12 @@
       "acceptedInfo": "The customer booked {date}.",
       "openBooking": "Open booking",
       "declinedInfo": "The request was declined.",
-      "invalid": "Check the price and number of days."
+      "invalid": "Check the price and number of days.",
+      "photoClose": "Close",
+      "photoPrev": "Previous photo",
+      "photoNext": "Next photo",
+      "photoCounter": "Photo {n} of {total}",
+      "photoOriginal": "Open original"
     },
     "requests": {
       "title": "Booking requests",

@@ -430,7 +430,7 @@
       "received": "Primljeno",
       "photos": "Fotografije",
       "noPhotos": "Kupac nije poslao fotografije.",
-      "openPhoto": "Otvori fotografiju {n} u punoj veličini",
+      "openPhoto": "Otvori fotografiju {n}",
       "reply": "Ponuda",
       "replyHint": "Kupac dobija link na kojem vidi ponudu i sam bira dan kada donosi auto.",
       "service": "Usluga",
@@ -446,7 +446,12 @@
       "acceptedInfo": "Kupac je rezervisao {date}.",
       "openBooking": "Otvori rezervaciju",
       "declinedInfo": "Upit je odbijen.",
-      "invalid": "Provjerite cijenu i broj dana."
+      "invalid": "Provjerite cijenu i broj dana.",
+      "photoClose": "Zatvori",
+      "photoPrev": "Prethodna fotografija",
+      "photoNext": "Sljedeća fotografija",
+      "photoCounter": "Fotografija {n} od {total}",
+      "photoOriginal": "Otvori original"
     },
     "requests": {
       "title": "Zahtjevi za termin",
