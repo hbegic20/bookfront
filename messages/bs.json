@@ -199,6 +199,7 @@
     "galleryClose": "Zatvori",
     "galleryPrev": "Prethodni rad",
     "galleryNext": "Sljedeći rad",
+    "heroDrag": "Povucite",
     "galleryCompare": "Prije i poslije: povucite za poređenje",
     "galleryMore": "Prikaži još",
     "galleryCounter": "{n} / {total}",
@@ -579,7 +580,7 @@
     },
     "gallery": {
       "title": "Galerija",
-      "intro": "Fotografije vaših radova na javnoj stranici. Najnovija fotografija se prikazuje i na naslovnoj.",
+      "intro": "Fotografije vaših radova na javnoj stranici. Rad označen „Na naslovnoj“ prikazuje se i na vrhu stranice (prednost imaju radovi s fotografijom prije).",
       "view": "Pogledaj galeriju",
       "visible": {
         "title": "Prikaži galeriju na stranici",

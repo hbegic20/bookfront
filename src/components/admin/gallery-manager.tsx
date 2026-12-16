@@ -43,6 +43,7 @@ export function GalleryManager({
   const [added, setAdded] = useState(false);
   const [pendingVisible, startVisible] = useTransition();
   const full = items.length >= GALLERY_MAX_ITEMS;
+  const heroKey = (items.find((item) => item.before) ?? items[0])?.key;
 
   function pick(set: (p: Picked) => void, current: Picked) {
     return (e: ChangeEvent<HTMLInputElement>) => {
@@ -209,7 +210,7 @@ export function GalleryManager({
         ) : (
           <ul className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(220px,1fr))]">
             {items.map((item, i) => (
-              <GalleryTile key={item.key} slug={slug} item={item} n={i + 1} first={i === 0} />
+              <GalleryTile key={item.key} slug={slug} item={item} n={i + 1} inHero={item.key === heroKey} />
             ))}
           </ul>
         )}
@@ -276,7 +277,7 @@ function PhotoPicker({
   );
 }
 
-function GalleryTile({ slug, item, n, first }: { slug: string; item: GalleryPhotoItem; n: number; first: boolean }) {
+function GalleryTile({ slug, item, n, inHero }: { slug: string; item: GalleryPhotoItem; n: number; inHero: boolean }) {
   const t = useTranslations('admin.gallery.list');
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -321,7 +322,7 @@ function GalleryTile({ slug, item, n, first }: { slug: string; item: GalleryPhot
         <div className={`relative ${item.before ? '' : 'col-span-2'}`}>
           <Image src={publicStorageUrl('gallery', item.after)} alt={t('afterAlt', { n })} fill sizes="320px" className="object-cover" />
         </div>
-        {first ? (
+        {inHero ? (
           <span className="absolute top-2 left-2 rounded-full bg-primary px-2.5 py-1 text-[12px] font-semibold text-primary-fg">
             {t('inHero')}
           </span>

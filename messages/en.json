@@ -199,6 +199,7 @@
     "galleryClose": "Close",
     "galleryPrev": "Previous job",
     "galleryNext": "Next job",
+    "heroDrag": "Drag",
     "galleryCompare": "Before and after: drag to compare",
     "galleryMore": "Show more",
     "galleryCounter": "{n} / {total}",
@@ -579,7 +580,7 @@
     },
     "gallery": {
       "title": "Gallery",
-      "intro": "Photos of your work on the public page. The newest photo is also shown in the hero.",
+      "intro": "Photos of your work on the public page. The work marked “In hero” is also shown at the top of the page (works with a before photo come first).",
       "view": "View gallery",
       "visible": {
         "title": "Show the gallery on the page",
