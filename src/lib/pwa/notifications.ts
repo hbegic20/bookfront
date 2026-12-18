@@ -61,6 +61,16 @@ export function photoWordBs(n: number): string {
   return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'slike' : 'slika';
 }
 
+export function testNotification(input: { slug: string; locale: 'bs' | 'en' }): PushPayload {
+  const bs = input.locale === 'bs';
+  return {
+    title: bs ? 'Obavještenja rade' : 'Notifications work',
+    body: bs ? 'Ovako ćete dobiti svaku novu rezervaciju i upit.' : 'This is how every new booking and quote will reach you.',
+    url: `/admin/${input.slug}`,
+    tag: 'test',
+  };
+}
+
 export function newQuoteNotification(input: {
   slug: string;
   customerName: string;

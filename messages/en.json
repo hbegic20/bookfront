@@ -748,6 +748,23 @@
           "failed": "Removing failed. Please try again."
         }
       }
+    },
+    "app": {
+      "title": "Get new bookings on your phone",
+      "body": "Install the admin app and turn on notifications. This phone will buzz when a customer books or asks for a quote.",
+      "install": "Install the admin app",
+      "iosStep1": "In Safari, tap Share at the bottom of the screen",
+      "iosStep2": "Choose “Add to Home Screen”, then Add",
+      "iosStep3": "Open the new app from your home screen and turn on notifications here",
+      "notNow": "Not now",
+      "test": "Send a test notification",
+      "testSending": "Sending…",
+      "testSent": "Sent. It should appear on this device in a few seconds.",
+      "testError": {
+        "notConfigured": "Notifications are not set up on the server yet (VAPID keys missing).",
+        "notSubscribed": "This device is no longer subscribed. Turn notifications off and on again.",
+        "failed": "The test notification could not be sent. Please try again."
+      }
     }
   },
   "offer": {

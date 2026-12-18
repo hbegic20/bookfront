@@ -23,6 +23,8 @@ Design reference: page "PWA" on the design canvas (see `DESIGN-SYSTEM.md`).
 | `src/components/pwa/register-sw.tsx` | Registers the worker (production only) |
 | `src/components/pwa/install-prompt.tsx` | Install card: Android button, iPhone steps |
 | `src/components/pwa/push-toggle.tsx` | "Uključi obavještenja" for owners |
+| `src/components/pwa/admin-app-card.tsx` | Admin dashboard card: install steps + `PushToggle`; once on, a compact row with "Pošalji probno obavještenje" |
+| `src/app/admin/[tenant]/push-actions.ts` | `sendTestPush()`: test notification to the current device only |
 | `src/app/api/push/subscribe/route.ts` | Save / delete a device subscription (RLS-protected) |
 | `src/lib/pwa/push.ts` | Sends a push to all devices of a tenant; deletes dead subscriptions |
 | `src/lib/pwa/notifications.ts` | Notification texts (pure, tested) |
@@ -75,7 +77,9 @@ Upgrade path when needed: Supabase Database Webhook on `bookings` insert → Edg
 Not on first visit. Good moments:
 - **Customers**: on the booking confirmation ("Dodaj M&S na početni ekran da lakše pratiš status posla").
   For the barber: after the 2nd booking (regulars).
-- **Owners**: first login to admin, as a dashboard card, together with the push toggle.
+- **Owners**: first login to admin, as a dashboard card, together with the push toggle (`AdminAppCard`).
+  iPhone in Safari sees the three Add to Home Screen steps; Android/desktop see the install button
+  (when the browser offers it) and the toggle. Once push is on, the card shrinks to one row with a test button.
 After "Ne sada" the card stays hidden for 14 days.
 
 ## Custom domains

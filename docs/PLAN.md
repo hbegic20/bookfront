@@ -40,7 +40,7 @@ About 10 weeks part-time. One PR per checkbox. Tick boxes as you go.
 - [x] Reply to a quote (price + days) → customer gets a booking link (owner sends it via Viber/WhatsApp/SMS)
 - [x] **Brand settings**: logo upload, colours, fonts, live preview (+ preview of the app icon, normal and maskable)
 - [x] **Team page**: owners add people by email or phone (temporary password shown once) and remove them; never the last owner
-- [ ] Admin PWA: "<Name> admin" manifest and icons, first-run card with install steps + `PushToggle`
+- [x] Admin PWA: "<Name> admin" manifest and icons, first-run card with install steps + `PushToggle` + test notification
 
 ## Week 7: Presets + onboarding
 - [x] Presets: car-upholstery, barber (+ salon, car-wash later)
