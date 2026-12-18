@@ -3,10 +3,10 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState, useTransition, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
-import { createQuoteRequestAction } from '@/app/[tenant]/book/actions';
+import { createQuotePhotoUploadsAction, createQuoteRequestAction, type PhotoUpload } from '@/app/[tenant]/book/actions';
 import { Alert } from '@/components/ui/alert';
 import { bigButton, quietLinkButton } from '@/components/ui/styles';
-import { addPhotos, fitWithin, isAllowedPhotoType, MAX_PHOTOS, quotePhotoPath } from '@/lib/quote/photos';
+import { addPhotos, fitWithin, isAllowedPhotoType, MAX_PHOTOS } from '@/lib/quote/photos';
 import { HONEYPOT_FIELD } from '@/lib/spam/limits';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { CustomerFields } from './customer-fields';
@@ -43,12 +43,10 @@ async function shrink(file: File, type: string): Promise<{ blob: Blob; type: str
 
 export function QuoteForm({
   slug,
-  tenantId,
   tenantName,
   basePath,
 }: {
   slug: string;
-  tenantId: string;
   tenantName: string;
   basePath: string;
 }) {
@@ -117,12 +115,26 @@ export function QuoteForm({
       const storage = createSupabaseBrowserClient().storage.from('quote-photos');
       const paths: string[] = [];
       setProgress({ done: 0, total: photos.length });
+      const missing = photos.filter((p) => !uploaded.current.has(p.id));
+      const tickets = new Map<string, PhotoUpload>();
+      if (missing.length > 0) {
+        const signed = await createQuotePhotoUploadsAction({ slug, photos: missing.map((p) => ({ id: p.id, type: p.type })) });
+        if (!signed.ok) {
+          setProgress(null);
+          setError(signed.error);
+          return;
+        }
+        for (const ticket of signed.uploads) tickets.set(ticket.id, ticket);
+      }
       for (const [i, photo] of photos.entries()) {
         let path = uploaded.current.get(photo.id);
         if (!path) {
-          path = quotePhotoPath(tenantId, photo.id, photo.type);
-          const { error: uploadError } = await storage.upload(path, photo.blob, { contentType: photo.type });
-          if (uploadError) {
+          const ticket = tickets.get(photo.id);
+          const { error: uploadError } = ticket
+            ? await storage.uploadToSignedUrl(ticket.path, ticket.token, photo.blob, { contentType: photo.type })
+            : { error: new Error('missing upload ticket') };
+          path = ticket?.path;
+          if (uploadError || !path) {
             setProgress(null);
             setError('photo_upload');
             return;
