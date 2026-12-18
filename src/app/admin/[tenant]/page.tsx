@@ -10,7 +10,7 @@ import { statusLabel } from '@/lib/admin/dashboard';
 import type { QuoteRow } from '@/lib/admin/rows';
 import { iconPath, iconVersion } from '@/lib/pwa/manifest';
 import { getTenant } from '@/lib/tenant/get-tenant';
-import { dateTools } from './date-tools';
+import { dateTools } from '@/lib/tenant/date-tools';
 import { loadDayDashboard, loadSlotDashboard } from './dashboard-data';
 
 export const instant = false;

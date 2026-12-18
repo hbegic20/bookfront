@@ -12,7 +12,7 @@ import { statusLabel, weekOf } from '@/lib/admin/dashboard';
 import { addDays, weekday, zonedParts } from '@/lib/booking';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { capitalize } from '@/lib/text';
-import { dateTools } from '../date-tools';
+import { dateTools } from '@/lib/tenant/date-tools';
 import { loadMonth, loadSlotWeek } from './data';
 
 export const instant = false;

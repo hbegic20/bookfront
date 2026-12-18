@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createDayBookingAction, createSlotBookingAction } from '@/app/[tenant]/book/actions';
 import { Alert } from '@/components/ui/alert';
-import { bigButton, quietLinkButton } from '@/components/ui/styles';
+import { bigButton, primaryButton, quietLinkButton } from '@/components/ui/styles';
 import {
   busyOn,
   dayOptions,
@@ -56,6 +56,7 @@ export function BookingFlow({
   dayData,
   slotData,
   quoteHref,
+  statusPage,
 }: {
   slug: string;
   basePath: string;
@@ -69,6 +70,7 @@ export function BookingFlow({
   dayData: DayModeData | null;
   slotData: SlotModeData | null;
   quoteHref: string | null;
+  statusPage: boolean;
 }) {
   const t = useTranslations('booking');
   const tErrors = useTranslations('errors');
@@ -88,7 +90,7 @@ export function BookingFlow({
   const [date, setDate] = useState<string | null>(null);
   const [slotStart, setSlotStart] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ phone: string } | null>(null);
+  const [done, setDone] = useState<{ phone: string; token: string } | null>(null);
 
   const step = steps[stepIndex]!;
   const service = services.find((s) => s.id === serviceId) ?? null;
@@ -161,7 +163,7 @@ export function BookingFlow({
       }
 
       if (result.ok) {
-        setDone({ phone: customer.phone });
+        setDone({ phone: customer.phone, token: result.publicToken });
         window.scrollTo({ top: 0 });
         return;
       }
@@ -223,6 +225,11 @@ export function BookingFlow({
               title={whenLabel}
             />
             <p className="text-muted">{t('doneContact', { phone: done.phone })}</p>
+            {statusPage ? (
+              <a href={`${basePath}/status/${done.token}`} className={`${primaryButton} inline-flex items-center justify-center`}>
+                {t('followStatus')}
+              </a>
+            ) : null}
             <a
               href={basePath || '/'}
               className={quietLinkButton}

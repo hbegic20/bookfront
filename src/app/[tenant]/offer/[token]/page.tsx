@@ -72,6 +72,7 @@ export default async function OfferPage({ params }: { params: Promise<{ tenant: 
         bookedOn={offer.start_date}
         dropOffTime={config.booking.mode === 'day_capacity' ? config.booking.dropOffTime : ''}
         dayData={dayData}
+        statusPage={config.features.statusPage}
       />
     </NextIntlClientProvider>
   );

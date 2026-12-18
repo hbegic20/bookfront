@@ -66,6 +66,7 @@ export default async function BookPage({ params }: Props) {
         dayData={dayData}
         slotData={slotData}
         quoteHref={config.features.quoteRequests ? `${basePath}/quote` : null}
+        statusPage={config.features.statusPage}
       />
     </NextIntlClientProvider>
   );

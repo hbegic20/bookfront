@@ -52,7 +52,7 @@ About 10 weeks part-time. One PR per checkbox. Tick boxes as you go.
 - [ ] Test push on a real Android phone and a real iPhone (installed app only)
 - [ ] Customer install card on the booking confirmation / status page
 - [ ] Email via Resend (confirmation, reminder day before, "ready for pickup")
-- [ ] Public status page `/[tenant]/status/[token]`
+- [x] Public status page `/[tenant]/status/[token]`: timeline, linked from the confirmation, the owner's confirmed/ready messages and the admin booking page
 - [ ] Scheduled reminders (Supabase cron or Netlify scheduled function)
 - [ ] Later: SMS / Viber
 
