@@ -18,8 +18,10 @@ function readSupport(): Support {
 export function PushToggle({
   tenantId,
   text,
+  onChange,
 }: {
   tenantId: string;
+  onChange?: (subscription: PushSubscription | null) => void;
   text: {
     turnOn: string;
     turnOff: string;
@@ -37,12 +39,16 @@ export function PushToggle({
     let cancelled = false;
     navigator.serviceWorker.ready
       .then((reg) => reg.pushManager.getSubscription())
-      .then((sub) => !cancelled && setState(sub ? 'on' : 'off'))
+      .then((sub) => {
+        if (cancelled) return;
+        setState(sub ? 'on' : 'off');
+        onChange?.(sub);
+      })
       .catch(() => !cancelled && setState('off'));
     return () => {
       cancelled = true;
     };
-  }, [support]);
+  }, [support, onChange]);
 
   async function turnOn() {
     setState('busy');
@@ -61,6 +67,7 @@ export function PushToggle({
       });
       if (!res.ok) throw new Error(await res.text());
       setState('on');
+      onChange?.(sub);
     } catch (err) {
       console.error(err);
       setState('off');
@@ -80,6 +87,7 @@ export function PushToggle({
       await sub.unsubscribe();
     }
     setState('off');
+    onChange?.(null);
   }
 
   if (support === null) return null;

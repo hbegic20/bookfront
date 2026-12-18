@@ -1,13 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { dismissInstallCard, installCardDismissed, installPlatform, isStandalone, type InstallPlatform } from '@/lib/pwa/client';
 import { useBrowserValue } from './use-browser-value';
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
+import { useInstallEvent } from './use-install-event';
 
 export function InstallPrompt({
   appName,
@@ -32,25 +28,11 @@ export function InstallPrompt({
     null,
   );
   const dismissed = useBrowserValue(() => installCardDismissed(), true);
-  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
+  const { canInstall, installed, install: promptInstall } = useInstallEvent();
   const [closed, setClosed] = useState(false);
-  const hidden = dismissed || closed;
+  const hidden = dismissed || closed || installed;
 
-  useEffect(() => {
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      setDeferred(e as BeforeInstallPromptEvent);
-    };
-    const onInstalled = () => setClosed(true);
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    window.addEventListener('appinstalled', onInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', onInstalled);
-    };
-  }, []);
-
-  const canShow = when && !hidden && ((platform === 'android' && deferred) || platform === 'ios');
+  const canShow = when && !hidden && ((platform === 'android' && canInstall) || platform === 'ios');
   if (!canShow) return null;
 
   const close = () => {
@@ -59,10 +41,7 @@ export function InstallPrompt({
   };
 
   const install = async () => {
-    if (!deferred) return;
-    await deferred.prompt();
-    await deferred.userChoice;
-    setDeferred(null);
+    await promptInstall();
     setClosed(true);
   };
 

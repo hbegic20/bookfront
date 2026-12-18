@@ -748,6 +748,23 @@
           "failed": "Uklanjanje nije uspjelo. Pokušajte ponovo."
         }
       }
+    },
+    "app": {
+      "title": "Primajte nove rezervacije na telefon",
+      "body": "Instalirajte admin aplikaciju i uključite obavještenja. Telefon će vas obavijestiti kad kupac rezerviše termin ili pošalje upit.",
+      "install": "Instaliraj admin aplikaciju",
+      "iosStep1": "U Safariju dodirnite Podijeli na dnu ekrana",
+      "iosStep2": "Izaberite „Dodaj na početni ekran“, pa Dodaj",
+      "iosStep3": "Otvorite novu aplikaciju s početnog ekrana i ovdje uključite obavještenja",
+      "notNow": "Ne sada",
+      "test": "Pošalji probno obavještenje",
+      "testSending": "Šaljem…",
+      "testSent": "Poslano. Trebalo bi se pojaviti na ovom uređaju za nekoliko sekundi.",
+      "testError": {
+        "notConfigured": "Obavještenja još nisu podešena na serveru (nedostaju VAPID ključevi).",
+        "notSubscribed": "Ovaj uređaj više nije prijavljen. Isključite pa ponovo uključite obavještenja.",
+        "failed": "Probno obavještenje nije poslano. Pokušajte ponovo."
+      }
     }
   },
   "offer": {

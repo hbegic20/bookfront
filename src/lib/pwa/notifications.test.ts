@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { localParts, newBookingNotification, newQuoteNotification, photoWordBs, shortDate } from './notifications';
+import { localParts, newBookingNotification, newQuoteNotification, photoWordBs, shortDate, testNotification } from './notifications';
 
 describe('notification texts', () => {
   it('formats short dates in Bosnian and English', () => {
@@ -65,5 +65,15 @@ describe('notification texts', () => {
 
   it('uses the right Bosnian plural', () => {
     expect([1, 2, 4, 5, 12, 21, 22].map(photoWordBs)).toEqual(['slika', 'slike', 'slike', 'slika', 'slika', 'slika', 'slike']);
+  });
+
+  it('describes the test notification in both languages', () => {
+    expect(testNotification({ slug: 'msdesign', locale: 'bs' })).toEqual({
+      title: 'Obavještenja rade',
+      body: 'Ovako ćete dobiti svaku novu rezervaciju i upit.',
+      url: '/admin/msdesign',
+      tag: 'test',
+    });
+    expect(testNotification({ slug: 'ostrica', locale: 'en' }).title).toBe('Notifications work');
   });
 });
