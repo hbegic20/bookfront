@@ -60,7 +60,8 @@
     "doneContact": "Termin čuvamo za vas dok ga ne potvrdimo. Uskoro ćemo vam se javiti na {phone} putem Vibera, WhatsAppa ili SMS-a.",
     "dayLong": "{weekday}, {day}. {month}",
     "donePending": "Čeka potvrdu",
-    "honeypot": "Ostavite ovo polje prazno"
+    "honeypot": "Ostavite ovo polje prazno",
+    "followStatus": "Prati status rezervacije"
   },
   "errors": {
     "day_full": "Taj dan se upravo popunio. Izaberite drugi.",
@@ -413,7 +414,14 @@
       "timeInvalid": "Upišite vrijeme kao 09:30.",
       "saveDropOffTime": "Sačuvaj vrijeme",
       "dropOffSaved": "Vrijeme je sačuvano.",
-      "dropOffRow": "Dolazak"
+      "dropOffRow": "Dolazak",
+      "notifyReady": "Posao je gotov. Javite kupcu da može doći:",
+      "shareReady": "Poštovani {name}, vaše vozilo je gotovo ({service}). Možete doći po njega. {business}",
+      "shareReadyPrice": "Poštovani {name}, vaše vozilo je gotovo ({service}). Cijena: {price}. Možete doći po njega. {business}",
+      "shareStatus": "Status posla: {link}",
+      "statusLinkTitle": "Link za praćenje statusa",
+      "statusLinkHint": "Kupac na ovom linku vidi u kojoj je fazi posao. Pošaljite ga kad god zatreba.",
+      "copyLink": "Kopiraj link"
     },
     "quotes": {
       "title": "Upiti za ponudu",
@@ -781,5 +789,67 @@
     "doneBody": "Vaš termin: {date}, dolazak do {time}. Vidimo se!",
     "accepted": "Već ste rezervisali: {date}.",
     "closed": "Ova ponuda više nije aktivna. Nazovite nas."
+  },
+  "status": {
+    "title": "Status rezervacije",
+    "now": "Trenutno",
+    "progress": "Tok posla",
+    "duration": "Trajanje",
+    "call": "Pozovite {business}",
+    "step": {
+      "received": {
+        "day_capacity": "Zahtjev primljen",
+        "time_slots": "Zahtjev primljen"
+      },
+      "confirmed": {
+        "day_capacity": "Termin potvrđen",
+        "time_slots": "Termin potvrđen"
+      },
+      "in_progress": {
+        "day_capacity": "U radu",
+        "time_slots": "U radu"
+      },
+      "ready": {
+        "day_capacity": "Spremno za preuzimanje",
+        "time_slots": "Spremno"
+      },
+      "completed": {
+        "day_capacity": "Preuzeto",
+        "time_slots": "Završeno"
+      }
+    },
+    "hint": {
+      "received": {
+        "day_capacity": "Vaš zahtjev je stigao. Javit ćemo vam se čim potvrdimo termin.",
+        "time_slots": "Vaš zahtjev je stigao. Javit ćemo vam se čim potvrdimo termin."
+      },
+      "confirmed": {
+        "day_capacity": "Termin je potvrđen. Dovezite vozilo u dogovoreno vrijeme.",
+        "time_slots": "Termin je potvrđen. Vidimo se!"
+      },
+      "in_progress": {
+        "day_capacity": "Radimo na vašem vozilu. Javit ćemo vam se kad bude gotovo.",
+        "time_slots": "Termin je u toku."
+      },
+      "ready": {
+        "day_capacity": "Sve je gotovo. Možete doći po vozilo.",
+        "time_slots": "Sve je gotovo."
+      },
+      "completed": {
+        "day_capacity": "Hvala vam! Posao je završen i vozilo preuzeto.",
+        "time_slots": "Hvala vam na posjeti!"
+      }
+    },
+    "waitingMaterial": "Čekamo materijal za vaš posao. Javit ćemo vam se čim stigne.",
+    "state": {
+      "done": "završeno",
+      "current": "trenutno",
+      "upcoming": "slijedi"
+    },
+    "cancelled": {
+      "title": "Otkazano",
+      "body": "Ova rezervacija je otkazana. Ako je ovo greška, pozovite nas.",
+      "bookAgain": "Izaberite novi termin"
+    }
   }
 }

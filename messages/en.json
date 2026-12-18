@@ -60,7 +60,8 @@
     "doneContact": "We hold this time for you until we confirm it. We will contact you soon at {phone} via Viber, WhatsApp or SMS.",
     "dayLong": "{weekday}, {month} {day}",
     "donePending": "Waiting for confirmation",
-    "honeypot": "Leave this field empty"
+    "honeypot": "Leave this field empty",
+    "followStatus": "Follow your booking status"
   },
   "errors": {
     "day_full": "That day just filled up. Please pick another.",
@@ -413,7 +414,14 @@
       "timeInvalid": "Enter the time like 09:30.",
       "saveDropOffTime": "Save time",
       "dropOffSaved": "Time saved.",
-      "dropOffRow": "Drop-off"
+      "dropOffRow": "Drop-off",
+      "notifyReady": "The job is done. Let the customer know they can come:",
+      "shareReady": "Dear {name}, your vehicle is ready ({service}). You can pick it up. {business}",
+      "shareReadyPrice": "Dear {name}, your vehicle is ready ({service}). Price: {price}. You can pick it up. {business}",
+      "shareStatus": "Job status: {link}",
+      "statusLinkTitle": "Status link",
+      "statusLinkHint": "On this link the customer sees how far the job is. Send it whenever needed.",
+      "copyLink": "Copy link"
     },
     "quotes": {
       "title": "Quote requests",
@@ -781,5 +789,67 @@
     "doneBody": "Your booking: {date}, drop off by {time}. See you then!",
     "accepted": "You already booked: {date}.",
     "closed": "This offer is no longer active. Please call us."
+  },
+  "status": {
+    "title": "Booking status",
+    "now": "Right now",
+    "progress": "Progress",
+    "duration": "Duration",
+    "call": "Call {business}",
+    "step": {
+      "received": {
+        "day_capacity": "Request received",
+        "time_slots": "Request received"
+      },
+      "confirmed": {
+        "day_capacity": "Booking confirmed",
+        "time_slots": "Booking confirmed"
+      },
+      "in_progress": {
+        "day_capacity": "In progress",
+        "time_slots": "In progress"
+      },
+      "ready": {
+        "day_capacity": "Ready for pickup",
+        "time_slots": "Ready"
+      },
+      "completed": {
+        "day_capacity": "Picked up",
+        "time_slots": "Done"
+      }
+    },
+    "hint": {
+      "received": {
+        "day_capacity": "Your request has arrived. We'll get back to you as soon as we confirm the booking.",
+        "time_slots": "Your request has arrived. We'll get back to you as soon as we confirm the booking."
+      },
+      "confirmed": {
+        "day_capacity": "Your booking is confirmed. Bring the vehicle at the agreed time.",
+        "time_slots": "Your booking is confirmed. See you soon!"
+      },
+      "in_progress": {
+        "day_capacity": "We're working on your vehicle. We'll let you know when it's done.",
+        "time_slots": "Your appointment is in progress."
+      },
+      "ready": {
+        "day_capacity": "Everything is done. You can pick up your vehicle.",
+        "time_slots": "Everything is done."
+      },
+      "completed": {
+        "day_capacity": "Thank you! The job is finished and the vehicle picked up.",
+        "time_slots": "Thank you for your visit!"
+      }
+    },
+    "waitingMaterial": "We're waiting for material for your job. We'll let you know as soon as it arrives.",
+    "state": {
+      "done": "done",
+      "current": "current",
+      "upcoming": "next"
+    },
+    "cancelled": {
+      "title": "Cancelled",
+      "body": "This booking was cancelled. If this is a mistake, please call us.",
+      "bookAgain": "Choose a new time"
+    }
   }
 }

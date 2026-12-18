@@ -15,7 +15,7 @@ import { getServices, getTenant } from '@/lib/tenant/get-tenant';
 import { tenantPublicUrl } from '@/lib/tenant/public-url';
 import { UUID_RE } from '@/lib/text';
 import { setQuoteStatus } from '../actions';
-import { dateTools } from '../../date-tools';
+import { dateTools } from '@/lib/tenant/date-tools';
 
 export const instant = false;
 
