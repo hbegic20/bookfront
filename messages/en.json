@@ -284,7 +284,8 @@
       "brand": "Brand",
       "content": "Page content",
       "gallery": "Gallery",
-      "videos": "Videos"
+      "videos": "Videos",
+      "team": "Team"
     },
     "dashboard": {
       "title": "Overview",
@@ -697,6 +698,53 @@
         "editCaption": "Edit the caption of video {n}",
         "saveCaption": "Save",
         "captionFailed": "The caption was not saved. Please try again."
+      }
+    },
+    "team": {
+      "title": "Team",
+      "intro": "People who can sign in to this admin. Owners can change everything; staff see the calendar, requests and quotes.",
+      "role": {
+        "owner": "Owner",
+        "staff": "Staff"
+      },
+      "roleHint": {
+        "owner": "Full access, including page content, brand and team.",
+        "staff": "Calendar, bookings, requests and quotes only."
+      },
+      "add": {
+        "title": "Add a person",
+        "intro": "They sign in at the admin login page with this email or phone number.",
+        "login": "Email or phone number",
+        "loginHint": "Local numbers start with 0, foreign ones with +.",
+        "loginPlaceholder": "e.g. ana@example.com or 061 123 456",
+        "role": "Role",
+        "submit": "Add to team",
+        "adding": "Adding…",
+        "done": "{login} was added to the team.",
+        "password": "Their temporary password:",
+        "passwordHint": "This password is shown only once. Send it to them privately.",
+        "existing": "They already have an account, so they sign in with their existing password.",
+        "share": "Admin access: sign in with {login} and the password {password}",
+        "copy": "Copy login details",
+        "copied": "Copied",
+        "error": {
+          "invalid": "Enter a valid email or phone number.",
+          "exists": "This person is already on the team.",
+          "failed": "The person was not added. Please try again."
+        }
+      },
+      "list": {
+        "title": "Team members ({count})",
+        "you": "(you)",
+        "unknown": "Unknown account",
+        "remove": "Remove {login} from the team",
+        "confirm": "Remove",
+        "cancel": "Cancel",
+        "error": {
+          "self": "You cannot remove yourself.",
+          "lastOwner": "The team needs at least one owner.",
+          "failed": "Removing failed. Please try again."
+        }
       }
     }
   },

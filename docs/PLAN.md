@@ -39,6 +39,7 @@ About 10 weeks part-time. One PR per checkbox. Tick boxes as you go.
 - [x] Calendar view; change booking status (pending → confirmed → waiting_material → in_progress → ready → completed)
 - [x] Reply to a quote (price + days) → customer gets a booking link (owner sends it via Viber/WhatsApp/SMS)
 - [x] **Brand settings**: logo upload, colours, fonts, live preview (+ preview of the app icon, normal and maskable)
+- [x] **Team page**: owners add people by email or phone (temporary password shown once) and remove them; never the last owner
 - [ ] Admin PWA: "<Name> admin" manifest and icons, first-run card with install steps + `PushToggle`
 
 ## Week 7: Presets + onboarding

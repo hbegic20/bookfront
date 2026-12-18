@@ -16,7 +16,7 @@ export async function ownerTenant(slug: unknown) {
   if (!user) return null;
   const { data: tenant } = await supabase.from('tenants').select('id, slug, config').eq('slug', parsed.data).maybeSingle();
   if (!tenant || (await memberRole(supabase, tenant.id, user.id)) !== 'owner') return null;
-  return { supabase, tenant };
+  return { supabase, tenant, user };
 }
 
 export type OwnerTenant = NonNullable<Awaited<ReturnType<typeof ownerTenant>>>;
