@@ -7,6 +7,7 @@ import { createQuoteRequestAction } from '@/app/[tenant]/book/actions';
 import { Alert } from '@/components/ui/alert';
 import { bigButton, quietLinkButton } from '@/components/ui/styles';
 import { addPhotos, fitWithin, isAllowedPhotoType, MAX_PHOTOS, quotePhotoPath } from '@/lib/quote/photos';
+import { HONEYPOT_FIELD } from '@/lib/spam/limits';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { CustomerFields } from './customer-fields';
 import { Field, inputClass } from './field';
@@ -106,6 +107,7 @@ export function QuoteForm({
       name: String(form.get('name') ?? ''),
       phone: String(form.get('phone') ?? ''),
       email: String(form.get('email') ?? ''),
+      website: String(form.get(HONEYPOT_FIELD) ?? ''),
       vehicle: String(form.get('vehicle') ?? ''),
       message: String(form.get('message') ?? ''),
     };

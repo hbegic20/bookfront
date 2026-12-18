@@ -16,6 +16,7 @@ import {
   type DayModeData,
   type SlotModeData,
 } from '@/lib/booking';
+import { HONEYPOT_FIELD } from '@/lib/spam/limits';
 import { capitalize } from '@/lib/text';
 import { DayPicker } from './day-picker';
 import { CustomerFields } from './customer-fields';
@@ -135,6 +136,7 @@ export function BookingFlow({
       name: String(form.get('name') ?? ''),
       phone: String(form.get('phone') ?? ''),
       email: String(form.get('email') ?? ''),
+      website: String(form.get(HONEYPOT_FIELD) ?? ''),
       note: String(form.get('note') ?? ''),
     };
 
