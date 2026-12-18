@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { CopyButton } from '@/components/admin/copy-button';
 import { DetailList } from '@/components/admin/detail-list';
 import { SharePanel } from '@/components/admin/share-panel';
 import { StatusBadge } from '@/components/admin/status-badge';
@@ -20,7 +21,7 @@ import { getTenant } from '@/lib/tenant/get-tenant';
 import { tenantPublicUrl } from '@/lib/tenant/public-url';
 import { capitalize, UUID_RE } from '@/lib/text';
 import { decideRequest, saveBookingPrice, saveDropOffTime, saveInternalNote, updateBookingStatus } from '../actions';
-import { dateTools } from '../../date-tools';
+import { dateTools } from '@/lib/tenant/date-tools';
 
 export const instant = false;
 
@@ -43,7 +44,7 @@ export default async function BookingPage({
   const { data: b } = await supabase
     .from('bookings')
     .select(
-      'id, start_date, days, starts_at, ends_at, drop_off_time, status, price, customer_note, internal_note, created_at, services(name, price_from, price_to), staff(name), customers(name, phone, email)',
+      'id, public_token, start_date, days, starts_at, ends_at, drop_off_time, status, price, customer_note, internal_note, created_at, services(name, price_from, price_to), staff(name), customers(name, phone, email)',
     )
     .eq('id', id)
     .eq('tenant_id', tenant.id)
@@ -131,12 +132,29 @@ export default async function BookingPage({
       </p>
     </div>
   );
-  const shareKind = notify === 'confirmed' && status === 'confirmed' ? 'confirmed' : notify === 'declined' && status === 'cancelled' ? 'declined' : null;
+  const shareKind =
+    notify === 'confirmed' && status === 'confirmed'
+      ? 'confirmed'
+      : notify === 'declined' && status === 'cancelled'
+        ? 'declined'
+        : notify === 'ready' && status === 'ready'
+          ? 'ready'
+          : null;
+  const statusLink = config.features.statusPage ? await tenantPublicUrl(tenant.id, slug, `/status/${b.public_token}`) : null;
+  const withStatus = (text: string) => (statusLink ? `${text} ${t('shareStatus', { link: statusLink })}` : text);
   const shareText =
     shareKind === 'confirmed'
-      ? priceText
-        ? t('shareConfirmedPrice', { name: customer?.name ?? '', service: serviceName, when: shareWhen, price: priceText, business: config.name })
-        : t('shareConfirmed', { name: customer?.name ?? '', service: serviceName, when: shareWhen, business: config.name })
+      ? withStatus(
+          priceText
+            ? t('shareConfirmedPrice', { name: customer?.name ?? '', service: serviceName, when: shareWhen, price: priceText, business: config.name })
+            : t('shareConfirmed', { name: customer?.name ?? '', service: serviceName, when: shareWhen, business: config.name }),
+        )
+      : shareKind === 'ready'
+        ? withStatus(
+            priceText
+              ? t('shareReadyPrice', { name: customer?.name ?? '', service: serviceName, price: priceText, business: config.name })
+              : t('shareReady', { name: customer?.name ?? '', service: serviceName, business: config.name }),
+          )
       : shareKind === 'declined'
         ? t('shareDeclined', {
             name: customer?.name ?? '',
@@ -205,7 +223,7 @@ export default async function BookingPage({
 
       {shareKind ? (
         <SharePanel
-          title={shareKind === 'confirmed' ? t('notifyConfirmed') : t('notifyDeclined')}
+          title={shareKind === 'confirmed' ? t('notifyConfirmed') : shareKind === 'ready' ? t('notifyReady') : t('notifyDeclined')}
           text={shareText}
           phone={customer?.phone ?? ''}
           locale={locale}
@@ -245,6 +263,24 @@ export default async function BookingPage({
       ) : null}
 
       <DetailList rows={rows} />
+
+      {statusLink ? (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">{t('statusLinkTitle')}</h2>
+          <p className="text-sm text-muted">{t('statusLinkHint')}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <a href={statusLink} target="_blank" rel="noopener" className="min-w-0 truncate font-medium text-primary underline-offset-4 hover:underline">
+              {statusLink}
+            </a>
+            <CopyButton
+              text={statusLink}
+              label={t('copyLink')}
+              doneLabel={t('copied')}
+              className="inline-flex min-h-11 items-center justify-center rounded-brand border border-primary px-4 font-semibold text-primary hover:bg-primary-soft"
+            />
+          </div>
+        </section>
+      ) : null}
 
       <section>
         <h2 className="text-lg font-semibold">{t('status')}</h2>

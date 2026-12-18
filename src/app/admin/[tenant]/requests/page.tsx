@@ -14,7 +14,7 @@ import { telHref } from '@/lib/tenant/display';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { capitalize } from '@/lib/text';
 import { decideRequest } from '../bookings/actions';
-import { dateTools } from '../date-tools';
+import { dateTools } from '@/lib/tenant/date-tools';
 
 export const instant = false;
 

@@ -17,6 +17,9 @@ declare
   barber2 uuid := 'c1000000-0000-4000-8000-000000000002';
   headliner uuid := 'a1000000-0000-4000-8000-000000000001';
   n int;
+  tok uuid;
+  st text;
+  dt time;
 begin
   -- 1. Day capacity: 4 cars fit, the 5th is refused
   for i in 1..4 loop
@@ -158,6 +161,17 @@ begin
   if not public.take_rate_limit('test:client', 2, 3600) then raise exception 'FAIL: 1st hit refused'; end if;
   if not public.take_rate_limit('test:client', 2, 3600) then raise exception 'FAIL: 2nd hit refused'; end if;
   if public.take_rate_limit('test:client', 2, 3600) then raise exception 'FAIL: 3rd hit allowed'; end if;
+
+  -- 14. The status page shows status and the booking's own drop-off time to whoever has the link
+  set local role service_role;
+  select public_token into tok from public.bookings
+  where tenant_id = '11111111-1111-4111-8111-111111111111' and start_date = wed limit 1;
+  update public.bookings set status = 'ready', drop_off_time = '09:30' where public_token = tok;
+  set local role anon;
+  select status::text, drop_off_time into st, dt from public.get_booking_status(tok);
+  if st <> 'ready' or dt <> '09:30' then raise exception 'FAIL: status page got % / %', st, dt; end if;
+  select count(*) into n from public.get_booking_status(gen_random_uuid());
+  if n <> 0 then raise exception 'FAIL: unknown token returned a booking'; end if;
 
   raise notice 'All booking rules passed';
 end $$;

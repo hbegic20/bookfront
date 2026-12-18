@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { dateTools } from '@/app/admin/[tenant]/date-tools';
+import { dateTools } from '@/lib/tenant/date-tools';
 import type { QuoteRow } from '@/lib/admin/rows';
 import type { Tenant } from '@/lib/tenant/get-tenant';
 import { Panel, Row } from './dashboard-parts';

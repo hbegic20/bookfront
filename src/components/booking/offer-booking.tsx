@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createBookingFromQuoteAction } from '@/app/[tenant]/book/actions';
 import { Alert } from '@/components/ui/alert';
-import { bigButton } from '@/components/ui/styles';
+import { bigButton, primaryButton } from '@/components/ui/styles';
 import { dayOptions, type DayModeData } from '@/lib/booking';
 import { DayPicker } from './day-picker';
 import { FlowHeader } from './flow-header';
@@ -26,6 +26,7 @@ export function OfferBooking({
   bookedOn,
   dropOffTime,
   dayData,
+  statusPage,
 }: {
   slug: string;
   token: string;
@@ -41,6 +42,7 @@ export function OfferBooking({
   bookedOn: string | null;
   dropOffTime: string;
   dayData: DayModeData | null;
+  statusPage: boolean;
 }) {
   const t = useTranslations('offer');
   const tBooking = useTranslations('booking');
@@ -50,7 +52,7 @@ export function OfferBooking({
   const [pending, startTransition] = useTransition();
   const [date, setDate] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [booked, setBooked] = useState<string | null>(null);
+  const [booked, setBooked] = useState<{ date: string; token: string } | null>(null);
   const options = useMemo(() => (dayData ? dayOptions(dayData, days) : []), [dayData, days]);
 
   function confirm() {
@@ -59,7 +61,7 @@ export function OfferBooking({
       setError(null);
       const result = await createBookingFromQuoteAction({ slug, token, startDate: date });
       if (result.ok) {
-        setBooked(date);
+        setBooked({ date, token: result.publicToken });
         window.scrollTo({ top: 0 });
         return;
       }
@@ -96,8 +98,13 @@ export function OfferBooking({
 
         {booked ? (
           <>
-            <p className="text-lg">{t('doneBody', { date: formatDay(booked), time: dropOffTime })}</p>
+            <p className="text-lg">{t('doneBody', { date: formatDay(booked.date), time: dropOffTime })}</p>
             {offerSummary}
+            {statusPage ? (
+              <a href={`${basePath}/status/${booked.token}`} className={`${primaryButton} inline-flex items-center justify-center`}>
+                {tBooking('followStatus')}
+              </a>
+            ) : null}
           </>
         ) : status === 'accepted' ? (
           <>
