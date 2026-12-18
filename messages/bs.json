@@ -59,7 +59,8 @@
     "doneSlot": "Traženi termin: {date} u {time}",
     "doneContact": "Termin čuvamo za vas dok ga ne potvrdimo. Uskoro ćemo vam se javiti na {phone} putem Vibera, WhatsAppa ili SMS-a.",
     "dayLong": "{weekday}, {day}. {month}",
-    "donePending": "Čeka potvrdu"
+    "donePending": "Čeka potvrdu",
+    "honeypot": "Ostavite ovo polje prazno"
   },
   "errors": {
     "day_full": "Taj dan se upravo popunio. Izaberite drugi.",
@@ -77,7 +78,8 @@
     "photo_upload": "Fotografija se nije poslala. Provjerite internet i pokušajte ponovo.",
     "quote_not_found": "Ponuda nije pronađena.",
     "quote_not_open": "Ova ponuda više nije aktivna.",
-    "invalid_days": "Broj dana nije ispravan."
+    "invalid_days": "Broj dana nije ispravan.",
+    "too_many_requests": "Poslali ste previše zahtjeva u kratkom roku. Nazovite nas ili pokušajte ponovo kasnije."
   },
   "pwa": {
     "install": {

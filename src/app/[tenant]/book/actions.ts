@@ -1,11 +1,14 @@
 'use server';
 
 import { after } from 'next/server';
+import { createSupabaseAdminClient as server } from '@/lib/supabase/admin';
 import { createSupabaseAnonClient as anon } from '@/lib/supabase/anon';
 import { z } from 'zod';
 import { ISO_DATE_RE } from '@/lib/booking/dates';
 import { newBookingNotification, newQuoteNotification, type PushPayload } from '@/lib/pwa/notifications';
 import { sendPushToTenant } from '@/lib/pwa/push';
+import { allowPublicRequest } from '@/lib/spam/guard';
+import { isHoneypotFilled, type PublicRequestKind } from '@/lib/spam/limits';
 import { getTenant, type Tenant } from '@/lib/tenant/get-tenant';
 
 export type BookingResult =
@@ -27,6 +30,7 @@ const KNOWN_ERRORS = [
   'quote_not_found',
   'quote_not_open',
   'invalid_days',
+  'too_many_requests',
 ];
 
 function errorKey(message: string | undefined): string {
@@ -50,7 +54,13 @@ const customer = {
   phone: z.string().trim().min(6).max(30),
   email: z.string().trim().email().optional().or(z.literal('')),
   note: z.string().max(1000).optional(),
+  website: z.string().max(200).optional(),
 };
+
+async function screen(kind: PublicRequestKind, v: { slug: string; website?: string }): Promise<string | null> {
+  if (isHoneypotFilled(v.website)) return 'generic';
+  return (await allowPublicRequest(kind, v.slug)) ? null : 'too_many_requests';
+}
 
 function customerArgs(v: { name: string; phone: string; email?: string; note?: string }) {
   return { p_name: v.name, p_phone: v.phone, p_email: v.email || null, p_note: v.note ?? '' };
@@ -67,8 +77,10 @@ export async function createDayBookingAction(input: z.infer<typeof dayInput>): P
   const parsed = dayInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: 'generic' };
   const v = parsed.data;
+  const blocked = await screen('booking', v);
+  if (blocked) return { ok: false, error: blocked };
 
-  const db = anon();
+  const db = server();
   const { data, error } = await db
     .rpc('create_day_booking', {
       p_slug: v.slug,
@@ -109,8 +121,10 @@ export async function createSlotBookingAction(input: z.infer<typeof slotInput>):
   const parsed = slotInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: 'generic' };
   const v = parsed.data;
+  const blocked = await screen('booking', v);
+  if (blocked) return { ok: false, error: blocked };
 
-  const db = anon();
+  const db = server();
   const { data, error } = await db
     .rpc('create_slot_booking', {
       p_slug: v.slug,
@@ -157,8 +171,10 @@ export async function createQuoteRequestAction(
   const parsed = quoteInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: 'generic' };
   const v = parsed.data;
+  const blocked = await screen('quote', v);
+  if (blocked) return { ok: false, error: blocked };
 
-  const { data, error } = await anon().rpc('create_quote_request', {
+  const { data, error } = await server().rpc('create_quote_request', {
     p_slug: v.slug,
     p_name: v.name,
     p_phone: v.phone,

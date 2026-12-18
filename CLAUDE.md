@@ -37,6 +37,8 @@ Full plan: `docs/PLAN.md`. Architecture: `docs/ARCHITECTURE.md`.
    `security definer` RPC functions in the migration (`create_day_booking`,
    `create_slot_booking`, `create_quote_request`). They re-check availability
    inside a transaction, so double booking is impossible even under races.
+   Only the server actions call them (service role, after a per-IP limit and a honeypot check);
+   the database also caps requests per phone and per business (`check_public_limits`).
 4. **Booking logic lives in `src/lib/booking/`** as pure functions with no I/O.
    They are used for showing availability in the UI. The database functions are
    the final authority. Keep both in sync and keep the tests green.
