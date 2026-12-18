@@ -6,7 +6,7 @@ insert into public.quote_requests (tenant_id, customer_id, status, service_id, q
 values ('11111111-1111-4111-8111-111111111111', 'd1000000-0000-4000-8000-000000000001', 'quoted',
         'a1000000-0000-4000-8000-000000000002', 450, 2, 'e1000000-0000-4000-8000-000000000001');
 
-set local role anon;
+set local role service_role;
 
 do $$
 declare
@@ -60,12 +60,14 @@ begin
   end;
 
   -- 5. Customers cannot read private tables
+  set local role anon;
   select count(*) into n from public.bookings;
   if n <> 0 then raise exception 'FAIL: anon can see % bookings', n; end if;
   select count(*) into n from public.customers;
   if n <> 0 then raise exception 'FAIL: anon can see % customers', n; end if;
 
   -- 6. Quote photos must be in the tenant's own folder
+  set local role service_role;
   begin
     perform public.create_quote_request('msdesign', 'Lejla', '061555555', null, '', '',
       array['22222222-2222-4222-8222-222222222222/a.jpg']);
@@ -75,6 +77,7 @@ begin
   end;
 
   -- 7. Booking from a quote uses the quoted days, and the link works only once
+  set local role anon;
   select quoted_days into n from public.get_quote_offer('e1000000-0000-4000-8000-000000000001');
   if n <> 2 then raise exception 'FAIL: expected a 2-day offer, got %', n; end if;
   perform public.create_day_booking_from_quote('e1000000-0000-4000-8000-000000000001', wed + 1);
@@ -101,6 +104,60 @@ begin
     raise exception 'FAIL: anon could call insert_day_booking';
   exception when insufficient_privilege then null;
   end;
+
+  -- 9. Only the server may create bookings and quotes
+  begin
+    perform public.create_day_booking('msdesign', headliner, wed + 1, 'Bot', '06100099');
+    raise exception 'FAIL: anon could call create_day_booking';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.create_quote_request('msdesign', 'Bot', '06100099');
+    raise exception 'FAIL: anon could call create_quote_request';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.take_rate_limit('x', 1, 60);
+    raise exception 'FAIL: anon could call take_rate_limit';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- 10. One phone number can send at most 5 requests a day
+  set local role service_role;
+  for i in 1..5 loop
+    perform public.create_quote_request('msdesign', 'Spammer', '061444444', null, '', 'Quote ' || i);
+  end loop;
+  begin
+    perform public.create_quote_request('msdesign', 'Spammer', '061 444 444', null, '', 'Quote 6');
+    raise exception 'FAIL: 6th request from one phone was accepted';
+  exception when others then
+    if sqlerrm <> 'too_many_requests' then raise exception 'FAIL: expected too_many_requests, got %', sqlerrm; end if;
+  end;
+
+  -- 11. A business takes at most 30 public requests per hour
+  n := 0;
+  for i in 1..40 loop
+    begin
+      perform public.create_quote_request('msdesign', 'Flood ' || i, '06200' || lpad(i::text, 4, '0'));
+    exception when others then
+      if sqlerrm <> 'too_many_requests' then raise exception 'FAIL: expected too_many_requests, got %', sqlerrm; end if;
+      n := i;
+      exit;
+    end;
+  end loop;
+  if n = 0 then raise exception 'FAIL: 40 requests in an hour were all accepted'; end if;
+  if (select count(*) from public.bookings b where b.tenant_id = '11111111-1111-4111-8111-111111111111'
+        and b.created_at > now() - interval '1 hour')
+     + (select count(*) from public.quote_requests q where q.tenant_id = '11111111-1111-4111-8111-111111111111'
+        and q.created_at > now() - interval '1 hour') <> 30 then
+    raise exception 'FAIL: flood cap did not stop at 30';
+  end if;
+  perform public.create_slot_booking('ostrica', hair, barber2, t10 + interval '60 minutes', 'Other shop', '06200001');
+
+  -- 12. The per-client rate limit counts hits inside a window
+  if not public.take_rate_limit('test:client', 2, 3600) then raise exception 'FAIL: 1st hit refused'; end if;
+  if not public.take_rate_limit('test:client', 2, 3600) then raise exception 'FAIL: 2nd hit refused'; end if;
+  if public.take_rate_limit('test:client', 2, 3600) then raise exception 'FAIL: 3rd hit allowed'; end if;
 
   raise notice 'All booking rules passed';
 end $$;
