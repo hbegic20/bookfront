@@ -157,7 +157,16 @@ begin
   end if;
   perform public.create_slot_booking('ostrica', hair, barber2, t10 + interval '60 minutes', 'Other shop', '06200001');
 
-  -- 12. The per-client rate limit counts hits inside a window
+  -- 12. Quote photos are uploaded only through signed links from the server
+  set local role anon;
+  begin
+    insert into storage.objects (bucket_id, name) values ('quote-photos', '11111111-1111-4111-8111-111111111111/bot.jpg');
+    raise exception 'FAIL: anon uploaded a quote photo without a signed link';
+  exception when insufficient_privilege then null;
+  end;
+  set local role service_role;
+
+  -- 13. The per-client rate limit counts hits inside a window
   if not public.take_rate_limit('test:client', 2, 3600) then raise exception 'FAIL: 1st hit refused'; end if;
   if not public.take_rate_limit('test:client', 2, 3600) then raise exception 'FAIL: 2nd hit refused'; end if;
   if public.take_rate_limit('test:client', 2, 3600) then raise exception 'FAIL: 3rd hit allowed'; end if;

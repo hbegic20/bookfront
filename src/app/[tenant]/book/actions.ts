@@ -5,6 +5,7 @@ import { createSupabaseAdminClient as server } from '@/lib/supabase/admin';
 import { createSupabaseAnonClient as anon } from '@/lib/supabase/anon';
 import { z } from 'zod';
 import { ISO_DATE_RE } from '@/lib/booking/dates';
+import { isAllowedPhotoType, MAX_PHOTOS, quotePhotoPath } from '@/lib/quote/photos';
 import { newBookingNotification, newQuoteNotification, type PushPayload } from '@/lib/pwa/notifications';
 import { sendPushToTenant } from '@/lib/pwa/push';
 import { allowPublicRequest } from '@/lib/spam/guard';
@@ -198,6 +199,39 @@ export async function createQuoteRequestAction(
   );
 
   return { ok: true, quoteId };
+}
+
+const photoUploadsInput = z.object({
+  slug: z.string(),
+  photos: z
+    .array(z.object({ id: z.string().uuid(), type: z.string().refine(isAllowedPhotoType) }))
+    .min(1)
+    .max(MAX_PHOTOS),
+});
+
+export type PhotoUpload = { id: string; path: string; token: string };
+
+export async function createQuotePhotoUploadsAction(
+  input: z.infer<typeof photoUploadsInput>,
+): Promise<{ ok: true; uploads: PhotoUpload[] } | { ok: false; error: string }> {
+  const parsed = photoUploadsInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: 'photo_upload' };
+  const v = parsed.data;
+  const tenant = await getTenant(v.slug);
+  if (!tenant) return { ok: false, error: 'photo_upload' };
+  if (!tenant.config.features.quoteRequests) return { ok: false, error: 'quotes_disabled' };
+  const blocked = await screen('upload', v);
+  if (blocked) return { ok: false, error: blocked };
+
+  const bucket = server().storage.from('quote-photos');
+  const uploads: PhotoUpload[] = [];
+  for (const photo of v.photos) {
+    const path = quotePhotoPath(tenant.id, photo.id, photo.type);
+    const { data, error } = await bucket.createSignedUploadUrl(path);
+    if (error || !data) return { ok: false, error: 'photo_upload' };
+    uploads.push({ id: photo.id, path: data.path, token: data.token });
+  }
+  return { ok: true, uploads };
 }
 
 const fromQuoteInput = z.object({
