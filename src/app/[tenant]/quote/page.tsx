@@ -23,7 +23,7 @@ export default async function QuotePage({ params }: Props) {
       locale={locale}
       messages={{ quote: messages.quote, booking: messages.booking, errors: messages.errors }}
     >
-      <QuoteForm slug={slug} tenantId={tenant.id} tenantName={tenant.config.name} basePath={basePath} />
+      <QuoteForm slug={slug} tenantName={tenant.config.name} basePath={basePath} />
     </NextIntlClientProvider>
   );
 }
