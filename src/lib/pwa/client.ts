@@ -31,20 +31,21 @@ export function pushSupported(): boolean {
 }
 
 const DISMISS_KEY = 'pwa-install-dismissed-at';
+export const ADMIN_CARD_DISMISS_KEY = 'pwa-admin-card-dismissed-at';
 const DISMISS_DAYS = 14;
 
-export function installCardDismissed(now = Date.now()): boolean {
+export function installCardDismissed(now = Date.now(), key = DISMISS_KEY): boolean {
   try {
-    const at = Number(localStorage.getItem(DISMISS_KEY) ?? 0);
+    const at = Number(localStorage.getItem(key) ?? 0);
     return now - at < DISMISS_DAYS * 24 * 60 * 60 * 1000;
   } catch {
     return false;
   }
 }
 
-export function dismissInstallCard(now = Date.now()): void {
+export function dismissInstallCard(now = Date.now(), key = DISMISS_KEY): void {
   try {
-    localStorage.setItem(DISMISS_KEY, String(now));
+    localStorage.setItem(key, String(now));
   } catch {
   }
 }

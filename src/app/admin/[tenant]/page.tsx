@@ -4,9 +4,11 @@ import { CapacityChart } from '@/components/admin/capacity-chart';
 import { KpiCard, Panel, Row } from '@/components/admin/dashboard-parts';
 import { QuoteList } from '@/components/admin/quote-list';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { AdminAppCard } from '@/components/pwa/admin-app-card';
 import { pageTitle } from '@/components/ui/styles';
 import { statusLabel } from '@/lib/admin/dashboard';
 import type { QuoteRow } from '@/lib/admin/rows';
+import { iconPath, iconVersion } from '@/lib/pwa/manifest';
 import { getTenant } from '@/lib/tenant/get-tenant';
 import { dateTools } from './date-tools';
 import { loadDayDashboard, loadSlotDashboard } from './dashboard-data';
@@ -19,13 +21,48 @@ export default async function Dashboard({ params }: { params: Promise<{ tenant: 
   if (!tenant) notFound();
 
   const locale = tenant.config.defaultLocale;
-  const [t, tStatus, dates] = await Promise.all([
+  const [t, tStatus, tApp, tPush, dates] = await Promise.all([
     getTranslations({ locale, namespace: 'admin.dashboard' }),
     getTranslations({ locale, namespace: 'admin.status' }),
+    getTranslations({ locale, namespace: 'admin.app' }),
+    getTranslations({ locale, namespace: 'pwa.push' }),
     dateTools(tenant),
   ]);
   const now = new Date();
   const showQuotes = tenant.config.features.quoteRequests;
+
+  const appCard = (
+    <AdminAppCard
+      slug={slug}
+      tenantId={tenant.id}
+      iconSrc={iconPath(slug, 'admin', 192, false, iconVersion(tenant.config))}
+      text={{
+        title: tApp('title'),
+        body: tApp('body'),
+        install: tApp('install'),
+        iosStep1: tApp('iosStep1'),
+        iosStep2: tApp('iosStep2'),
+        iosStep3: tApp('iosStep3'),
+        notNow: tApp('notNow'),
+        test: tApp('test'),
+        testSending: tApp('testSending'),
+        testSent: tApp('testSent'),
+        testError: {
+          notConfigured: tApp('testError.notConfigured'),
+          notSubscribed: tApp('testError.notSubscribed'),
+          failed: tApp('testError.failed'),
+        },
+        push: {
+          turnOn: tPush('turnOn'),
+          turnOff: tPush('turnOff'),
+          on: tPush('on'),
+          denied: tPush('denied'),
+          unsupported: tPush('unsupported'),
+          needsInstall: tPush('needsInstall'),
+        },
+      }}
+    />
+  );
 
   const quotePanel = (quotes: QuoteRow[]) =>
     showQuotes ? <QuoteList tenant={tenant} quotes={quotes} title={t('quotes')} empty={t('emptyQuotes')} /> : null;
@@ -38,6 +75,7 @@ export default async function Dashboard({ params }: { params: Promise<{ tenant: 
           <h1 className={pageTitle}>{t('title')}</h1>
           <p className="mt-1 text-muted">{t('today', { date: dates.long(d.today) })}</p>
         </header>
+        {appCard}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <KpiCard value={d.kpi.arrivingToday} label={t('kpi.arrivingToday')} />
           <KpiCard value={d.kpi.inProgress} label={t('kpi.inProgress')} />
@@ -101,6 +139,7 @@ export default async function Dashboard({ params }: { params: Promise<{ tenant: 
         <h1 className={pageTitle}>{t('title')}</h1>
         <p className="mt-1 text-muted">{t('today', { date: dates.long(s.today) })}</p>
       </header>
+      {appCard}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <KpiCard value={s.kpi.appointmentsToday} label={t('kpi.appointmentsToday')} />
         <KpiCard value={s.kpi.appointmentsWeek} label={t('kpi.appointmentsWeek')} />
