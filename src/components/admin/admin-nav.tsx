@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, Clapperboard, ExternalLink, FileText, Images, Inbox, LayoutDashboard, MessageSquareQuote, Palette } from 'lucide-react';
+import { CalendarDays, Clapperboard, ExternalLink, FileText, Images, Inbox, LayoutDashboard, MessageSquareQuote, Palette, Users } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 const ICONS = {
@@ -12,6 +12,7 @@ const ICONS = {
   gallery: Images,
   videos: Clapperboard,
   brand: Palette,
+  team: Users,
 };
 
 export interface NavItem {

@@ -284,7 +284,8 @@
       "brand": "Izgled brenda",
       "content": "Sadržaj stranice",
       "gallery": "Galerija",
-      "videos": "Video"
+      "videos": "Video",
+      "team": "Tim"
     },
     "dashboard": {
       "title": "Pregled",
@@ -697,6 +698,53 @@
         "editCaption": "Uredi opis videa {n}",
         "saveCaption": "Sačuvaj",
         "captionFailed": "Opis nije sačuvan. Pokušajte ponovo."
+      }
+    },
+    "team": {
+      "title": "Tim",
+      "intro": "Osobe koje se mogu prijaviti u ovaj admin. Vlasnici mogu mijenjati sve; osoblje vidi kalendar, zahtjeve i upite.",
+      "role": {
+        "owner": "Vlasnik",
+        "staff": "Osoblje"
+      },
+      "roleHint": {
+        "owner": "Puni pristup, uključujući sadržaj stranice, brend i tim.",
+        "staff": "Samo kalendar, rezervacije, zahtjevi i upiti."
+      },
+      "add": {
+        "title": "Dodaj osobu",
+        "intro": "Prijavljuju se na stranici za prijavu u admin s ovim emailom ili brojem telefona.",
+        "login": "Email ili broj telefona",
+        "loginHint": "Domaći brojevi počinju s 0, strani s +.",
+        "loginPlaceholder": "npr. ana@primjer.ba ili 061 123 456",
+        "role": "Uloga",
+        "submit": "Dodaj u tim",
+        "adding": "Dodajem…",
+        "done": "{login} je dodan/a u tim.",
+        "password": "Privremena lozinka:",
+        "passwordHint": "Lozinka se prikazuje samo jednom. Pošaljite je toj osobi privatno.",
+        "existing": "Ova osoba već ima račun, pa se prijavljuje svojom postojećom lozinkom.",
+        "share": "Pristup adminu: prijavite se s {login} i lozinkom {password}",
+        "copy": "Kopiraj podatke za prijavu",
+        "copied": "Kopirano",
+        "error": {
+          "invalid": "Unesite ispravan email ili broj telefona.",
+          "exists": "Ova osoba je već u timu.",
+          "failed": "Osoba nije dodana. Pokušajte ponovo."
+        }
+      },
+      "list": {
+        "title": "Članovi tima ({count})",
+        "you": "(vi)",
+        "unknown": "Nepoznat račun",
+        "remove": "Ukloni {login} iz tima",
+        "confirm": "Ukloni",
+        "cancel": "Odustani",
+        "error": {
+          "self": "Ne možete ukloniti sami sebe.",
+          "lastOwner": "Tim mora imati barem jednog vlasnika.",
+          "failed": "Uklanjanje nije uspjelo. Pokušajte ponovo."
+        }
       }
     }
   },
