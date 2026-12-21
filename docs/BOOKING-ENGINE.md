@@ -14,7 +14,8 @@ Two modes cover most small service businesses. Pick per tenant in `config.bookin
 
 Database: `create_day_booking` takes a transaction-level advisory lock per tenant, re-counts usage
 and inserts. Two customers racing for the last spot are served one after the other; the second gets
-`day_full`. This is tested in `supabase/tests/booking_rules.sql`.
+`day_full`. This is tested in `supabase/tests/booking_rules.sql`, and under a real race in
+`supabase/tests/booking_race.sh` (10 parallel sessions for a 4-car day: exactly 4 get in).
 
 ## `time_slots`: appointments with a person (barber, salon, physio)
 
@@ -26,6 +27,7 @@ and inserts. Two customers racing for the last spot are served one after the oth
 
 Database: the `no_overlapping_slots` exclusion constraint (btree_gist) makes overlapping bookings
 for the same staff member impossible. `create_slot_booking` turns that into `slot_taken`.
+`supabase/tests/booking_race.sh` sends 10 parallel requests for one barber's 10:00; exactly 1 gets in.
 
 ## Quotes → bookings
 

@@ -23,7 +23,7 @@ About 10 weeks part-time. One PR per checkbox. Tick boxes as you go.
 - [x] `day_capacity` engine + tests (multi-day jobs, closures, weekends, capacity)
 - [x] `time_slots` engine + tests (staff hours, breaks, buffers, "any staff", past times)
 - [x] RPC `get_busy_days` / `get_busy_slots` wired to the UI
-- [ ] RPC `create_day_booking` / `create_slot_booking`; race test: two parallel requests for the last spot, one must fail
+- [x] RPC `create_day_booking` / `create_slot_booking`; race test: two parallel requests for the last spot, one must fail
 - [x] Rate limiting / basic spam protection on public RPCs: per phone + per business caps in the DB, per-IP limit + honeypot in the server actions
 
 ## Week 5: Public site
