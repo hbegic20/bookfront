@@ -92,7 +92,6 @@ export function buildManifest(config: ManifestConfig, opts: ManifestOptions): We
   const { slug, basePath, kind } = opts;
   const isAdmin = kind === 'admin';
   const home = isAdmin ? `/admin/${slug}` : basePath || '/';
-  const scope = isAdmin ? `/admin/${slug}/` : basePath ? `${basePath}/` : '/';
   const bs = config.defaultLocale === 'bs';
 
   const v = iconVersion(config);
@@ -121,7 +120,7 @@ export function buildManifest(config: ManifestConfig, opts: ManifestOptions): We
       : config.content.subheadline,
     lang: config.defaultLocale,
     start_url: `${home}${home.includes('?') ? '&' : '?'}source=pwa`,
-    scope,
+    scope: home,
     display: 'standalone',
     orientation: 'portrait',
     background_color: config.theme.colors.bg,

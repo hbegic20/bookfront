@@ -11,7 +11,7 @@ describe('buildManifest', () => {
     const m = buildManifest(ms, { slug: 'msdesign', basePath: '/msdesign', kind: 'public' });
     expect(m.name).toBe('M&S design');
     expect(m.start_url).toBe('/msdesign?source=pwa');
-    expect(m.scope).toBe('/msdesign/');
+    expect(m.scope).toBe('/msdesign');
     expect(m.id).toBe('/msdesign');
     expect(m.theme_color).toBe('#FFFFFF');
     expect(m.background_color).toBe('#FFFFFF');
@@ -32,12 +32,26 @@ describe('buildManifest', () => {
     expect(m.name).toBe('M&S design admin');
     expect(m.short_name).toBe('M&S admin');
     expect(m.start_url).toBe('/admin/msdesign?source=pwa');
-    expect(m.scope).toBe('/admin/msdesign/');
+    expect(m.scope).toBe('/admin/msdesign');
     expect(m.icons.map((i) => i.src)).toEqual([
       `/msdesign/icons/admin-192.png?v=${v}`,
       `/msdesign/icons/admin-512.png?v=${v}`,
       `/msdesign/icons/admin-maskable-512.png?v=${v}`,
     ]);
+  });
+
+  it('keeps the start page and shortcuts inside the scope', () => {
+    const variants = [
+      { slug: 'msdesign', basePath: '/msdesign', kind: 'public' },
+      { slug: 'msdesign', basePath: '', kind: 'public' },
+      { slug: 'msdesign', basePath: '', kind: 'admin' },
+    ] as const;
+    for (const opts of variants) {
+      const m = buildManifest(ms, opts);
+      for (const url of [m.start_url, ...m.shortcuts.map((s) => s.url)]) {
+        expect(new URL(url, 'https://x.test').pathname.startsWith(m.scope)).toBe(true);
+      }
+    }
   });
 
   it('includes a maskable icon for Android', () => {
