@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { loginRedirectFor } from './lib/admin/login-path';
 import { isPlatformHost, normalizeHost, PLATFORM_HOSTS, rewritePathForDomain } from './lib/tenant/resolve';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -43,13 +44,8 @@ async function refreshSession(request: NextRequest): Promise<NextResponse> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const [, first, slug] = request.nextUrl.pathname.split('/');
-  if (!user && first === 'admin' && slug && slug !== 'login') {
-    const url = request.nextUrl.clone();
-    url.pathname = '/admin/login';
-    url.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;
-    return NextResponse.redirect(url);
-  }
+  const login = user ? null : loginRedirectFor(request.nextUrl.pathname);
+  if (login) return NextResponse.redirect(new URL(login, request.url));
   return response;
 }
 

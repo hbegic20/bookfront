@@ -68,7 +68,7 @@ const { error } = await db.from('tenant_members').upsert({ tenant_id: tenant.id,
 if (error) throw error;
 
 const shown = id.email ?? `+${id.phone}`;
-console.log(`${shown} is now ${role} of ${tenant.slug}. They sign in at /admin/login with their email or phone and password.`);
+console.log(`${shown} is now ${role} of ${tenant.slug}. They sign in at /admin/${tenant.slug}/login with their email or phone and password.`);
 if (created && !givenPassword) {
   console.log(`Password: ${password}`);
 } else if (!givenPassword) {

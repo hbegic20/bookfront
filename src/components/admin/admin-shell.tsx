@@ -68,6 +68,7 @@ export async function AdminShell({
           <div className="border-t border-on-ink/20 px-5 py-4 text-[13px]">
             <p className="truncate">{userLabel}</p>
             <form action={signOut}>
+              <input type="hidden" name="slug" value={slug} />
               <button type="submit" className="mt-1 min-h-11 font-semibold text-bg underline-offset-4 hover:underline">
                 {t('signOut')}
               </button>

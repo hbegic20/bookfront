@@ -3,7 +3,7 @@
 import { useActionState, useId, useState, type CSSProperties, type ChangeEvent } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { saveBrand, type BrandSaveState } from '@/app/admin/[tenant]/brand/actions';
+import { saveBrand, type BrandSaveState } from '@/app/admin/[tenant]/(panel)/brand/actions';
 import { Field, inputClass } from '@/components/booking/field';
 import { LogoMark } from '@/components/brand/logo-mark';
 import { Alert } from '@/components/ui/alert';

@@ -3,7 +3,7 @@
 import { useCallback, useId, useState } from 'react';
 import Image from 'next/image';
 import { BellRing } from 'lucide-react';
-import { sendTestPush, type TestPushResult } from '@/app/admin/[tenant]/push-actions';
+import { sendTestPush, type TestPushResult } from '@/app/admin/[tenant]/(panel)/push-actions';
 import { primaryButton, secondaryButton } from '@/components/ui/styles';
 import { ADMIN_CARD_DISMISS_KEY, dismissInstallCard, installCardDismissed, installPlatform, isStandalone, type InstallPlatform } from '@/lib/pwa/client';
 import { PushToggle } from './push-toggle';

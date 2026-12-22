@@ -3,7 +3,7 @@
 import { useId, useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { addMember, removeMember } from '@/app/admin/[tenant]/team/actions';
+import { addMember, removeMember } from '@/app/admin/[tenant]/(panel)/team/actions';
 import { CopyButton } from '@/components/admin/copy-button';
 import { DeleteButton, mediaCard } from '@/components/admin/media-controls';
 import { Field, inputClass } from '@/components/booking/field';
