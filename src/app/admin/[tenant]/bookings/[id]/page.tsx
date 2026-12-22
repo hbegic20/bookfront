@@ -31,9 +31,9 @@ export default async function BookingPage({
   searchParams,
 }: {
   params: Promise<{ tenant: string; id: string }>;
-  searchParams: Promise<{ error?: string; saved?: string; notify?: string; priceSaved?: string; timeSaved?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string; priceSaved?: string; timeSaved?: string }>;
 }) {
-  const [{ tenant: slug, id }, { error: errorCode, saved, notify, priceSaved, timeSaved }] = await Promise.all([params, searchParams]);
+  const [{ tenant: slug, id }, { error: errorCode, saved, priceSaved, timeSaved }] = await Promise.all([params, searchParams]);
   if (!UUID_RE.test(id)) notFound();
   const tenant = await getTenant(slug);
   if (!tenant) notFound();
@@ -132,14 +132,7 @@ export default async function BookingPage({
       </p>
     </div>
   );
-  const shareKind =
-    notify === 'confirmed' && status === 'confirmed'
-      ? 'confirmed'
-      : notify === 'declined' && status === 'cancelled'
-        ? 'declined'
-        : notify === 'ready' && status === 'ready'
-          ? 'ready'
-          : null;
+  const shareKind = status === 'confirmed' ? 'confirmed' : status === 'cancelled' ? 'declined' : status === 'ready' ? 'ready' : null;
   const statusLink = config.features.statusPage ? await tenantPublicUrl(tenant.id, slug, `/status/${b.public_token}`) : null;
   const withStatus = (text: string) => (statusLink ? `${text} ${t('shareStatus', { link: statusLink })}` : text);
   const shareText =

@@ -11,7 +11,7 @@ export function internationalPhone(phone: string, countryCode = '387'): string {
 export function shareLinks(phone: string, text: string) {
   const body = encodeURIComponent(text);
   return {
-    viber: `viber://forward?text=${body}`,
+    viber: `viber://chat?number=%2B${internationalPhone(phone)}&draft=${body}`,
     whatsapp: `https://wa.me/${internationalPhone(phone)}?text=${body}`,
     sms: `sms:${phoneDigits(phone)}?&body=${body}`,
   };
