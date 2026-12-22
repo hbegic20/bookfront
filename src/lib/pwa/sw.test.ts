@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 type Strategy = 'network-only' | 'cache-first' | 'stale-while-revalidate' | 'network-first' | 'network-only-offline';
 
@@ -12,7 +12,8 @@ const self: Record<string, unknown> = {
     listeners[type] = fn;
   },
 };
-runInNewContext(readFileSync(join(process.cwd(), 'public/sw.js'), 'utf8'), { self, URL, Response, Request, caches: {}, fetch });
+const sandbox: Record<string, unknown> = { self, URL, Response, Request, caches: {}, fetch };
+runInNewContext(readFileSync(join(process.cwd(), 'public/sw.js'), 'utf8'), sandbox);
 const { strategyFor } = self.__sw as { strategyFor: (r: unknown) => Strategy };
 
 function req(url: string, opts: { method?: string; mode?: string; headers?: Record<string, string> } = {}) {
@@ -59,5 +60,30 @@ describe('service worker caching rules', () => {
     expect(strategyFor(req('/book', { mode: 'navigate' }))).toBe('network-only-offline');
     expect(strategyFor(req('/msdesign/status/abc', { mode: 'navigate' }))).toBe('network-only-offline');
     expect(strategyFor(req('/admin/msdesign', { mode: 'navigate' }))).toBe('network-only-offline');
+  });
+
+  it('turns on navigation preload when it activates', async () => {
+    const enable = vi.fn(() => Promise.resolve());
+    self.registration = { navigationPreload: { enable } };
+    self.clients = { claim: () => Promise.resolve() };
+    sandbox.caches = { keys: () => Promise.resolve([]) };
+    let done: Promise<unknown> = Promise.resolve();
+    (listeners.activate as (e: unknown) => void)({ waitUntil: (p: Promise<unknown>) => (done = p) });
+    await done;
+    expect(enable).toHaveBeenCalled();
+  });
+
+  it('answers admin pages with the preloaded response instead of fetching again', async () => {
+    const preloaded = new Response('page');
+    const fetchSpy = vi.fn();
+    sandbox.fetch = fetchSpy;
+    let answer: Promise<Response | undefined> = Promise.resolve(undefined);
+    (listeners.fetch as (e: unknown) => void)({
+      request: req('/admin/msdesign/calendar', { mode: 'navigate' }),
+      preloadResponse: Promise.resolve(preloaded),
+      respondWith: (p: Promise<Response | undefined>) => (answer = p),
+    });
+    expect(await answer).toBe(preloaded);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

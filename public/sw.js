@@ -1,4 +1,4 @@
-const VERSION = 'v2';
+const VERSION = 'v3';
 const STATIC_CACHE = `static-${VERSION}`;
 const RUNTIME_CACHE = `runtime-${VERSION}`;
 const PAGES_CACHE = `pages-${VERSION}`;
@@ -63,10 +63,15 @@ async function trimCache(name, max) {
   await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((k) => cache.delete(k)));
 }
 
+async function preloadOrFetch(request, event) {
+  const preloaded = await event.preloadResponse;
+  return preloaded || fetch(request);
+}
+
 async function networkFirst(request, event) {
   const cache = await caches.open(PAGES_CACHE);
   try {
-    const res = await fetch(request);
+    const res = await preloadOrFetch(request, event);
     if (res.ok) {
       cache.put(request, res.clone());
       event.waitUntil(trimCache(PAGES_CACHE, MAX_PAGES));
@@ -77,9 +82,9 @@ async function networkFirst(request, event) {
   }
 }
 
-async function networkOnlyOffline(request) {
+async function networkOnlyOffline(request, event) {
   try {
-    return await fetch(request);
+    return await preloadOrFetch(request, event);
   } catch {
     return (await caches.match(OFFLINE_URL)) || Response.error();
   }
@@ -100,6 +105,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((names) => Promise.all(names.filter((n) => !keep.has(n)).map((n) => caches.delete(n))))
+      .then(() => self.registration.navigationPreload?.enable())
       .then(() => self.clients.claim()),
   );
 });
@@ -110,7 +116,7 @@ self.addEventListener('fetch', (event) => {
   if (strategy === 'cache-first') event.respondWith(cacheFirst(event.request));
   else if (strategy === 'stale-while-revalidate') event.respondWith(staleWhileRevalidate(event.request, event));
   else if (strategy === 'network-first') event.respondWith(networkFirst(event.request, event));
-  else if (strategy === 'network-only-offline') event.respondWith(networkOnlyOffline(event.request));
+  else if (strategy === 'network-only-offline') event.respondWith(networkOnlyOffline(event.request, event));
 });
 
 self.addEventListener('push', (event) => {
