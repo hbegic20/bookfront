@@ -7,6 +7,7 @@ import { Alert } from '@/components/ui/alert';
 import { bigButton } from '@/components/ui/styles';
 import { parsePrice } from '@/lib/quote/price';
 import { TargetFields } from './target-fields';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export function QuoteReplyForm({
   slug,
@@ -78,9 +79,9 @@ export function QuoteReplyForm({
           />
         </Field>
       </div>
-      <button type="submit" className={bigButton}>
+      <SubmitButton className={bigButton}>
         {labels.submit}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

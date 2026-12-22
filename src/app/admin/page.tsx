@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { signOut } from './login/actions';
 import { getAdminSession } from '@/lib/admin/session';
+import Link from 'next/link';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const instant = false;
 
@@ -23,19 +25,19 @@ export default async function AdminIndex() {
         <ul className="flex flex-col gap-2">
           {tenants.map((tenant) => (
             <li key={tenant.slug}>
-              <a
+              <Link
                 href={`/admin/${tenant.slug}`}
                 className="flex min-h-12 items-center rounded-brand border border-border px-4 font-semibold hover:border-primary"
               >
                 {tenant.config.name}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
         <form action={signOut} className="mt-6">
-          <button type="submit" className="min-h-11 font-semibold text-primary underline-offset-4 hover:underline">
+          <SubmitButton className="min-h-11 font-semibold text-primary underline-offset-4 hover:underline">
             {t('nav.signOut')}
-          </button>
+          </SubmitButton>
         </form>
       </div>
     </main>

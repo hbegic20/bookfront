@@ -1,4 +1,5 @@
 import type { DayAvailability, ISODate } from '@/lib/booking';
+import Link from 'next/link';
 
 const STATE_CLASS: Record<DayAvailability['status'], string> = {
   free: 'border-border bg-bg text-fg hover:border-primary',
@@ -57,7 +58,7 @@ export function MonthGrid({
           const past = date < today;
           const isSelected = date === selected;
           return (
-            <a
+            <Link
               key={date}
               href={hrefFor(date)}
               aria-label={cellLabel(day)}
@@ -96,7 +97,7 @@ export function MonthGrid({
                   </span>
                 </span>
               )}
-            </a>
+            </Link>
           );
         })}
       </div>

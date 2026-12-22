@@ -22,6 +22,8 @@ import { tenantPublicUrl } from '@/lib/tenant/public-url';
 import { capitalize, UUID_RE } from '@/lib/text';
 import { decideRequest, saveBookingPrice, saveDropOffTime, saveInternalNote, updateBookingStatus } from '../actions';
 import { dateTools } from '@/lib/tenant/date-tools';
+import Link from 'next/link';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const instant = false;
 
@@ -190,12 +192,12 @@ export default async function BookingPage({
   return (
     <div className="flex max-w-2xl flex-col gap-8 px-4 py-6 md:px-10 md:py-10">
       <div>
-        <a
+        <Link
           href={`/admin/${slug}/calendar?date=${calendarDate}`}
           className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
         >
           ← {t('back')}
-        </a>
+        </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className={pageTitle}>{customer?.name}</h1>
           <StatusBadge label={label} text={tStatus(label)} />
@@ -234,22 +236,20 @@ export default async function BookingPage({
             {priceField('request-price')}
             {dayBooking ? dropOffField('request-time') : null}
             <div className="flex flex-wrap gap-2">
-              <button
-                type="submit"
+              <SubmitButton
                 name="decision"
                 value="confirm"
                 className={`${bigButton} flex-1`}
               >
                 {t('confirm')}
-              </button>
-              <button
-                type="submit"
+              </SubmitButton>
+              <SubmitButton
                 name="decision"
                 value="decline"
                 className="min-h-12 rounded-brand border border-border bg-bg px-5 font-semibold text-fg hover:border-primary"
               >
                 {t('decline')}
-              </button>
+              </SubmitButton>
             </div>
           </form>
         </section>
@@ -282,9 +282,8 @@ export default async function BookingPage({
           <TargetFields slug={slug} id={b.id} />
           <div role="group" aria-label={t('status')} className="flex flex-wrap gap-2">
             {statusOptions(config.booking.mode).map((s) => (
-              <button
+              <SubmitButton
                 key={s}
-                type="submit"
                 name="status"
                 value={s}
                 aria-pressed={s === status}
@@ -293,7 +292,7 @@ export default async function BookingPage({
                 }`}
               >
                 {tStatus(s)}
-              </button>
+              </SubmitButton>
             ))}
           </div>
         </form>
@@ -306,12 +305,11 @@ export default async function BookingPage({
             <TargetFields slug={slug} id={b.id} />
             {priceField('price')}
             <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
+              <SubmitButton
                 className="min-h-11 rounded-brand border border-primary px-5 font-semibold text-primary hover:bg-primary-soft"
               >
                 {t('savePrice')}
-              </button>
+              </SubmitButton>
               {priceSaved ? (
                 <span role="status" className="font-medium">
                   {t('priceSaved')}
@@ -328,12 +326,11 @@ export default async function BookingPage({
             <TargetFields slug={slug} id={b.id} />
             {dropOffField('drop-off-time')}
             <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
+              <SubmitButton
                 className="min-h-11 rounded-brand border border-primary px-5 font-semibold text-primary hover:bg-primary-soft"
               >
                 {t('saveDropOffTime')}
-              </button>
+              </SubmitButton>
               {timeSaved ? (
                 <span role="status" className="font-medium">
                   {t('dropOffSaved')}
@@ -363,12 +360,11 @@ export default async function BookingPage({
             className={inputClass}
           />
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="submit"
+            <SubmitButton
               className={primaryButton}
             >
               {t('save')}
-            </button>
+            </SubmitButton>
             {saved ? (
               <span role="status" className="font-medium">
                 {t('saved')}

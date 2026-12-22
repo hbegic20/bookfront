@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { telHref } from '@/lib/tenant/display';
+import Link from 'next/link';
 
 export function KpiCard({ value, label, highlight = false }: { value: number; label: string; highlight?: boolean }) {
   return (
@@ -45,9 +46,9 @@ export function Row({
       {lead ? <span className="w-12 shrink-0 font-bold tabular-nums">{lead}</span> : null}
       <div className="min-w-0 flex-1">
         {href ? (
-          <a href={href} className="block truncate font-semibold underline-offset-4 hover:text-primary hover:underline">
+          <Link href={href} className="block truncate font-semibold underline-offset-4 hover:text-primary hover:underline">
             {title}
-          </a>
+          </Link>
         ) : (
           <p className="truncate font-semibold">{title}</p>
         )}

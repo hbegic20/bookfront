@@ -2,6 +2,7 @@
 
 import { CalendarDays, Clapperboard, ExternalLink, FileText, Images, Inbox, LayoutDashboard, MessageSquareQuote, Palette, Users } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 
 const ICONS = {
   overview: LayoutDashboard,
@@ -38,7 +39,7 @@ export function AdminNav({ items, publicHref, publicLabel }: { items: NavItem[];
         const Icon = ICONS[item.icon];
         return (
           <li key={item.href}>
-            <a
+            <Link
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className={`flex min-h-11 items-center gap-3 rounded-brand px-3 font-medium whitespace-nowrap ${
@@ -52,7 +53,7 @@ export function AdminNav({ items, publicHref, publicLabel }: { items: NavItem[];
                   {item.badge}
                 </span>
               ) : null}
-            </a>
+            </Link>
           </li>
         );
       })}
