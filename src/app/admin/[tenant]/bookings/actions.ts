@@ -18,7 +18,6 @@ export async function updateBookingStatus(form: FormData): Promise<void> {
   const { error } = await supabase.from('bookings').update({ status }).eq('id', id).eq('tenant_id', tenant.id);
   revalidatePath(`/admin/${slug}`, 'layout');
   if (error) redirect(`${page}?error=${error.code === '23P01' ? 'slot_taken' : 'generic'}`);
-  if (status === 'ready') redirect(`${page}?notify=ready`);
 }
 
 export async function saveInternalNote(form: FormData): Promise<void> {
@@ -60,7 +59,7 @@ export async function decideRequest(form: FormData): Promise<void> {
     .select('id');
   revalidatePath(`/admin/${slug}`, 'layout');
   if (error) redirect(`${page}?error=generic`);
-  redirect(data.length === 0 ? `${page}?error=decided` : `${page}?notify=${confirm ? 'confirmed' : 'declined'}`);
+  redirect(data.length === 0 ? `${page}?error=decided` : page);
 }
 
 export async function saveDropOffTime(form: FormData): Promise<void> {

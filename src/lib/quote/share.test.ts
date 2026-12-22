@@ -11,10 +11,10 @@ describe('internationalPhone', () => {
 });
 
 describe('shareLinks', () => {
-  it('builds Viber, WhatsApp and SMS links with the encoded message', () => {
+  it('builds Viber, WhatsApp and SMS links to the customer with the encoded message', () => {
     const links = shareLinks('061 123 456', 'Ponuda: 450 KM & 2 dana');
     expect(links.whatsapp).toBe('https://wa.me/38761123456?text=Ponuda%3A%20450%20KM%20%26%202%20dana');
     expect(links.sms).toBe('sms:061123456?&body=Ponuda%3A%20450%20KM%20%26%202%20dana');
-    expect(links.viber).toBe('viber://forward?text=Ponuda%3A%20450%20KM%20%26%202%20dana');
+    expect(links.viber).toBe('viber://chat?number=%2B38761123456&draft=Ponuda%3A%20450%20KM%20%26%202%20dana');
   });
 });
