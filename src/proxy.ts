@@ -41,10 +41,8 @@ async function refreshSession(request: NextRequest): Promise<NextResponse> {
       },
     },
   });
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const login = user ? null : loginRedirectFor(request.nextUrl.pathname);
+  const { data } = await supabase.auth.getClaims();
+  const login = data?.claims ? null : loginRedirectFor(request.nextUrl.pathname);
   if (login) return NextResponse.redirect(new URL(login, request.url));
   return response;
 }

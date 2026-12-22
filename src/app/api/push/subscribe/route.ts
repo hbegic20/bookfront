@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { getAdminSession } from '@/lib/admin/session';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 const subscribeBody = z.object({
@@ -15,10 +16,7 @@ export async function POST(request: Request) {
   const parsed = subscribeBody.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return new Response('Invalid subscription', { status: 400 });
 
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await getAdminSession();
   if (!user) return new Response('Not signed in', { status: 401 });
 
   const { tenantId, subscription } = parsed.data;

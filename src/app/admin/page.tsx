@@ -1,15 +1,12 @@
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { signOut } from './login/actions';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getAdminSession } from '@/lib/admin/session';
 
 export const instant = false;
 
 export default async function AdminIndex() {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await getAdminSession();
   if (!user) redirect('/admin/login');
 
   const { data } = await supabase.from('tenant_members').select('tenants(slug, config)').eq('user_id', user.id);

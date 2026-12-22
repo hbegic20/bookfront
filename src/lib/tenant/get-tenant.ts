@@ -1,4 +1,5 @@
 import 'server-only';
+import { cacheLife, cacheTag } from 'next/cache';
 import { cache } from 'react';
 import { createSupabaseAnonClient as publicClient } from '../supabase/anon';
 import { galleryItems, shownSections, type GalleryItem } from './display';
@@ -11,7 +12,14 @@ export interface Tenant {
   config: TenantConfig;
 }
 
-export const getTenant = cache(async (slug: string): Promise<Tenant | null> => {
+export function tenantTag(slug: string) {
+  return `tenant:${slug}`;
+}
+
+async function loadTenant(slug: string): Promise<Tenant | null> {
+  'use cache';
+  cacheTag(tenantTag(slug));
+  cacheLife('hours');
   const { data, error } = await publicClient()
     .from('tenants')
     .select('id, slug, config')
@@ -21,7 +29,9 @@ export const getTenant = cache(async (slug: string): Promise<Tenant | null> => {
   if (error) throw error;
   if (!data) return null;
   return { id: data.id, slug: data.slug, config: parseTenantConfig(data.config, data.slug) };
-});
+}
+
+export const getTenant = cache(loadTenant);
 
 export const getWorkingHours = cache(async (tenantId: string): Promise<WorkingHoursRow[]> => {
   const { data, error } = await publicClient()
