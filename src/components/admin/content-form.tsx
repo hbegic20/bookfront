@@ -3,7 +3,7 @@
 import { useActionState, useState, type ReactNode } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { saveContent, type ContentSaveState } from '@/app/admin/[tenant]/content/actions';
+import { saveContent, type ContentSaveState } from '@/app/admin/[tenant]/(panel)/content/actions';
 import { Field, inputClass } from '@/components/booking/field';
 import { Alert } from '@/components/ui/alert';
 import { bigButton, quietLinkButton, secondaryButton } from '@/components/ui/styles';

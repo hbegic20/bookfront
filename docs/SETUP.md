@@ -69,7 +69,7 @@ from one codebase (once the section components from week 5 exist; until then the
 
 ## 4b. Admin login
 
-Owners sign in at `/admin/login` with their email **or** mobile number plus a password. Self sign-up is off,
+Owners sign in at `/admin/<slug>/login` (inside the installable admin app; `/admin/login` still works) with their email **or** mobile number plus a password. Self sign-up is off,
 so add each owner once:
 
 ```bash

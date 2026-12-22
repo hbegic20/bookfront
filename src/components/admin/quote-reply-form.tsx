@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { replyToQuote } from '@/app/admin/[tenant]/quotes/actions';
+import { replyToQuote } from '@/app/admin/[tenant]/(panel)/quotes/actions';
 import { Field, inputClass } from '@/components/booking/field';
 import { Alert } from '@/components/ui/alert';
 import { bigButton } from '@/components/ui/styles';

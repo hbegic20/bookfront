@@ -1,54 +1,25 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
-import { notFound, redirect } from 'next/navigation';
-import { AdminShell } from '@/components/admin/admin-shell';
+import { notFound } from 'next/navigation';
 import { RegisterServiceWorker } from '@/components/pwa/register-sw';
 import { iconPath, iconVersion } from '@/lib/pwa/manifest';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getTenant } from '@/lib/tenant/get-tenant';
-import { memberRole } from '@/lib/tenant/membership';
 import { googleFontsHref, themeToCssVars } from '@/lib/theme/theme';
 
 type Props = { params: Promise<{ tenant: string }> };
 
 export const instant = false;
 
-export default async function AdminLayout({ children, params }: Props & { children: ReactNode }) {
+export default async function AdminTenantLayout({ children, params }: Props & { children: ReactNode }) {
   const { tenant: slug } = await params;
   const tenant = await getTenant(slug);
   if (!tenant) notFound();
-
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect(`/admin/login?next=${encodeURIComponent(`/admin/${slug}`)}`);
-
-  const count = (table: 'bookings' | 'quote_requests', status: string) =>
-    supabase.from(table).select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('status', status);
-  const [role, pending, quotes] = await Promise.all([
-    memberRole(supabase, tenant.id, user.id),
-    count('bookings', 'pending'),
-    tenant.config.features.quoteRequests ? count('quote_requests', 'new') : null,
-  ]);
-  if (!role) notFound();
-  const pendingRequests = pending.count ?? 0;
-  const newQuotes = quotes ? (quotes.count ?? 0) : null;
 
   return (
     <>
       <link rel="stylesheet" href={googleFontsHref(tenant.config.theme)} />
       <div style={themeToCssVars(tenant.config.theme) as CSSProperties} className="min-h-dvh bg-bg font-body text-fg">
-        <AdminShell
-          slug={slug}
-          config={tenant.config}
-          userLabel={user.email || (user.phone ? `+${user.phone}` : '')}
-          newQuotes={newQuotes}
-          pendingRequests={pendingRequests}
-          isOwner={role === 'owner'}
-        >
-          {children}
-        </AdminShell>
+        {children}
       </div>
       <RegisterServiceWorker />
     </>

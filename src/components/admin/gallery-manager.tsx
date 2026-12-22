@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ImagePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { deleteGalleryItem, galleryAdded, saveGalleryCaption, setGalleryVisible } from '@/app/admin/[tenant]/gallery/actions';
+import { deleteGalleryItem, galleryAdded, saveGalleryCaption, setGalleryVisible } from '@/app/admin/[tenant]/(panel)/gallery/actions';
 import { CaptionEditor, DeleteButton, VisibilitySwitch, mediaCard } from '@/components/admin/media-controls';
 import { Field, inputClass } from '@/components/booking/field';
 import { Alert } from '@/components/ui/alert';

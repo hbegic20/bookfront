@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowDown, ArrowUp, Clapperboard } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { deleteVideo, moveVideo, saveVideoCaption, setVideosVisible, videoAdded } from '@/app/admin/[tenant]/videos/actions';
+import { deleteVideo, moveVideo, saveVideoCaption, setVideosVisible, videoAdded } from '@/app/admin/[tenant]/(panel)/videos/actions';
 import { CaptionEditor, DeleteButton, VisibilitySwitch, mediaCard, mediaIconButton } from '@/components/admin/media-controls';
 import { Field, inputClass } from '@/components/booking/field';
 import { Alert } from '@/components/ui/alert';

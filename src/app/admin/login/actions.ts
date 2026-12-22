@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { parseLoginId } from '@/lib/admin/login-id';
+import { tenantLoginPath } from '@/lib/admin/login-path';
 import { safeAdminPath } from '@/lib/admin/safe-next';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -20,8 +21,8 @@ export async function signIn(values: { login: string; password: string; next: st
   redirect(safeAdminPath(values.next));
 }
 
-export async function signOut(): Promise<void> {
+export async function signOut(form?: FormData): Promise<void> {
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut();
-  redirect('/admin/login');
+  redirect(tenantLoginPath(form?.get('slug')));
 }
