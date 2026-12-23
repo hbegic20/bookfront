@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { DaySchedule, type ScheduleColumn } from '@/components/admin/calendar/day-schedule';
 import { MonthGrid } from '@/components/admin/calendar/month-grid';
+import { LinkPending } from '@/components/admin/link-pending';
 import { Panel, Row } from '@/components/admin/dashboard-parts';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { pageTitle } from '@/components/ui/styles';
@@ -19,7 +20,7 @@ import Link from 'next/link';
 export const instant = false;
 
 const navButton =
-  'inline-flex min-h-11 min-w-11 items-center justify-center rounded-brand border border-border px-4 font-semibold text-fg hover:border-primary';
+  'relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-brand border border-border px-4 font-semibold text-fg hover:border-primary';
 
 function Header({ title, subtitle, nav }: { title: string; subtitle: string; nav: ReactNode }) {
   return (
@@ -80,12 +81,15 @@ export default async function CalendarPage({
             <>
               <Link href={monthHref(shiftMonth(first, -1))} aria-label={t('prevMonth')} className={navButton}>
                 <ChevronLeft aria-hidden="true" size={20} />
+                <LinkPending />
               </Link>
               <Link href={base} aria-current={today.startsWith(month) ? 'page' : undefined} className={navButton}>
                 {t('thisMonth')}
+                <LinkPending />
               </Link>
               <Link href={monthHref(shiftMonth(first, 1))} aria-label={t('nextMonth')} className={navButton}>
                 <ChevronRight aria-hidden="true" size={20} />
+                <LinkPending />
               </Link>
             </>
           }
@@ -215,12 +219,15 @@ export default async function CalendarPage({
           <>
             <Link href={dayHref(addDays(date, -1))} aria-label={t('prevDay')} className={navButton}>
               <ChevronLeft aria-hidden="true" size={20} />
+              <LinkPending />
             </Link>
             <Link href={base} aria-current={date === today ? 'page' : undefined} className={navButton}>
               {t('today')}
+              <LinkPending />
             </Link>
             <Link href={dayHref(addDays(date, 1))} aria-label={t('nextDay')} className={navButton}>
               <ChevronRight aria-hidden="true" size={20} />
+              <LinkPending />
             </Link>
           </>
         }
@@ -232,7 +239,7 @@ export default async function CalendarPage({
             <Link
               href={dayHref(s.date)}
               aria-current={s.date === date ? 'date' : undefined}
-              className={`flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-brand border px-1 py-2 text-center ${
+              className={`relative flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-brand border px-1 py-2 text-center ${
                 s.date === date ? 'border-primary bg-primary text-primary-fg' : 'border-border bg-bg text-fg hover:border-primary'
               }`}
             >
@@ -243,6 +250,7 @@ export default async function CalendarPage({
               {s.booked > 0 ? (
                 <span className="text-[12px] leading-tight font-medium">{t('appointments', { count: s.booked })}</span>
               ) : null}
+              <LinkPending />
             </Link>
           </li>
         ))}

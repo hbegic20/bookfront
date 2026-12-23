@@ -1,5 +1,6 @@
 import type { DayAvailability, ISODate } from '@/lib/booking';
 import Link from 'next/link';
+import { LinkPending } from '@/components/admin/link-pending';
 
 const STATE_CLASS: Record<DayAvailability['status'], string> = {
   free: 'border-border bg-bg text-fg hover:border-primary',
@@ -63,7 +64,7 @@ export function MonthGrid({
               href={hrefFor(date)}
               aria-label={cellLabel(day)}
               aria-current={isSelected ? 'date' : undefined}
-              className={`flex min-h-14 flex-col justify-between rounded-brand border p-1.5 md:min-h-20 md:p-2 ${past && day.status !== 'closed' ? PAST_CLASS : STATE_CLASS[day.status]} ${
+              className={`relative flex min-h-14 flex-col justify-between rounded-brand border p-1.5 md:min-h-20 md:p-2 ${past && day.status !== 'closed' ? PAST_CLASS : STATE_CLASS[day.status]} ${
                 outside ? 'border-dashed' : ''
               } ${isSelected ? 'outline-2 outline-offset-2 outline-primary' : ''}`}
             >
@@ -97,6 +98,7 @@ export function MonthGrid({
                   </span>
                 </span>
               )}
+              <LinkPending />
             </Link>
           );
         })}
