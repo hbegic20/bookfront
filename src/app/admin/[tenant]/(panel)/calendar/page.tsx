@@ -14,6 +14,7 @@ import { getTenant } from '@/lib/tenant/get-tenant';
 import { capitalize } from '@/lib/text';
 import { dateTools } from '@/lib/tenant/date-tools';
 import { loadMonth, loadSlotWeek } from './data';
+import Link from 'next/link';
 
 export const instant = false;
 
@@ -77,15 +78,15 @@ export default async function CalendarPage({
           subtitle={monthTitle}
           nav={
             <>
-              <a href={monthHref(shiftMonth(first, -1))} aria-label={t('prevMonth')} className={navButton}>
+              <Link href={monthHref(shiftMonth(first, -1))} aria-label={t('prevMonth')} className={navButton}>
                 <ChevronLeft aria-hidden="true" size={20} />
-              </a>
-              <a href={base} aria-current={today.startsWith(month) ? 'page' : undefined} className={navButton}>
+              </Link>
+              <Link href={base} aria-current={today.startsWith(month) ? 'page' : undefined} className={navButton}>
                 {t('thisMonth')}
-              </a>
-              <a href={monthHref(shiftMonth(first, 1))} aria-label={t('nextMonth')} className={navButton}>
+              </Link>
+              <Link href={monthHref(shiftMonth(first, 1))} aria-label={t('nextMonth')} className={navButton}>
                 <ChevronRight aria-hidden="true" size={20} />
-              </a>
+              </Link>
             </>
           }
         />
@@ -212,15 +213,15 @@ export default async function CalendarPage({
         subtitle={dates.long(date)}
         nav={
           <>
-            <a href={dayHref(addDays(date, -1))} aria-label={t('prevDay')} className={navButton}>
+            <Link href={dayHref(addDays(date, -1))} aria-label={t('prevDay')} className={navButton}>
               <ChevronLeft aria-hidden="true" size={20} />
-            </a>
-            <a href={base} aria-current={date === today ? 'page' : undefined} className={navButton}>
+            </Link>
+            <Link href={base} aria-current={date === today ? 'page' : undefined} className={navButton}>
               {t('today')}
-            </a>
-            <a href={dayHref(addDays(date, 1))} aria-label={t('nextDay')} className={navButton}>
+            </Link>
+            <Link href={dayHref(addDays(date, 1))} aria-label={t('nextDay')} className={navButton}>
               <ChevronRight aria-hidden="true" size={20} />
-            </a>
+            </Link>
           </>
         }
       />
@@ -228,7 +229,7 @@ export default async function CalendarPage({
       <ul className="grid auto-cols-[minmax(5.5rem,1fr)] grid-flow-col gap-1 overflow-x-auto pb-1 md:gap-2">
         {weekSummary.map((s) => (
           <li key={s.date}>
-            <a
+            <Link
               href={dayHref(s.date)}
               aria-current={s.date === date ? 'date' : undefined}
               className={`flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-brand border px-1 py-2 text-center ${
@@ -242,7 +243,7 @@ export default async function CalendarPage({
               {s.booked > 0 ? (
                 <span className="text-[12px] leading-tight font-medium">{t('appointments', { count: s.booked })}</span>
               ) : null}
-            </a>
+            </Link>
           </li>
         ))}
       </ul>

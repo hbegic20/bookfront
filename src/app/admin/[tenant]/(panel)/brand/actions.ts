@@ -1,12 +1,10 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { applyBrand, staleLogo } from '@/lib/admin/brand';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { memberRole } from '@/lib/tenant/membership';
 import { parseTenantConfig } from '@/lib/tenant/schema';
 import type { ContrastPairId } from '@/lib/theme/theme';
+import { ownerTenant, refreshTenant } from '../owner';
 
 export type BrandSaveState =
   | { status: 'idle' }
@@ -26,15 +24,9 @@ export async function saveBrand(_prev: BrandSaveState, form: FormData): Promise<
     return { status: 'error', reason: 'invalid' };
   }
 
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { status: 'error', reason: 'forbidden' };
-
-  const { data: tenant } = await supabase.from('tenants').select('id, slug, config').eq('slug', slug.data).maybeSingle();
-  if (!tenant) return { status: 'error', reason: 'forbidden' };
-  if ((await memberRole(supabase, tenant.id, user.id)) !== 'owner') return { status: 'error', reason: 'forbidden' };
+  const owner = await ownerTenant(slug.data);
+  if (!owner) return { status: 'error', reason: 'forbidden' };
+  const { supabase, tenant } = owner;
 
   const result = applyBrand(tenant.config, patch, tenant.id);
   if (!result.ok) {
@@ -52,7 +44,6 @@ export async function saveBrand(_prev: BrandSaveState, form: FormData): Promise<
   const stale = staleLogo(parseTenantConfig(tenant.config, tenant.slug).logo, result.brand.logo, tenant.id);
   if (stale) await supabase.storage.from('branding').remove([stale]);
 
-  revalidatePath(`/${tenant.slug}`, 'layout');
-  revalidatePath(`/admin/${tenant.slug}`, 'layout');
+  refreshTenant(tenant.slug);
   return { status: 'saved', at: Date.now() };
 }

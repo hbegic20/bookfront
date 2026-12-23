@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { MinuteSpan } from '@/lib/admin/calendar';
 import { formatMinutes } from '@/lib/booking';
+import Link from 'next/link';
 
 const PX_PER_MIN = 1.6;
 
@@ -85,7 +86,7 @@ export function DaySchedule({
               </p>
             ))}
             {c.bookings.map((b) => (
-              <a
+              <Link
                 key={b.id}
                 href={b.href}
                 className={`absolute inset-x-1.5 z-10 flex flex-col overflow-hidden rounded-brand border px-2 py-1 text-[13px] leading-tight hover:z-20 hover:min-h-fit focus-visible:z-20 focus-visible:min-h-fit ${
@@ -97,7 +98,7 @@ export function DaySchedule({
                   {formatMinutes(b.start)}–{formatMinutes(b.end)} · {b.title}
                 </span>
                 <span className="truncate">{b.pending ? `${pendingLabel} · ${b.detail}` : b.detail}</span>
-              </a>
+              </Link>
             ))}
             {now !== null && now >= axis.start && now <= axis.end ? (
               <div aria-hidden="true" className="absolute inset-x-0 z-30 h-0.5 bg-ink" style={{ top: at(now) }}>

@@ -15,6 +15,8 @@ import { getTenant } from '@/lib/tenant/get-tenant';
 import { capitalize } from '@/lib/text';
 import { decideRequest } from '../bookings/actions';
 import { dateTools } from '@/lib/tenant/date-tools';
+import Link from 'next/link';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const instant = false;
 
@@ -80,12 +82,12 @@ export default async function RequestsPage({
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <a
+                    <Link
                       href={`/admin/${slug}/bookings/${b.id}`}
                       className="text-lg font-semibold underline-offset-4 hover:text-primary hover:underline"
                     >
                       {customer.name}
-                    </a>
+                    </Link>
                     <p className="font-medium">{capitalize(when)}</p>
                     <p className="text-sm text-muted">
                       {[service?.name, staff].filter(Boolean).join(' · ')}
@@ -138,24 +140,22 @@ export default async function RequestsPage({
                       />
                     </div>
                   ) : null}
-                  <button
-                    type="submit"
+                  <SubmitButton
                     name="decision"
                     value="confirm"
                     aria-label={t('confirmFor', { name: customer.name })}
                     className={primaryButton}
                   >
                     {t('confirm')}
-                  </button>
-                  <button
-                    type="submit"
+                  </SubmitButton>
+                  <SubmitButton
                     name="decision"
                     value="decline"
                     aria-label={t('declineFor', { name: customer.name })}
                     className={secondaryButton}
                   >
                     {t('decline')}
-                  </button>
+                  </SubmitButton>
                   {customer.phone ? (
                     <a
                       href={telHref(customer.phone)}

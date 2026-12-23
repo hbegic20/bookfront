@@ -68,6 +68,9 @@ export function AdminMenu({
       <div
         id="admin-menu"
         ref={panel}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest('a')) setOpen(false);
+        }}
         className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4.25rem)] flex-col overflow-y-auto bg-ink shadow-lg md:static md:flex md:max-h-none md:flex-1 md:overflow-visible md:shadow-none`}
       >
         {children}

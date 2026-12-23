@@ -5,6 +5,7 @@ import { LogoMark } from '@/components/brand/logo-mark';
 import { AdminMenu } from './admin-menu';
 import { AdminNav } from './admin-nav';
 import type { TenantConfig } from '@/lib/tenant/schema';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export async function AdminShell({
   slug,
@@ -69,9 +70,9 @@ export async function AdminShell({
             <p className="truncate">{userLabel}</p>
             <form action={signOut}>
               <input type="hidden" name="slug" value={slug} />
-              <button type="submit" className="mt-1 min-h-11 font-semibold text-bg underline-offset-4 hover:underline">
+              <SubmitButton className="mt-1 min-h-11 font-semibold text-bg underline-offset-4 hover:underline">
                 {t('signOut')}
-              </button>
+              </SubmitButton>
             </form>
           </div>
         </AdminMenu>

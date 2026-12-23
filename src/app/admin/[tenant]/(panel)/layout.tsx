@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { AdminShell } from '@/components/admin/admin-shell';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getAdminSession, getMemberRole } from '@/lib/admin/session';
 import { getTenant } from '@/lib/tenant/get-tenant';
-import { memberRole } from '@/lib/tenant/membership';
 
 export const instant = false;
 
@@ -12,16 +11,13 @@ export default async function AdminPanelLayout({ children, params }: { children:
   const tenant = await getTenant(slug);
   if (!tenant) notFound();
 
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await getAdminSession();
   if (!user) redirect(`/admin/${slug}/login`);
 
   const count = (table: 'bookings' | 'quote_requests', status: string) =>
     supabase.from(table).select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('status', status);
   const [role, pending, quotes] = await Promise.all([
-    memberRole(supabase, tenant.id, user.id),
+    getMemberRole(tenant.id),
     count('bookings', 'pending'),
     tenant.config.features.quoteRequests ? count('quote_requests', 'new') : null,
   ]);

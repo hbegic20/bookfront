@@ -16,6 +16,8 @@ import { tenantPublicUrl } from '@/lib/tenant/public-url';
 import { UUID_RE } from '@/lib/text';
 import { setQuoteStatus } from '../actions';
 import { dateTools } from '@/lib/tenant/date-tools';
+import Link from 'next/link';
+import { SubmitButton } from '@/components/admin/submit-button';
 
 export const instant = false;
 
@@ -93,12 +95,12 @@ export default async function QuotePage({
   return (
     <div className="flex max-w-3xl flex-col gap-8 px-4 py-6 md:px-10 md:py-10">
       <div>
-        <a
+        <Link
           href={`/admin/${slug}/quotes${q.status === 'new' ? '' : `?status=${q.status}`}`}
           className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
         >
           ← {t('back')}
-        </a>
+        </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className={pageTitle}>{customer?.name}</h1>
           <span className="inline-flex items-center rounded-full bg-status-waiting-bg px-2.5 py-1 text-[13px] font-semibold text-status-waiting-fg">
@@ -138,12 +140,12 @@ export default async function QuotePage({
             {t('acceptedInfo', { date: bookedOn ? dates.long(bookedOn) : '' })}
           </p>
           {q.booking_id ? (
-            <a
+            <Link
               href={`/admin/${slug}/bookings/${q.booking_id}`}
               className="mt-3 inline-flex min-h-11 items-center rounded-brand bg-bg px-4 font-semibold text-primary"
             >
               {t('openBooking')}
-            </a>
+            </Link>
           ) : null}
         </section>
       ) : null}
@@ -185,14 +187,14 @@ export default async function QuotePage({
           {q.status === 'declined' ? (
             <>
               <p className="mb-3 text-muted">{t('declinedInfo')}</p>
-              <button type="submit" name="status" value="new" className={secondaryButton}>
+              <SubmitButton name="status" value="new" className={secondaryButton}>
                 {t('reopen')}
-              </button>
+              </SubmitButton>
             </>
           ) : (
-            <button type="submit" name="status" value="declined" className={secondaryButton}>
+            <SubmitButton name="status" value="declined" className={secondaryButton}>
               {t('decline')}
-            </button>
+            </SubmitButton>
           )}
         </form>
       ) : null}

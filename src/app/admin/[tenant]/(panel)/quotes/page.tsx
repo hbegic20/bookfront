@@ -5,6 +5,7 @@ import { pageTitle } from '@/components/ui/styles';
 import { toQuoteRow } from '@/lib/admin/rows';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getTenant } from '@/lib/tenant/get-tenant';
+import Link from 'next/link';
 
 export const instant = false;
 
@@ -40,7 +41,7 @@ export default async function QuotesPage({
         <ul className="flex gap-2 overflow-x-auto">
           {TABS.map((tab) => (
             <li key={tab}>
-              <a
+              <Link
                 href={`/admin/${slug}/quotes${tab === 'new' ? '' : `?status=${tab}`}`}
                 aria-current={tab === status ? 'page' : undefined}
                 className={`inline-flex min-h-11 items-center rounded-full border px-4 font-semibold whitespace-nowrap ${
@@ -48,7 +49,7 @@ export default async function QuotesPage({
                 }`}
               >
                 {t(`tabs.${tab}`)}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

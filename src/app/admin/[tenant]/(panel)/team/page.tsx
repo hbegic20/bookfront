@@ -3,9 +3,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { TeamManager } from '@/components/admin/team-manager';
 import { pageTitle } from '@/components/ui/styles';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getAdminSession, getMemberRole } from '@/lib/admin/session';
 import { getTenant } from '@/lib/tenant/get-tenant';
-import { memberRole } from '@/lib/tenant/membership';
 import { loadTeam } from './data';
 
 export const instant = false;
@@ -15,11 +14,8 @@ export default async function TeamPage({ params }: { params: Promise<{ tenant: s
   const tenant = await getTenant(slug);
   if (!tenant) notFound();
 
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user || (await memberRole(supabase, tenant.id, user.id)) !== 'owner') notFound();
+  const { user } = await getAdminSession();
+  if (!user || (await getMemberRole(tenant.id)) !== 'owner') notFound();
 
   const locale = tenant.config.defaultLocale;
   const [t, messages, members] = await Promise.all([
