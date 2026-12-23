@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { MinuteSpan } from '@/lib/admin/calendar';
 import { formatMinutes } from '@/lib/booking';
 import Link from 'next/link';
+import { LinkPending } from '@/components/admin/link-pending';
 
 const PX_PER_MIN = 1.6;
 
@@ -98,6 +99,7 @@ export function DaySchedule({
                   {formatMinutes(b.start)}–{formatMinutes(b.end)} · {b.title}
                 </span>
                 <span className="truncate">{b.pending ? `${pendingLabel} · ${b.detail}` : b.detail}</span>
+                <LinkPending />
               </Link>
             ))}
             {now !== null && now >= axis.start && now <= axis.end ? (
