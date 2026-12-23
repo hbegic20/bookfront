@@ -851,5 +851,13 @@
       "body": "This booking was cancelled. If this is a mistake, please call us.",
       "bookAgain": "Choose a new time"
     }
+  },
+  "notFound": {
+    "title": "This page doesn't exist",
+    "body": "The link may be wrong or the page was removed. Go back home or book a time right away.",
+    "home": "Back home",
+    "jumpTo": "Or take a look at",
+    "platformTitle": "Page not found",
+    "platformBody": "There is no business or page at this address. Check the link you were given."
   }
 }

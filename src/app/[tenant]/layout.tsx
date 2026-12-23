@@ -1,7 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
+import { NotFoundProvider } from '@/components/layout/not-found-slot';
 import { SiteFooter } from '@/components/layout/site-footer';
+import { TenantNotFound } from '@/components/layout/tenant-not-found';
 import { RegisterServiceWorker } from '@/components/pwa/register-sw';
 import { iconPath, iconVersion } from '@/lib/pwa/manifest';
 import { getShownSections, getTenant, getWorkingHours } from '@/lib/tenant/get-tenant';
@@ -26,7 +28,9 @@ export default async function TenantLayout({ children, params }: Props & { child
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="stylesheet" href={googleFontsHref(theme)} />
       <div style={themeToCssVars(theme) as CSSProperties} className="flex min-h-dvh flex-col bg-bg font-body text-fg">
-        <div className="flex-1">{children}</div>
+        <div className="flex-1">
+          <NotFoundProvider page={<TenantNotFound config={tenant.config} basePath={basePath} sections={sections} />}>{children}</NotFoundProvider>
+        </div>
         <SiteFooter config={tenant.config} basePath={basePath} sections={sections} hours={hours} year={year} />
       </div>
       <RegisterServiceWorker />

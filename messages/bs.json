@@ -851,5 +851,13 @@
       "body": "Ova rezervacija je otkazana. Ako je ovo greška, pozovite nas.",
       "bookAgain": "Izaberite novi termin"
     }
+  },
+  "notFound": {
+    "title": "Ova stranica ne postoji",
+    "body": "Link je možda pogrešan ili je stranica uklonjena. Vratite se na početnu ili odmah rezervišite termin.",
+    "home": "Na početnu",
+    "jumpTo": "Ili pogledajte",
+    "platformTitle": "Stranica nije pronađena",
+    "platformBody": "Ne postoji salon ni stranica na ovoj adresi. Provjerite link koji ste dobili."
   }
 }
