@@ -13,11 +13,17 @@ booking mode, and a new business is live in minutes.
 
 - **Multi-tenant** Postgres with Row Level Security on every table
 - **Two booking engines**, both covered by unit tests and enforced again in the database
-  (advisory locks for day capacity, an exclusion constraint for time slots), so double booking is impossible
+  (advisory locks for day capacity, an exclusion constraint for time slots), so double booking is impossible;
+  concurrency tests fire parallel bookings at the same day and slot to prove it
+- **Spam protection** on public forms: per-IP limit and honeypot in the server actions, caps per phone and per business in the database
+- **Customer status page** with a timeline of the booking, linked from the confirmation and the owner's messages
+- **Admin panel**: calendar, booking statuses, quote replies with a bookable offer link, brand settings with live preview,
+  team management, sign-in with email or phone
+- **Private uploads**: quote photos go to storage only through signed links issued by the server
 - **Theme from data**: colours, radius and fonts become CSS variables at request time
 - **Presets** for new business types; sections and features toggled by config
 - **Installable PWA** per business (own name, icon, colours) plus an owners' app with **push notifications** for new bookings
-- Bosnian + English, accessible, mobile first
+- Bosnian + English, accessible, mobile first (sticky call/Viber/book bar, swipeable gallery)
 
 ## Stack
 
