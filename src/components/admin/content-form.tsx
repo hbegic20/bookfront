@@ -7,6 +7,7 @@ import { saveContent, type ContentSaveState } from '@/app/admin/[tenant]/(panel)
 import { Field, inputClass } from '@/components/booking/field';
 import { Alert } from '@/components/ui/alert';
 import { bigButton, quietLinkButton, secondaryButton } from '@/components/ui/styles';
+import type { ContactPatch } from '@/lib/admin/content';
 import type { PageContent } from '@/lib/tenant/schema';
 
 const MAX_STATS = 4;
@@ -23,7 +24,17 @@ const addButton =
 const removeButton =
   'inline-flex size-11 shrink-0 items-center justify-center rounded-brand border border-border text-fg hover:border-primary hover:text-primary';
 
-export function ContentForm({ slug, publicHref, initial }: { slug: string; publicHref: string; initial: PageContent }) {
+export function ContentForm({
+  slug,
+  publicHref,
+  initial,
+  initialContact,
+}: {
+  slug: string;
+  publicHref: string;
+  initial: PageContent;
+  initialContact: ContactPatch;
+}) {
   const t = useTranslations('admin.content');
 
   const [eyebrow, setEyebrow] = useState(initial.eyebrow);
@@ -32,6 +43,7 @@ export function ContentForm({ slug, publicHref, initial }: { slug: string; publi
   const [stats, setStats] = useState<Stat[]>(() => withIds(initial.stats));
   const [reviews, setReviews] = useState<Review[]>(() => withIds(initial.reviews));
   const [reviewsUrl, setReviewsUrl] = useState(initial.reviewsUrl);
+  const [contactDraft, setContactDraft] = useState(initialContact);
   const [state, action, pending] = useActionState<ContentSaveState, FormData>(saveContent, { status: 'idle' });
 
   const content: PageContent = {
@@ -42,10 +54,19 @@ export function ContentForm({ slug, publicHref, initial }: { slug: string; publi
     reviews: reviews.map(({ quote, author, detail }) => ({ quote: quote.trim(), author: author.trim(), detail: detail.trim() })),
     reviewsUrl: reviewsUrl.trim(),
   };
-  const dirty = JSON.stringify(content) !== JSON.stringify(initial);
+  const contact: ContactPatch = {
+    ...contactDraft,
+    phone: contactDraft.phone.trim(),
+    address: contactDraft.address.trim(),
+    city: contactDraft.city.trim(),
+    mapUrl: contactDraft.mapUrl.trim(),
+  };
+  const dirty = JSON.stringify(content) !== JSON.stringify(initial) || JSON.stringify(contact) !== JSON.stringify(initialContact);
   const incomplete =
     content.stats.some((s) => !s.value || !s.label) || content.reviews.some((r) => !r.quote || !r.author);
   const badUrl = content.reviewsUrl !== '' && !WEB_URL.test(content.reviewsUrl);
+  const badMapUrl = contact.mapUrl !== '' && !WEB_URL.test(contact.mapUrl);
+  const setContact = (patch: Partial<ContactPatch>) => setContactDraft((c) => ({ ...c, ...patch }));
 
   function reset() {
     setEyebrow(initial.eyebrow);
@@ -55,6 +76,7 @@ export function ContentForm({ slug, publicHref, initial }: { slug: string; publi
     setStats(withIds(initial.stats, prefix));
     setReviews(withIds(initial.reviews, prefix));
     setReviewsUrl(initial.reviewsUrl);
+    setContactDraft(initialContact);
   }
 
   const updateStat = (id: string, patch: Partial<Stat>) => setStats((rows) => rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -65,6 +87,71 @@ export function ContentForm({ slug, publicHref, initial }: { slug: string; publi
     <form action={action} className="flex flex-col gap-8">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="content" value={JSON.stringify(content)} />
+      <input type="hidden" name="contact" value={JSON.stringify(contact)} />
+
+      <Card id="content-contact" title={t('contact.title')} intro={t('contact.intro')}>
+        <Field label={t('contact.phone')} htmlFor="contact-phone" hint={t('contact.phoneHint')}>
+          <input
+            id="contact-phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="off"
+            value={contactDraft.phone}
+            maxLength={30}
+            placeholder="+387 6x xxx xxx"
+            aria-describedby="contact-phone-hint"
+            onChange={(e) => setContact({ phone: e.target.value })}
+            className={inputClass}
+          />
+        </Field>
+        <div className="flex flex-wrap gap-x-6">
+          {(['viber', 'whatsapp'] as const).map((app) => (
+            <label key={app} className="inline-flex min-h-11 items-center gap-3 font-medium">
+              <input
+                type="checkbox"
+                checked={contactDraft[app]}
+                onChange={(e) => setContact({ [app]: e.target.checked })}
+                className="size-5 accent-primary"
+              />
+              {t(`contact.${app}`)}
+            </label>
+          ))}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t('contact.address')} htmlFor="contact-address">
+            <input
+              id="contact-address"
+              value={contactDraft.address}
+              maxLength={120}
+              onChange={(e) => setContact({ address: e.target.value })}
+              className={inputClass}
+            />
+          </Field>
+          <Field label={t('contact.city')} htmlFor="contact-city">
+            <input
+              id="contact-city"
+              value={contactDraft.city}
+              maxLength={60}
+              onChange={(e) => setContact({ city: e.target.value })}
+              className={inputClass}
+            />
+          </Field>
+        </div>
+        <Field label={t('contact.mapUrl')} htmlFor="contact-map" hint={badMapUrl ? t('reviews.urlInvalid') : t('contact.mapUrlHint')}>
+          <input
+            id="contact-map"
+            type="url"
+            inputMode="url"
+            value={contactDraft.mapUrl}
+            maxLength={500}
+            placeholder="https://maps.app.goo.gl/…"
+            aria-describedby="contact-map-hint"
+            aria-invalid={badMapUrl}
+            onChange={(e) => setContact({ mapUrl: e.target.value })}
+            className={inputClass}
+          />
+        </Field>
+      </Card>
 
       <Card id="content-hero" title={t('hero.title')} intro={t('hero.intro')}>
         <Field label={t('hero.eyebrow')} htmlFor="eyebrow" hint={t('hero.eyebrowHint')}>
@@ -226,7 +313,7 @@ export function ContentForm({ slug, publicHref, initial }: { slug: string; publi
         {incomplete ? <Alert role="status">{t('incomplete')}</Alert> : null}
         <SaveMessage state={state} dirty={dirty} />
         <div className="flex flex-wrap gap-3">
-          <button type="submit" disabled={pending || !dirty || incomplete || badUrl} className={`${bigButton} min-w-48`}>
+          <button type="submit" disabled={pending || !dirty || incomplete || badUrl || badMapUrl} className={`${bigButton} min-w-48`}>
             {pending ? t('saving') : t('save')}
           </button>
           {dirty ? (

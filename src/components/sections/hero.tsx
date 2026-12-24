@@ -25,7 +25,7 @@ export async function Hero({ tenant, basePath }: SectionProps) {
   const n = photo ? pairs.indexOf(photo) + 1 : 0;
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-ink text-bg">
+    <section className="relative isolate flex flex-col lg:min-h-[calc(100svh-4rem)] overflow-hidden bg-ink text-bg">
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[linear-gradient(color-mix(in_oklab,var(--color-bg)_7%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_oklab,var(--color-bg)_7%,transparent)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_70%_60%_at_30%_40%,black,transparent)] [background-size:56px_56px]"
@@ -37,12 +37,14 @@ export async function Hero({ tenant, basePath }: SectionProps) {
       />
 
       <div
-        className={`${container} grid flex-1 items-center gap-14 py-14 md:py-16 ${
+        className={`${container} grid flex-1 items-center gap-7 pt-6 pb-10 sm:gap-14 sm:py-14 md:py-16 ${
           photo ? 'lg:grid-cols-[1.05fr_1fr] lg:gap-16' : 'justify-items-center text-center'
         }`}
       >
-        <div className={photo ? '' : 'flex max-w-4xl flex-col items-center'}>
-          <HeroText tenant={tenant} basePath={basePath} centered={!photo} />
+        <div className={photo ? 'max-lg:contents' : 'flex max-w-4xl flex-col items-center'}>
+          <div>
+            <HeroText tenant={tenant} basePath={basePath} centered={!photo} />
+          </div>
           <HeroFacts tenant={tenant} centered={!photo} />
         </div>
         {photo ? (
@@ -59,7 +61,7 @@ export async function Hero({ tenant, basePath }: SectionProps) {
             labels={{ before: t('before'), after: t('after'), compare: t('galleryCompare'), drag: t('heroDrag') }}
             badge={
               stat ? (
-                <div className="bob absolute -bottom-6 -left-4 rounded-brand bg-bg px-5 py-4 text-fg shadow-2xl ring-1 ring-border sm:-left-8">
+                <div className="bob absolute -bottom-6 -left-4 hidden rounded-brand bg-bg px-5 py-4 text-fg shadow-2xl ring-1 ring-border sm:-left-8 lg:block">
                   <p className="font-heading text-[34px] leading-none font-bold tracking-tight text-primary">{stat.value}</p>
                   <p className="mt-1 text-sm text-muted">{stat.label}</p>
                 </div>
@@ -102,7 +104,7 @@ async function HeroText({ tenant, basePath, centered }: SectionProps & { centere
   return (
     <>
       {config.content.eyebrow ? (
-        <p className="hero-in mb-7 inline-flex items-center gap-2.5 rounded-full bg-bg/10 py-1.5 pr-4 pl-3 text-[13px] font-semibold text-bg ring-1 ring-bg/20 backdrop-blur ring-inset">
+        <p className="hero-in mb-4 inline-flex sm:mb-7 items-center gap-2.5 rounded-full bg-bg/10 py-1.5 pr-4 pl-3 text-[13px] font-semibold text-bg ring-1 ring-bg/20 backdrop-blur ring-inset">
           <span aria-hidden="true" className="relative flex size-2.5">
             <span className="absolute inset-0 rounded-full bg-primary motion-safe:animate-ping" />
             <span className="relative size-2.5 rounded-full bg-primary" />
@@ -111,7 +113,7 @@ async function HeroText({ tenant, basePath, centered }: SectionProps & { centere
         </p>
       ) : null}
       <h1
-        className={`text-[46px] leading-[1.02] font-bold tracking-tight text-balance sm:text-[60px] lg:text-[76px] ${
+        className={`text-[38px] leading-[1.04] font-bold tracking-tight text-balance sm:text-[60px] sm:leading-[1.02] lg:text-[76px] ${
           centered ? 'xl:text-[96px]' : 'xl:text-[84px]'
         }`}
       >
@@ -139,25 +141,29 @@ async function HeroText({ tenant, basePath, centered }: SectionProps & { centere
       </h1>
       {config.content.subheadline ? (
         <p
-          className={`hero-in mt-7 max-w-[36rem] text-lg leading-relaxed text-pretty text-on-ink [animation-delay:500ms] md:text-xl ${
+          className={`hero-in mt-3 max-w-[36rem] text-base leading-relaxed sm:mt-7 sm:text-lg text-pretty text-on-ink [animation-delay:500ms] md:text-xl ${
             centered ? 'mx-auto' : ''
           }`}
         >
           {config.content.subheadline}
         </p>
       ) : null}
-      <div className={`hero-in mt-9 flex flex-wrap gap-3 [animation-delay:620ms] ${centered ? 'justify-center' : ''}`}>
+      <div className={`hero-in mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-9 sm:gap-3 [animation-delay:620ms] ${centered ? 'justify-center' : ''}`}>
         <ButtonLink
           href={`${basePath}/book`}
-          className="group min-h-13 px-7 text-base shadow-[0_12px_40px_-8px_var(--color-primary)]"
+          variant="white"
+          className="group min-h-12 px-5 text-base shadow-[0_12px_40px_-8px_var(--color-primary)] sm:min-h-13 sm:px-7"
         >
           {tNav(bookLabelKey(config.booking.mode))}
-          <ArrowRight aria-hidden="true" size={18} className="transition-transform motion-safe:group-hover:translate-x-1" />
+          <ArrowRight aria-hidden="true" size={18} className="transition-transform max-[380px]:hidden motion-safe:group-hover:translate-x-1" />
         </ButtonLink>
         {servicesAnchor ? (
-          <ButtonLink href={`#${servicesAnchor}`} variant="whiteOutline" className="min-h-13 px-7 text-base backdrop-blur">
+          <a
+            href={`#${servicesAnchor}`}
+            className="inline-flex min-h-11 items-center rounded-brand font-semibold text-bg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg sm:min-h-13 sm:border sm:border-bg sm:px-7 sm:text-base sm:no-underline sm:backdrop-blur sm:hover:bg-bg/10"
+          >
             {t('viewServices')}
-          </ButtonLink>
+          </a>
         ) : null}
       </div>
     </>
@@ -172,20 +178,18 @@ async function HeroFacts({ tenant, centered }: { tenant: Tenant; centered: boole
     getWorkingHours(tenant.id),
   ]);
   const day = (d: number) => tDays(String(d) as '0');
-  const open = openingHoursGroups(hours).find((g) => g.ranges.length > 0);
-  const hoursText = open
-    ? `${open.from === open.to ? day(open.from) : `${day(open.from)}–${day(open.to)}`} ${open.ranges
-        .map((r) => `${r.opens}–${r.closes}`)
-        .join(', ')}`
-    : '';
+  const hoursText = openingHoursGroups(hours)
+    .filter((g) => g.ranges.length > 0)
+    .map((g) => `${g.from === g.to ? day(g.from) : `${day(g.from)}–${day(g.to)}`} ${g.ranges.map((r) => `${r.opens}–${r.closes}`).join(', ')}`)
+    .join(' · ');
 
   if (!contact.city && !hoursText && !contact.phone) return null;
 
   return (
     <ul
       aria-label={tFooter('contact')}
-      className={`hero-in mt-12 flex flex-wrap gap-x-7 gap-y-1 text-[15px] text-on-ink [animation-delay:740ms] ${
-        centered ? 'justify-center' : ''
+      className={`hero-in flex flex-wrap gap-x-5 gap-y-0 text-[15px] text-on-ink [animation-delay:740ms] sm:gap-x-7 ${
+        centered ? 'mt-8 justify-center sm:mt-12' : 'max-lg:order-last max-lg:-mt-4 lg:mt-12'
       }`}
     >
       {contact.city ? (

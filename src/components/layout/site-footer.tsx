@@ -8,7 +8,7 @@ import type { SectionId, TenantConfig } from '@/lib/tenant/schema';
 
 const headingClass = 'mb-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-bg';
 const linkClass =
-  'underline-offset-4 hover:text-bg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg';
+  'inline-flex min-h-11 items-center self-start underline-offset-4 hover:text-bg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg';
 
 export async function SiteFooter({
   config,
@@ -47,7 +47,7 @@ export async function SiteFooter({
       <div className="mx-auto max-w-[1200px] px-6 pt-14 pb-8 md:pt-20">
         <div className="grid gap-10 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
           <div className="flex flex-col gap-4">
-            <a href={home} className="inline-flex items-center gap-3 self-start text-bg">
+            <a href={home} className="inline-flex min-h-11 items-center gap-3 self-start text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg">
               <LogoMark config={config} tone="onInk" />
               <span className="font-heading text-lg font-bold">{name}</span>
             </a>
@@ -73,14 +73,14 @@ export async function SiteFooter({
 
           <div>
             <h2 className={headingClass}>{t('contact')}</h2>
-            <address className="flex flex-col gap-2 text-sm not-italic">
-              {address ? <span>{address}</span> : null}
+            <address className="flex flex-col text-sm not-italic">
+              {address ? <span className="py-1">{address}</span> : null}
               {contact.phone ? (
                 <a href={telHref(contact.phone)} className={`${linkClass} font-semibold text-bg`}>
                   {contact.phone}
                 </a>
               ) : null}
-              {contact.phone && messaging ? <span>{t('sameNumber', { apps: messaging })}</span> : null}
+              {contact.phone && messaging ? <span className="pb-1">{t('sameNumber', { apps: messaging })}</span> : null}
               {contact.email ? (
                 <a href={`mailto:${contact.email}`} className={linkClass}>
                   {contact.email}
@@ -103,7 +103,7 @@ export async function SiteFooter({
             <h2 id="footer-quick-links" className={headingClass}>
               {t('quickLinks')}
             </h2>
-            <ul className="mb-5 flex flex-col gap-2 text-sm">
+            <ul className="mb-5 flex flex-col text-sm">
               {links.map((s) => (
                 <li key={s}>
                   <a href={`${home}#${s}`} className={linkClass}>
@@ -123,7 +123,7 @@ export async function SiteFooter({
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-on-ink/20 pt-6 text-[13px]">
           <p>{t('rights', { year, name })}</p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          <ul className="flex flex-wrap gap-x-6">
             <li>
               <a href={`${basePath}/privacy`} className={linkClass}>
                 {t('privacy')}

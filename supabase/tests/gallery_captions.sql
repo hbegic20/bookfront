@@ -39,7 +39,21 @@ begin
   exception when check_violation then null;
   end;
 
-  -- 4. Staff cannot write captions
+  begin
+    insert into public.gallery_captions (tenant_id, key, caption) values (ms, 'test-2', '');
+    raise exception 'FAIL: empty caption accepted';
+  exception when check_violation then null;
+  end;
+
+  -- 4. Car, service and duration can stand without a caption
+  insert into public.gallery_captions (tenant_id, key, car, service, duration) values (ms, 'test-5', 'Golf 7', 'Presvlačenje sjedišta', '3 dana');
+  begin
+    insert into public.gallery_captions (tenant_id, key, car) values (ms, 'test-6', repeat('x', 61));
+    raise exception 'FAIL: overlong car accepted';
+  exception when check_violation then null;
+  end;
+
+  -- 5. Staff cannot write captions
   perform set_config('request.jwt.claims', '{"sub":"f1000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
   begin
     insert into public.gallery_captions (tenant_id, key, caption) values (ms, 'test-3', 'x');
@@ -50,7 +64,7 @@ begin
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL: staff changed a caption'; end if;
 
-  -- 5. Anyone can read captions, nobody anonymous can write
+  -- 6. Anyone can read captions, nobody anonymous can write
   set local role anon;
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   select count(*) into n from public.gallery_captions where tenant_id = ms and key = 'test-1' and caption = 'Golf 7';

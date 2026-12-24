@@ -18,11 +18,16 @@ export function MobileMenu({
 
   useEffect(() => {
     if (!open) return;
+    const root = document.documentElement;
+    root.dataset.menuOpen = '';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      delete root.dataset.menuOpen;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   if (links.length === 0) return null;

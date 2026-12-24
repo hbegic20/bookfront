@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { barber, carUpholstery } from '../tenant/presets';
-import { applyContent, withContentSections } from './content';
+import { applyContact, applyContent, withContentSections } from './content';
 
 const raw = {
   ...carUpholstery.config,
@@ -58,5 +58,20 @@ describe('withContentSections', () => {
       'services',
       'reviews',
     ]);
+  });
+});
+
+describe('applyContact', () => {
+  const contact = { phone: ' +387 61 234 567 ', viber: true, whatsapp: false, address: 'Titova 1', city: 'Sarajevo', mapUrl: '' };
+
+  it('saves trimmed contact details and keeps the email', () => {
+    const result = applyContact({ ...raw, contact: { ...raw.contact, email: 'info@example.ba' } }, contact);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.config.contact).toMatchObject({ phone: '+387 61 234 567', viber: true, city: 'Sarajevo', email: 'info@example.ba' });
+  });
+
+  it('refuses a map link that is not a web address', () => {
+    expect(applyContact(raw, { ...contact, mapUrl: 'javascript:alert(1)' }).ok).toBe(false);
   });
 });

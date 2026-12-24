@@ -83,12 +83,25 @@ export function galleryItems(fileNames: string[]): GalleryItem[] {
     .map(([key, { before, after }]) => ({ key, before: before ?? null, after }));
 }
 
+export function galleryTitle(d: { caption: string; car: string; service: string }): string {
+  return d.car || d.caption || d.service;
+}
+
+export function galleryMeta(d: { caption: string; car: string; service: string; duration: string }): string[] {
+  const title = galleryTitle(d);
+  return [d.service, d.duration].filter((v) => v && v !== title);
+}
+
 export function bookLabelKey(mode: TenantConfig['booking']['mode']): 'book' | 'bookSlot' {
   return mode === 'time_slots' ? 'bookSlot' : 'book';
 }
 
 export function telHref(phone: string): string {
   return `tel:${phoneDigits(phone)}`;
+}
+
+export function viberHref(phone: string): string {
+  return `viber://chat?number=${encodeURIComponent(phoneDigits(phone))}`;
 }
 
 export function fullAddress(contact: Pick<TenantConfig['contact'], 'address' | 'city'>): string {

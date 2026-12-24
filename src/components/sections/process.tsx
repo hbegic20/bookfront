@@ -21,26 +21,28 @@ export async function Process({ tenant }: SectionProps) {
         <div aria-hidden="true" className="relative mt-14 hidden h-0.5 rounded-full bg-primary-fg/20 lg:block">
           <div className="draw-x absolute inset-0 rounded-full bg-primary-fg" />
         </div>
-        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:mt-8">
+        <ol className="mt-8 grid gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:mt-8">
           {steps.map((step, i) => (
             <li
               key={step.title}
-              className="reveal group relative overflow-hidden rounded-brand bg-primary-fg/10 p-6 ring-1 ring-primary-fg/15 ring-inset backdrop-blur-sm transition duration-300 hover:bg-primary-fg/15 motion-safe:hover:-translate-y-1"
+              className="reveal group relative flex gap-4 overflow-hidden rounded-brand bg-primary-fg/10 p-4 ring-1 ring-primary-fg/15 ring-inset backdrop-blur-sm transition duration-300 hover:bg-primary-fg/15 sm:block sm:p-6 motion-safe:hover:-translate-y-1"
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-6 -right-1 font-heading text-[120px] leading-none font-bold text-primary-fg/10 transition duration-500 group-hover:text-primary-fg/20"
+                className="pointer-events-none absolute -top-6 -right-1 hidden font-heading text-[120px] leading-none font-bold text-primary-fg/10 transition duration-500 group-hover:text-primary-fg/20 sm:block"
               >
                 {String(i + 1).padStart(2, '0')}
               </span>
               <span
                 aria-hidden="true"
-                className="relative flex size-12 items-center justify-center rounded-full bg-bg font-heading text-lg font-bold text-primary shadow-lg"
+                className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-bg font-heading text-base sm:size-12 sm:text-lg font-bold text-primary shadow-lg"
               >
                 {i + 1}
               </span>
-              <h3 className="relative mt-6 text-[21px] leading-snug font-semibold">{step.title}</h3>
-              <p className="relative mt-2 leading-relaxed text-primary-fg/90">{step.body}</p>
+              <div className="relative">
+                <h3 className="text-[18px] leading-snug font-semibold sm:mt-6 sm:text-[21px]">{step.title}</h3>
+                <p className="mt-1 text-[15px] leading-relaxed text-primary-fg sm:mt-2 sm:text-base">{step.body}</p>
+              </div>
             </li>
           ))}
         </ol>

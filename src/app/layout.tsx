@@ -4,7 +4,7 @@ import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations({ locale: 'bs', namespace: 'platform' });
-  return { title: t('title') };
+  return { title: t('title'), icons: { icon: '/favicon.ico' } };
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

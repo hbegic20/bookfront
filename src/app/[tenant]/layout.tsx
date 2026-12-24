@@ -8,6 +8,7 @@ import { RegisterServiceWorker } from '@/components/pwa/register-sw';
 import { iconPath, iconVersion } from '@/lib/pwa/manifest';
 import { getShownSections, getTenant, getWorkingHours } from '@/lib/tenant/get-tenant';
 import { getBasePath } from '@/lib/tenant/base-path';
+import { requestOrigin } from '@/lib/request-origin';
 import { googleFontsHref, themeToCssVars } from '@/lib/theme/theme';
 
 type Props = { params: Promise<{ tenant: string }> };
@@ -27,7 +28,7 @@ export default async function TenantLayout({ children, params }: Props & { child
     <>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="stylesheet" href={googleFontsHref(theme)} />
-      <div style={themeToCssVars(theme) as CSSProperties} className="flex min-h-dvh flex-col bg-bg font-body text-fg">
+      <div style={themeToCssVars(theme) as CSSProperties} className="flex min-h-dvh flex-col bg-bg font-body text-fg has-[#action-bar]:max-md:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
         <div className="flex-1">
           <NotFoundProvider page={<TenantNotFound config={tenant.config} basePath={basePath} sections={sections} />}>{children}</NotFoundProvider>
         </div>
@@ -42,13 +43,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tenant: slug } = await params;
   const tenant = await getTenant(slug);
   if (!tenant) return {};
-  const { name, content } = tenant.config;
+  const { name, content, defaultLocale } = tenant.config;
+  const [basePath, origin] = await Promise.all([getBasePath(slug), requestOrigin()]);
   return {
+    metadataBase: new URL(origin),
     title: name,
     description: content.subheadline,
+    openGraph: {
+      type: 'website',
+      siteName: name,
+      title: content.headline ? `${name} · ${content.headline}` : name,
+      description: content.subheadline,
+      url: basePath || '/',
+      locale: defaultLocale === 'bs' ? 'bs_BA' : 'en_US',
+    },
+    twitter: { card: 'summary_large_image' },
     manifest: `/${slug}/manifest.webmanifest`,
     icons: {
-      icon: [{ url: iconPath(slug, 'public', 192, false, iconVersion(tenant.config)), sizes: '192x192', type: 'image/png' }],
+      icon: [
+        { url: iconPath(slug, 'public', 32, false, iconVersion(tenant.config)), sizes: '32x32', type: 'image/png' },
+        { url: iconPath(slug, 'public', 192, false, iconVersion(tenant.config)), sizes: '192x192', type: 'image/png' },
+      ],
       apple: [{ url: iconPath(slug, 'public', 180, false, iconVersion(tenant.config)), sizes: '180x180' }],
     },
     appleWebApp: { capable: true, title: name, statusBarStyle: 'default' },

@@ -13,7 +13,7 @@ import { bigButton, quietLinkButton } from '@/components/ui/styles';
 import { CAPTION_MAX } from '@/lib/admin/gallery';
 import { readVideo } from '@/lib/admin/read-video';
 import { uploadWithProgress } from '@/lib/admin/upload-with-progress';
-import { VIDEOS_MAX, checkVideoFile, posterPath, videoExt, videoPath } from '@/lib/admin/videos';
+import { SHARP_VIDEO_SIDE, VIDEOS_MAX, checkVideoFile, isLowResolution, posterPath, videoExt, videoPath } from '@/lib/admin/videos';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { publicStorageUrl } from '@/lib/supabase/storage-url';
 import type { PublicVideo } from '@/lib/tenant/get-tenant';
@@ -40,6 +40,7 @@ export function VideoManager({
   const inputId = useId();
   const [picked, setPicked] = useState<Picked>(null);
   const [caption, setCaption] = useState('');
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [busy, setBusy] = useState<'preparing' | 'uploading' | null>(null);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<UploadError | null>(null);
@@ -58,12 +59,14 @@ export function VideoManager({
     if (picked) URL.revokeObjectURL(picked.url);
     setError(null);
     setAdded(false);
+    setSize(null);
     setPicked({ file, url: URL.createObjectURL(file) });
   }
 
   function clear() {
     if (picked) URL.revokeObjectURL(picked.url);
     setPicked(null);
+    setSize(null);
   }
 
   async function upload() {
@@ -142,7 +145,14 @@ export function VideoManager({
                 className="relative flex aspect-[9/16] max-h-96 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-brand border-2 border-dashed border-border bg-surface text-muted focus-within:outline-2 focus-within:outline-primary hover:border-primary hover:text-primary"
               >
                 {picked ? (
-                  <video src={picked.url} muted playsInline preload="metadata" className="absolute inset-0 size-full bg-ink object-contain" />
+                  <video
+                    src={picked.url}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    onLoadedMetadata={(e) => setSize({ width: e.currentTarget.videoWidth, height: e.currentTarget.videoHeight })}
+                    className="absolute inset-0 size-full bg-ink object-contain"
+                  />
                 ) : (
                   <>
                     <Clapperboard aria-hidden="true" size={28} />
@@ -164,6 +174,9 @@ export function VideoManager({
                 <p id={`${inputId}-tip`} className="rounded-brand bg-surface p-4 text-sm text-muted">
                   {t('add.tip')}
                 </p>
+                {size && isLowResolution(size) ? (
+                  <Alert role="status">{t('add.lowRes', { width: size.width, height: size.height, min: SHARP_VIDEO_SIDE })}</Alert>
+                ) : null}
                 {picked && busy === null ? (
                   <button
                     type="button"
@@ -262,6 +275,11 @@ function VideoTile({ slug, video, n, last }: { slug: string; video: PublicVideo;
         <span className="absolute top-2 left-2 rounded-full bg-primary px-2.5 py-1 text-[12px] font-semibold text-primary-fg tabular-nums">
           {n}
         </span>
+        {isLowResolution(video) ? (
+          <span className="absolute inset-x-2 bottom-2 rounded-brand bg-bg px-2.5 py-1.5 text-[12px] font-semibold text-fg">
+            {t('lowRes', { width: video.width, height: video.height })}
+          </span>
+        ) : null}
       </div>
       <div className="border-b border-border px-3 py-2">
         <CaptionEditor

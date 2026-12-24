@@ -9,6 +9,12 @@
     "closeMenu": "Close menu",
     "openMenu": "Open menu"
   },
+  "actionBar": {
+    "label": "Quick actions",
+    "call": "Call",
+    "book": "Book",
+    "bookSlot": "Book"
+  },
   "booking": {
     "next": "Next",
     "back": "Back",
@@ -214,7 +220,8 @@
     "videoShow": "Show video {n}",
     "videoPrev": "Previous video",
     "videoNext": "Next video",
-    "videoWatch": "Watch video"
+    "videoWatch": "Watch video",
+    "galleryList": "Our work, swipe for more"
   },
   "weekdaysLong": {
     "0": "Sunday",
@@ -561,6 +568,18 @@
     "content": {
       "title": "Page content",
       "intro": "The texts on your public website. Customers see changes once you save them.",
+      "contact": {
+        "title": "Contact",
+        "intro": "Phone number, address and map. Shown in the hero, contact section, footer and the phone call bar.",
+        "phone": "Phone number",
+        "phoneHint": "In international format, e.g. +387 61 234 567, so calls and Viber work from abroad.",
+        "viber": "Available on Viber (same number)",
+        "whatsapp": "Available on WhatsApp (same number)",
+        "address": "Street and number",
+        "city": "City",
+        "mapUrl": "Map link (optional)",
+        "mapUrlHint": "A Google Maps link (Share › Copy link). Without it, the map searches for the address."
+      },
       "hero": {
         "title": "Hero",
         "intro": "The first thing customers see when they open your page.",
@@ -638,9 +657,6 @@
         "errorSize": "The photo is larger than 25 MB.",
         "errorRead": "This photo can't be opened. Try another one.",
         "errorUpload": "Upload failed. Check your connection and try again.",
-        "caption": "Caption (optional)",
-        "captionHint": "Short, shown under the photo.",
-        "captionPlaceholder": "e.g. Golf 7 – seat reupholstery",
         "errorCaption": "The photo was added, but the caption was not saved. Add it again on the card below."
       },
       "list": {
@@ -655,11 +671,24 @@
         "confirm": "Delete",
         "cancel": "Cancel",
         "deleteFailed": "Deleting failed. Please try again.",
-        "caption": "Caption",
-        "addCaption": "Add a caption",
-        "editCaption": "Edit caption of job {n}",
+        "addCaption": "Add car, service and duration",
+        "editCaption": "Edit details of work {n}",
         "saveCaption": "Save",
         "captionFailed": "The caption was not saved. Please try again."
+      },
+      "details": {
+        "car": "Car (optional)",
+        "carHint": "Make and model, e.g. Golf 7.",
+        "carPlaceholder": "e.g. Passat CC",
+        "service": "Service (optional)",
+        "serviceHint": "What was done.",
+        "servicePlaceholder": "e.g. Seat reupholstery",
+        "duration": "Duration (optional)",
+        "durationHint": "How long the job took.",
+        "durationPlaceholder": "e.g. 2 days",
+        "caption": "Caption (optional)",
+        "captionHint": "Used when car and service are empty.",
+        "captionPlaceholder": "e.g. Full leather interior"
       }
     },
     "videos": {
@@ -690,7 +719,8 @@
         "errorSize": "The video is larger than 50 MB. Trim it or send it compressed (e.g. to yourself on WhatsApp) and try again.",
         "errorRead": "This video cannot be opened in the browser. Try the MP4 format.",
         "errorUpload": "The upload failed. Check your connection and try again.",
-        "errorSave": "The video was uploaded but not saved. Please try again."
+        "errorSave": "The video was uploaded but not saved. Please try again.",
+        "lowRes": "This video is {width}×{height} and will look blurry on phones. Export it again at {min} px or more on the short side (e.g. 720×1280 or 1080×1920)."
       },
       "list": {
         "title": "Your videos ({count})",
@@ -707,7 +737,8 @@
         "addCaption": "Add a caption",
         "editCaption": "Edit the caption of video {n}",
         "saveCaption": "Save",
-        "captionFailed": "The caption was not saved. Please try again."
+        "captionFailed": "The caption was not saved. Please try again.",
+        "lowRes": "Low resolution ({width}×{height}), export again"
       }
     },
     "team": {

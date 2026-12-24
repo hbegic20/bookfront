@@ -3,6 +3,7 @@ import { barber, carUpholstery } from '../tenant/presets';
 import {
   applyVideosVisibility,
   checkVideoFile,
+  isLowResolution,
   isPortrait,
   isVideoKey,
   moveKey,
@@ -81,5 +82,12 @@ describe('videos visibility', () => {
 
   it('refuses an invalid config', () => {
     expect(applyVideosVisibility({ nonsense: true }, true)).toEqual({ ok: false });
+  });
+});
+
+describe('video quality', () => {
+  it('flags videos under 720 px on the short side', () => {
+    expect(isLowResolution({ width: 320, height: 568 })).toBe(true);
+    expect(isLowResolution({ width: 720, height: 1280 })).toBe(false);
   });
 });

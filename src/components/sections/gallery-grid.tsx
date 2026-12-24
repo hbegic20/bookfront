@@ -9,6 +9,8 @@ export interface GalleryPhoto {
   key: string;
   after: string;
   before: string | null;
+  title: string;
+  meta: string[];
   caption: string;
   alt: string;
   beforeAlt: string | null;
@@ -23,6 +25,7 @@ export interface GalleryLabels {
   next: string;
   compare: string;
   showMore: string;
+  list: string;
   counter: string;
 }
 
@@ -30,16 +33,19 @@ const PAGE = 7;
 const chip = 'rounded-full px-2.5 py-1 text-[12px] font-semibold';
 
 function tileShape(i: number): string {
-  if (i % PAGE === 0) return 'col-span-2 row-span-2';
-  if (i % PAGE === 4 || i % PAGE === 6) return 'col-span-2';
+  if (i % PAGE === 0) return 'md:col-span-2 md:row-span-2';
+  if (i % PAGE === 4 || i % PAGE === 6) return 'md:col-span-2';
   return '';
+}
+
+function tileSizes(i: number): string {
+  return i % PAGE === 0 || i % PAGE === 4 || i % PAGE === 6 ? '(min-width: 1200px) 600px, (min-width: 768px) 50vw, 85vw' : '(min-width: 1200px) 300px, (min-width: 768px) 25vw, 85vw';
 }
 
 export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels: GalleryLabels }) {
   const [shown, setShown] = useState(PAGE);
   const [open, setOpen] = useState<number | null>(null);
   const returnFocus = useReturnFocus();
-  const visible = photos.slice(0, shown);
 
   function close() {
     if (open !== null) returnFocus.focus(open);
@@ -48,21 +54,27 @@ export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels
 
   return (
     <>
-      <ul className="mt-10 grid grid-flow-dense auto-rows-[160px] grid-cols-2 gap-3 sm:auto-rows-[200px] md:grid-cols-4 md:gap-4 lg:auto-rows-[230px]">
-        {visible.map((photo, i) => (
-          <li key={photo.key} className={`reveal ${tileShape(i)}`}>
+      <ul
+        aria-label={labels.list}
+        className="reveal -mx-6 mt-8 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto overscroll-x-contain px-6 pb-2 [scrollbar-width:none] md:mx-0 md:mt-10 md:grid md:grid-flow-dense md:auto-rows-[200px] md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0 md:pb-0 lg:auto-rows-[230px]"
+      >
+        {photos.map((photo, i) => (
+          <li
+            key={photo.key}
+            className={`aspect-[5/4] w-[85%] shrink-0 snap-start md:aspect-auto md:w-auto ${tileShape(i)} ${i >= shown ? 'md:hidden' : ''}`}
+          >
             <button
               ref={returnFocus.register(i)}
               type="button"
               onClick={() => setOpen(i)}
               aria-label={photo.caption ? `${labels.open}: ${photo.caption}` : `${labels.open} ${i + 1}`}
-              className="group relative block size-full overflow-hidden rounded-brand bg-bg/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg"
+              className="group relative block size-full overflow-hidden rounded-brand bg-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Image
                 src={photo.after}
                 alt={photo.alt}
                 fill
-                sizes={i % PAGE === 0 ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw'}
+                sizes={tileSizes(i)}
                 className="object-cover transition duration-500 motion-safe:group-hover:scale-105"
               />
               {photo.before ? (
@@ -70,30 +82,28 @@ export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels
                   src={photo.before}
                   alt=""
                   fill
-                  sizes={i % PAGE === 0 ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw'}
-                  className="object-cover opacity-0 transition duration-500 group-hover:opacity-100 motion-safe:group-hover:scale-105"
+                  sizes={tileSizes(i)}
+                  className="hidden object-cover opacity-0 transition duration-500 group-hover:opacity-100 motion-safe:group-hover:scale-105 md:block"
                 />
               ) : null}
-              <span
-                aria-hidden="true"
-                className={`absolute inset-0 bg-gradient-to-t to-transparent ${
-                  photo.caption ? 'from-ink/95 via-ink/25 via-40%' : 'from-ink/70 via-transparent opacity-80'
-                }`}
-              />
+              {photo.caption ? (
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-ink/75 via-ink/20 to-transparent" />
+              ) : null}
               {photo.before ? (
                 <span aria-hidden="true" className="absolute top-3 left-3 flex gap-1">
                   <span className={`${chip} bg-ink text-bg transition-opacity group-hover:opacity-100 md:opacity-60`}>{labels.before}</span>
-                  <span className={`${chip} bg-primary text-primary-fg transition-opacity group-hover:opacity-60`}>{labels.after}</span>
+                  <span className={`${chip} bg-primary text-primary-fg transition-opacity md:group-hover:opacity-60`}>{labels.after}</span>
                 </span>
               ) : null}
               {photo.caption ? (
-                <span className="absolute right-16 bottom-3 left-3 text-left text-[15px] leading-snug font-semibold text-bg [text-shadow:0_1px_8px_rgb(0_0_0/0.5)] line-clamp-2">
-                  {photo.caption}
+                <span className="absolute right-16 bottom-3 left-3 text-left text-bg [text-shadow:0_1px_6px_rgb(0_0_0/0.6)]">
+                  {photo.title ? <span className="line-clamp-1 block text-[16px] leading-snug font-semibold">{photo.title}</span> : null}
+                  {photo.meta.length > 0 ? <span className="line-clamp-1 block text-[13px] leading-snug">{photo.meta.join(' · ')}</span> : null}
                 </span>
               ) : null}
               <span
                 aria-hidden="true"
-                className="absolute right-3 bottom-3 inline-flex size-10 items-center justify-center rounded-full bg-bg/90 text-ink opacity-0 shadow transition group-hover:opacity-100 group-focus-visible:opacity-100"
+                className="absolute right-3 bottom-3 inline-flex size-10 items-center justify-center rounded-full bg-bg/90 text-ink shadow transition md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
               >
                 <Expand size={18} />
               </span>
@@ -102,11 +112,11 @@ export function GalleryGrid({ photos, labels }: { photos: GalleryPhoto[]; labels
         ))}
       </ul>
       {shown < photos.length ? (
-        <div className="mt-8 flex justify-center">
+        <div className="mt-8 hidden justify-center md:flex">
           <button
             type="button"
             onClick={() => setShown((n) => n + PAGE)}
-            className="inline-flex min-h-12 items-center rounded-brand border border-bg/60 px-6 font-semibold text-bg hover:bg-bg/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg"
+            className="inline-flex min-h-12 items-center rounded-brand border border-primary px-6 font-semibold text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             {labels.showMore} ({photos.length - shown})
           </button>

@@ -9,6 +9,12 @@
     "closeMenu": "Zatvori meni",
     "openMenu": "Otvori meni"
   },
+  "actionBar": {
+    "label": "Brze akcije",
+    "call": "Pozovi",
+    "book": "Rezerviši",
+    "bookSlot": "Zakaži"
+  },
   "booking": {
     "next": "Dalje",
     "back": "Nazad",
@@ -197,7 +203,7 @@
     "reviewsIntro": "Šta kažu naši klijenti.",
     "reviewsAll": "Sve recenzije",
     "workAlt": "Naš rad {n}",
-    "galleryHint": "Kliknite na rad i povucite klizač da uporedite prije i poslije.",
+    "galleryHint": "Otvorite rad i povucite klizač da uporedite prije i poslije.",
     "galleryOpen": "Otvori rad",
     "galleryClose": "Zatvori",
     "galleryPrev": "Prethodni rad",
@@ -214,7 +220,8 @@
     "videoShow": "Prikaži video {n}",
     "videoPrev": "Prethodni video",
     "videoNext": "Sljedeći video",
-    "videoWatch": "Pogledaj video"
+    "videoWatch": "Pogledaj video",
+    "galleryList": "Naši radovi, prevucite za još"
   },
   "weekdaysLong": {
     "0": "nedjelja",
@@ -561,6 +568,18 @@
     "content": {
       "title": "Sadržaj stranice",
       "intro": "Tekstovi na vašoj javnoj stranici. Promjene kupci vide nakon što ih sačuvate.",
+      "contact": {
+        "title": "Kontakt",
+        "intro": "Broj telefona, adresa i mapa. Prikazuju se na naslovnoj, u kontaktu, u podnožju i u traci za poziv na telefonu.",
+        "phone": "Broj telefona",
+        "phoneHint": "U međunarodnom obliku, npr. +387 61 234 567, da poziv i Viber rade iz inostranstva.",
+        "viber": "Dostupni na Viberu (isti broj)",
+        "whatsapp": "Dostupni na WhatsAppu (isti broj)",
+        "address": "Ulica i broj",
+        "city": "Grad",
+        "mapUrl": "Link na mapu (nije obavezno)",
+        "mapUrlHint": "Link iz Google Maps („Podijeli“ › „Kopiraj link“). Bez linka mapa se traži po adresi."
+      },
       "hero": {
         "title": "Naslovna",
         "intro": "Prvo što kupac vidi kad otvori stranicu.",
@@ -638,9 +657,6 @@
         "errorSize": "Fotografija je veća od 25 MB.",
         "errorRead": "Ova fotografija se ne može otvoriti. Pokušajte drugu.",
         "errorUpload": "Učitavanje nije uspjelo. Provjerite internet i pokušajte ponovo.",
-        "caption": "Opis (nije obavezno)",
-        "captionHint": "Kratko, prikazuje se ispod fotografije.",
-        "captionPlaceholder": "npr. Golf 7 – presvlačenje sjedišta",
         "errorCaption": "Fotografija je dodana, ali opis nije sačuvan. Dodajte ga ponovo na kartici ispod."
       },
       "list": {
@@ -655,11 +671,24 @@
         "confirm": "Obriši",
         "cancel": "Odustani",
         "deleteFailed": "Brisanje nije uspjelo. Pokušajte ponovo.",
-        "caption": "Opis",
-        "addCaption": "Dodaj opis",
-        "editCaption": "Uredi opis rada {n}",
+        "addCaption": "Dodaj auto, uslugu i trajanje",
+        "editCaption": "Uredi podatke o radu {n}",
         "saveCaption": "Sačuvaj",
         "captionFailed": "Opis nije sačuvan. Pokušajte ponovo."
+      },
+      "details": {
+        "car": "Auto (nije obavezno)",
+        "carHint": "Marka i model, npr. Golf 7.",
+        "carPlaceholder": "npr. Passat CC",
+        "service": "Usluga (nije obavezno)",
+        "serviceHint": "Šta je urađeno.",
+        "servicePlaceholder": "npr. Presvlačenje sjedišta",
+        "duration": "Trajanje (nije obavezno)",
+        "durationHint": "Koliko je posao trajao.",
+        "durationPlaceholder": "npr. 2 dana",
+        "caption": "Opis (nije obavezno)",
+        "captionHint": "Koristi se kad nema auta i usluge.",
+        "captionPlaceholder": "npr. Kompletna unutrašnjost u koži"
       }
     },
     "videos": {
@@ -690,7 +719,8 @@
         "errorSize": "Video je veći od 50 MB. Skratite ga ili ga pošaljite komprimovanog (npr. preko WhatsAppa sebi) pa pokušajte ponovo.",
         "errorRead": "Ovaj video se ne može otvoriti u pregledniku. Probajte MP4 format.",
         "errorUpload": "Učitavanje nije uspjelo. Provjerite internet i pokušajte ponovo.",
-        "errorSave": "Video je učitan, ali nije sačuvan. Pokušajte ponovo."
+        "errorSave": "Video je učitan, ali nije sačuvan. Pokušajte ponovo.",
+        "lowRes": "Video je {width}×{height}, pa će na telefonu izgledati mutno. Izvezite ga ponovo u bar {min} px po kraćoj strani (npr. 720×1280 ili 1080×1920)."
       },
       "list": {
         "title": "Vaši videi ({count})",
@@ -707,7 +737,8 @@
         "addCaption": "Dodaj opis",
         "editCaption": "Uredi opis videa {n}",
         "saveCaption": "Sačuvaj",
-        "captionFailed": "Opis nije sačuvan. Pokušajte ponovo."
+        "captionFailed": "Opis nije sačuvan. Pokušajte ponovo.",
+        "lowRes": "Niska rezolucija ({width}×{height}), izvezite ponovo"
       }
     },
     "team": {

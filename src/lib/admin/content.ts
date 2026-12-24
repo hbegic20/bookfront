@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { tenantConfigSchema, webUrl, type PageContent, type SectionId } from '../tenant/schema';
+import { tenantConfigSchema, webUrl, type PageContent, type SectionId, type TenantConfig } from '../tenant/schema';
 
 const text = (max: number) => z.string().trim().max(max);
 
@@ -13,6 +13,35 @@ const contentPatchSchema = z.object({
     .max(6),
   reviewsUrl: z.string().trim().max(500).pipe(webUrl.or(z.literal(''))),
 });
+
+const contactPatchSchema = z.object({
+  phone: text(30),
+  viber: z.boolean(),
+  whatsapp: z.boolean(),
+  address: text(120),
+  city: text(60),
+  mapUrl: z.string().trim().max(500).pipe(webUrl.or(z.literal(''))),
+});
+export type ContactPatch = z.infer<typeof contactPatchSchema>;
+
+export function contactPatch(contact: TenantConfig['contact']): ContactPatch {
+  const { phone, viber, whatsapp, address, city, mapUrl } = contact;
+  return { phone, viber, whatsapp, address, city, mapUrl };
+}
+
+export type ContactResult = { ok: true; config: Record<string, unknown> } | { ok: false; reason: 'invalid' };
+
+export function applyContact(rawConfig: unknown, patch: unknown): ContactResult {
+  const parsed = contactPatchSchema.safeParse(patch);
+  if (!parsed.success) return { ok: false, reason: 'invalid' };
+  const base = rawConfig && typeof rawConfig === 'object' ? (rawConfig as Record<string, unknown>) : {};
+  const current = tenantConfigSchema.safeParse(base);
+  if (!current.success) return { ok: false, reason: 'invalid' };
+  const contact = { ...(base.contact as Record<string, unknown> | undefined), ...parsed.data };
+  const config = { ...base, contact };
+  if (!tenantConfigSchema.safeParse(config).success) return { ok: false, reason: 'invalid' };
+  return { ok: true, config };
+}
 
 export type ContentResult = { ok: true; config: Record<string, unknown>; content: PageContent } | { ok: false; reason: 'invalid' };
 

@@ -52,6 +52,7 @@ export function BookingFlow({
   dropOffTime,
   showStaffPicker,
   services,
+  initialServiceId,
   staff,
   dayData,
   slotData,
@@ -66,6 +67,7 @@ export function BookingFlow({
   dropOffTime: string;
   showStaffPicker: boolean;
   services: ServiceOption[];
+  initialServiceId: string | null;
   staff: StaffOption[];
   dayData: DayModeData | null;
   slotData: SlotModeData | null;
@@ -84,8 +86,8 @@ export function BookingFlow({
       ? ['service', 'day', 'details']
       : ['service', ...(showStaffPicker && staff.length > 1 ? (['staff'] as const) : []), 'time', 'details'];
 
-  const [stepIndex, setStepIndex] = useState(0);
-  const [serviceId, setServiceId] = useState<string | null>(null);
+  const [stepIndex, setStepIndex] = useState(initialServiceId ? 1 : 0);
+  const [serviceId, setServiceId] = useState<string | null>(initialServiceId);
   const [staffId, setStaffId] = useState('any');
   const [date, setDate] = useState<string | null>(null);
   const [slotStart, setSlotStart] = useState<number | null>(null);
