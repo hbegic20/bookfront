@@ -44,7 +44,7 @@ export async function SiteFooter({
 
   return (
     <footer aria-label={t('label')} className="bg-ink text-on-ink">
-      <div className="mx-auto max-w-[1200px] px-6 pt-14 pb-8 md:pt-20">
+      <div className="mx-auto max-w-[1200px] px-6 pt-14 pb-24 md:pt-20">
         <div className="grid gap-10 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
           <div className="flex flex-col gap-4">
             <a href={home} className="inline-flex min-h-11 items-center gap-3 self-start text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bg">

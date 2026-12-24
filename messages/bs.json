@@ -1,31 +1,31 @@
 {
   "nav": {
-    "book": "Rezerviši termin",
+    "book": "Rezervišite termin",
     "services": "Usluge",
     "gallery": "Galerija",
     "contact": "Kontakt",
-    "bookSlot": "Zakaži termin",
+    "bookSlot": "Zakažite termin",
     "menu": "Glavna navigacija",
-    "closeMenu": "Zatvori meni",
-    "openMenu": "Otvori meni"
+    "closeMenu": "Zatvorite meni",
+    "openMenu": "Otvorite meni"
   },
   "actionBar": {
     "label": "Brze akcije",
-    "call": "Pozovi",
-    "book": "Rezerviši",
-    "bookSlot": "Zakaži"
+    "call": "Pozovite",
+    "book": "Rezervišite",
+    "bookSlot": "Zakažite"
   },
   "booking": {
     "next": "Dalje",
     "back": "Nazad",
-    "submit": "Pošalji zahtjev",
+    "submit": "Pošaljite zahtjev",
     "chooseService": {
       "day_capacity": "Šta radimo na vašem autu?",
       "time_slots": "Koju uslugu želite?"
     },
     "chooseDay": "Kada donosite auto?",
     "chooseStaff": "Kod koga?",
-    "chooseTime": "Izaberi termin",
+    "chooseTime": "Izaberite termin",
     "anyStaff": "Bilo ko",
     "yourDetails": "Vaši podaci",
     "done": "Zahtjev je poslan",
@@ -50,7 +50,7 @@
     },
     "noDays": "Trenutno nema slobodnih dana. Nazovite nas.",
     "noSlots": "Nema slobodnih termina tog dana.",
-    "showMore": "Prikaži još dana",
+    "showMore": "Prikažite još dana",
     "dropOffAt": "Auto donosite do {time}",
     "pickDay": "Dan",
     "pickTime": "Vrijeme",
@@ -90,12 +90,12 @@
   },
   "pwa": {
     "install": {
-      "title": "Dodaj {app} na početni ekran",
+      "title": "Dodajte {app} na početni ekran",
       "body": "Brže zakazivanje i status posla na jedan dodir.",
-      "button": "Instaliraj",
+      "button": "Instalirajte",
       "notNow": "Ne sada",
       "iosStep1": "Dodirni Podijeli na dnu Safarija",
-      "iosStep2": "Izaberi „Dodaj na početni ekran”"
+      "iosStep2": "Izaberite „Dodaj na početni ekran”"
     },
     "push": {
       "turnOn": "Uključi obavještenja",
@@ -103,11 +103,11 @@
       "on": "Obavještenja su uključena na ovom uređaju.",
       "denied": "Obavještenja su blokirana. Uključi ih u postavkama telefona za ovu aplikaciju.",
       "unsupported": "Ovaj preglednik ne podržava obavještenja.",
-      "needsInstall": "Na iPhoneu obavještenja rade samo iz aplikacije: Podijeli → Dodaj na početni ekran, pa otvori aplikaciju."
+      "needsInstall": "Na iPhoneu obavještenja rade samo iz aplikacije: Podijeli → Dodaj na početni ekran, pa otvorite aplikaciju."
     },
     "offline": {
       "title": "Nema internet konekcije",
-      "retry": "Pokušaj ponovo"
+      "retry": "Pokušajte ponovo"
     }
   },
   "sections": {
@@ -149,9 +149,9 @@
     "body": "Svaki salon ima svoju stranicu, npr. /msdesign ili /ostrica."
   },
   "home": {
-    "viewServices": "Pogledaj usluge",
-    "call": "Pozovi {phone}",
-    "map": "Otvori mapu",
+    "viewServices": "Pogledajte usluge",
+    "call": "Pozovite {phone}",
+    "map": "Otvorite mapu",
     "priceOnRequest": "Cijena na upit",
     "priceFrom": "od {price}",
     "priceRange": "{from} – {to}",
@@ -204,23 +204,22 @@
     "reviewsAll": "Sve recenzije",
     "workAlt": "Naš rad {n}",
     "galleryHint": "Otvorite rad i povucite klizač da uporedite prije i poslije.",
-    "galleryOpen": "Otvori rad",
-    "galleryClose": "Zatvori",
+    "galleryOpen": "Otvorite rad",
+    "galleryClose": "Zatvorite",
     "galleryPrev": "Prethodni rad",
     "galleryNext": "Sljedeći rad",
     "heroDrag": "Povucite",
     "galleryCompare": "Prije i poslije: povucite za poređenje",
-    "galleryMore": "Prikaži još",
+    "galleryMore": "Prikažite još",
     "galleryCounter": "{n} / {total}",
     "galleryInstagram": "Više radova na Instagramu",
     "videosIntro": "Pogledajte kako radimo, korak po korak.",
-    "videoPlay": "Pusti video",
-    "videoPlayNamed": "Pusti video: {caption}",
-    "videoClose": "Zatvori video",
-    "videoShow": "Prikaži video {n}",
+    "videoPlay": "Pustite video",
+    "videoPlayNamed": "Pustite video: {caption}",
+    "videoClose": "Zatvorite video",
     "videoPrev": "Prethodni video",
     "videoNext": "Sljedeći video",
-    "videoWatch": "Pogledaj video",
+    "videoWatch": "Pogledajte video",
     "galleryList": "Naši radovi, prevucite za još"
   },
   "weekdaysLong": {
@@ -255,13 +254,13 @@
     "messagePlaceholder": "npr. nebo se opustilo, mrlje na prednjim sjedištima",
     "photos": "Fotografije (do {max})",
     "photosHint": "Slikajte oštećenje izbliza i cijeli dio, po danu ako možete.",
-    "addPhotos": "Dodaj fotografije",
+    "addPhotos": "Dodajte fotografije",
     "removePhoto": "Ukloni fotografiju {n}",
     "photoAlt": "Fotografija {n}",
     "tooManyPhotos": "Možete poslati najviše {max} fotografija.",
     "wrongType": "Ta datoteka nije fotografija (JPG, PNG, WEBP ili HEIC).",
     "uploading": "Šaljem fotografije… {done}/{total}",
-    "submit": "Pošalji upit",
+    "submit": "Pošaljite upit",
     "done": "Upit je poslan",
     "doneBody": "Javit ćemo vam se s cijenom na {phone}.",
     "link": "Niste sigurni šta treba? Pošaljite fotografije za ponudu."
@@ -814,7 +813,7 @@
     "price": "Cijena",
     "days": "Trajanje",
     "pickDay": "Izaberite dan kada donosite auto",
-    "confirm": "Potvrdi {date}",
+    "confirm": "Potvrdite {date}",
     "pickFirst": "Izaberite dan",
     "done": "Termin je potvrđen",
     "doneBody": "Vaš termin: {date}, dolazak do {time}. Vidimo se!",

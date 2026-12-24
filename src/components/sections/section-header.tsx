@@ -1,23 +1,20 @@
 import type { ReactNode } from 'react';
 import { sectionTitle } from './types';
 
-type Tone = 'default' | 'primary' | 'ink';
+type Tone = 'default' | 'ink';
 
 const bar: Record<Tone, string> = {
   default: 'bg-primary',
-  primary: 'bg-primary-fg',
   ink: 'bg-primary',
 };
 
 const titleTone: Record<Tone, string> = {
   default: '',
-  primary: '',
   ink: 'text-bg',
 };
 
 const introTone: Record<Tone, string> = {
   default: 'text-muted',
-  primary: 'text-primary-fg/85',
   ink: 'text-on-ink',
 };
 

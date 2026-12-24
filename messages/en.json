@@ -217,7 +217,6 @@
     "videoPlay": "Play video",
     "videoPlayNamed": "Play video: {caption}",
     "videoClose": "Close video",
-    "videoShow": "Show video {n}",
     "videoPrev": "Previous video",
     "videoNext": "Next video",
     "videoWatch": "Watch video",

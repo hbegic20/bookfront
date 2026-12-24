@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import Image from 'next/image';
 import { ChevronsLeftRight } from 'lucide-react';
 
@@ -8,7 +8,6 @@ interface HeroStageProps {
   after: { src: string; alt: string };
   before: { src: string; alt: string } | null;
   labels: { before: string; after: string; compare: string; drag: string };
-  badge?: ReactNode;
 }
 
 const SWEEP_MS = 1700;
@@ -23,7 +22,7 @@ function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
-export function HeroStage({ after, before, labels, badge }: HeroStageProps) {
+export function HeroStage({ after, before, labels }: HeroStageProps) {
   const card = useRef<HTMLDivElement>(null);
   const frame = useRef<number | null>(null);
   const dragging = useRef(false);
@@ -176,7 +175,6 @@ export function HeroStage({ after, before, labels, badge }: HeroStageProps) {
           </>
         ) : null}
       </div>
-      {badge}
     </div>
   );
 }

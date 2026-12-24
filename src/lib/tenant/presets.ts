@@ -52,7 +52,7 @@ export const carUpholstery: Preset = {
       maxDaysAhead: 60,
     },
     features: { quoteRequests: true, staffPicker: false, statusPage: true, gallery: true },
-    sections: ['hero', 'stats', 'gallery', 'services', 'process', 'videos', 'reviews', 'cta', 'contact'],
+    sections: ['hero', 'stats', 'services', 'gallery', 'videos', 'process', 'reviews', 'cta', 'contact'],
     content: {
       eyebrow: 'Auto tapetarija',
       headline: 'Unutrašnjost vašeg auta, kao nova.',
@@ -95,7 +95,7 @@ export const barber: Preset = {
     content: {
       eyebrow: 'Barber shop',
       headline: 'Šišanje bez čekanja u redu.',
-      subheadline: 'Izaberi frizera i slobodan termin u 30 sekundi.',
+      subheadline: 'Izaberite frizera i slobodan termin u 30 sekundi.',
       stats: [],
       reviews: [],
       reviewsUrl: '',

@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 
 const DURATION_MS = 1400;
-const NUMBER = /^(\D*)(\d+)(.*)$/;
+const NUMBER = /^(\D*)(\d{1,3}(?:\.\d{3})+|\d+)(.*)$/;
+
+function digits(n: number, grouped: boolean): string {
+  return grouped ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : String(n);
+}
 
 export function CountUp({ value }: { value: string }) {
   const el = useRef<HTMLSpanElement>(null);
@@ -12,7 +16,7 @@ export function CountUp({ value }: { value: string }) {
 
   useEffect(() => {
     const node = el.current;
-    const target = Number(NUMBER.exec(value)?.[2] ?? 0);
+    const target = Number(NUMBER.exec(value)?.[2]?.replaceAll('.', '') ?? 0);
     if (!node || target === 0) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let frame = 0;
@@ -44,7 +48,7 @@ export function CountUp({ value }: { value: string }) {
   return (
     <span ref={el}>
       <span className="sr-only">{value}</span>
-      <span aria-hidden="true">{match && shown !== null ? `${match[1]}${shown}${match[3]}` : value}</span>
+      <span aria-hidden="true">{match && shown !== null ? `${match[1]}${digits(shown, match[2]!.includes('.'))}${match[3]}` : value}</span>
     </span>
   );
 }
