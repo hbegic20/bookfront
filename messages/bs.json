@@ -217,6 +217,7 @@
     "videoPlay": "Pustite video",
     "videoPlayNamed": "Pustite video: {caption}",
     "videoClose": "Zatvorite video",
+    "videoShow": "Prikažite video {n}",
     "videoPrev": "Prethodni video",
     "videoNext": "Sljedeći video",
     "videoWatch": "Pogledajte video",
