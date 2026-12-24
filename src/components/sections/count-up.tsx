@@ -9,7 +9,7 @@ function digits(n: number, grouped: boolean): string {
   return grouped ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : String(n);
 }
 
-export function CountUp({ value }: { value: string }) {
+export function CountUp({ value, suffixClassName }: { value: string; suffixClassName?: string }) {
   const el = useRef<HTMLSpanElement>(null);
   const [shown, setShown] = useState<number | null>(null);
   const match = NUMBER.exec(value);
@@ -48,7 +48,17 @@ export function CountUp({ value }: { value: string }) {
   return (
     <span ref={el}>
       <span className="sr-only">{value}</span>
-      <span aria-hidden="true">{match && shown !== null ? `${match[1]}${digits(shown, match[2]!.includes('.'))}${match[3]}` : value}</span>
+      <span aria-hidden="true">
+        {match ? (
+          <>
+            {match[1]}
+            {shown === null ? match[2] : digits(shown, match[2]!.includes('.'))}
+            <span className={suffixClassName}>{match[3]}</span>
+          </>
+        ) : (
+          value
+        )}
+      </span>
     </span>
   );
 }
