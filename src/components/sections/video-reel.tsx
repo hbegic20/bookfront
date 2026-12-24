@@ -160,13 +160,27 @@ export function VideoReel({ videos, portrait, labels }: { videos: ReelVideo[]; p
           {current.caption}
         </p>
         {many ? (
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1 rounded-full bg-bg/10 p-1.5 ring-1 ring-bg/15 ring-inset backdrop-blur">
             <button type="button" onClick={() => go(active - 1)} disabled={active === 0} aria-label={labels.prev} className={`${lightboxButton} inline-flex`}>
               <ChevronLeft aria-hidden="true" size={22} />
             </button>
-            <span className="font-heading text-sm font-bold tracking-widest text-on-ink tabular-nums">
-              {String(active + 1).padStart(2, '0')} / {String(videos.length).padStart(2, '0')}
-            </span>
+            <div className="flex items-center gap-3 px-3 sm:gap-4 sm:px-4">
+              <span className="sr-only">{lightboxCounter(labels.counter, active + 1, videos.length)}</span>
+              <span aria-hidden="true" className="flex items-baseline font-heading tabular-nums">
+                <span className="inline-block overflow-hidden">
+                  <span key={active} className="hero-word inline-block text-[28px] leading-none font-bold text-bg">
+                    {String(active + 1).padStart(2, '0')}
+                  </span>
+                </span>
+                <span className="ml-1.5 text-sm font-semibold text-on-ink">/ {String(videos.length).padStart(2, '0')}</span>
+              </span>
+              <span aria-hidden="true" className="relative h-1 w-14 overflow-hidden rounded-full bg-bg/20 sm:w-24">
+                <span
+                  className="absolute inset-y-0 left-0 rounded-full bg-bg transition-[width] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
+                  style={{ width: `${((active + 1) / videos.length) * 100}%` }}
+                />
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => go(active + 1)}
@@ -176,26 +190,6 @@ export function VideoReel({ videos, portrait, labels }: { videos: ReelVideo[]; p
             >
               <ChevronRight aria-hidden="true" size={22} />
             </button>
-          </div>
-        ) : null}
-        {many ? (
-          <div className="flex gap-1">
-            {videos.map((video, i) => (
-              <button
-                key={video.key}
-                type="button"
-                onClick={() => go(i)}
-                aria-label={video.show}
-                aria-current={i === active ? 'true' : undefined}
-                className="group flex min-h-11 min-w-11 items-center justify-center"
-              >
-                <span
-                  className={`block h-1.5 rounded-full transition-all duration-500 ${
-                    i === active ? 'w-8 bg-bg' : 'w-1.5 bg-bg/35 group-hover:bg-bg/60'
-                  }`}
-                />
-              </button>
-            ))}
           </div>
         ) : null}
       </div>
