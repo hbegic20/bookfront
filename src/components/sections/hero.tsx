@@ -21,7 +21,6 @@ export async function Hero({ tenant, basePath }: SectionProps) {
     getServices(tenant.id),
   ]);
   const photo = pairs.find((p) => p.before) ?? pairs[0];
-  const stat = config.content.stats[0];
   const n = photo ? pairs.indexOf(photo) + 1 : 0;
 
   return (
@@ -59,14 +58,6 @@ export async function Hero({ tenant, basePath }: SectionProps) {
                 : null
             }
             labels={{ before: t('before'), after: t('after'), compare: t('galleryCompare'), drag: t('heroDrag') }}
-            badge={
-              stat ? (
-                <div className="bob absolute -bottom-6 -left-4 hidden rounded-brand bg-bg px-5 py-4 text-fg shadow-2xl ring-1 ring-border sm:-left-8 lg:block">
-                  <p className="font-heading text-[34px] leading-none font-bold tracking-tight text-primary">{stat.value}</p>
-                  <p className="mt-1 text-sm text-muted">{stat.label}</p>
-                </div>
-              ) : null
-            }
           />
         ) : null}
       </div>

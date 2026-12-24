@@ -16,7 +16,7 @@ insert into public.tenants (id, slug, config) values
     "booking": { "mode": "day_capacity", "capacityPerDay": 4, "openWeekdays": [1, 2, 3, 4, 5, 6],
                  "dropOffTime": "08:00", "fewThreshold": 1, "maxDaysAhead": 60 },
     "features": { "quoteRequests": true, "staffPicker": false, "statusPage": true, "gallery": true },
-    "sections": ["hero", "stats", "gallery", "services", "process", "videos", "reviews", "cta", "contact"],
+    "sections": ["hero", "stats", "services", "gallery", "videos", "process", "reviews", "cta", "contact"],
     "content": { "eyebrow": "Auto tapetarija", "headline": "Unutrašnjost vašeg auta, kao nova.",
                  "subheadline": "Zamjena neba, presvlačenje sjedišta, volana i ručice mjenjača." },
     "contact": { "phone": "[TELEFON]", "email": "", "address": "[ADRESA]", "city": "[GRAD]",

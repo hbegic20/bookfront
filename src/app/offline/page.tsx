@@ -43,7 +43,7 @@ export default function OfflinePage() {
             fontWeight: 600,
           }}
         >
-          Pokušaj ponovo
+          Pokušajte ponovo
         </a>
       </div>
     </main>

@@ -107,7 +107,7 @@ export function buildManifest(config: ManifestConfig, opts: ManifestOptions): We
         { name: bs ? 'Danas' : 'Today', url: `/admin/${slug}`, icons: smallIcon },
         { name: bs ? 'Kalendar' : 'Calendar', url: `/admin/${slug}/calendar`, icons: smallIcon },
       ]
-    : [{ name: bs ? 'Rezerviši termin' : 'Book now', url: `${basePath}/book`, icons: smallIcon }];
+    : [{ name: bs ? 'Rezervišite termin' : 'Book now', url: `${basePath}/book`, icons: smallIcon }];
 
   return {
     id: isAdmin ? `/admin/${slug}` : `/${slug}`,

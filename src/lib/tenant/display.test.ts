@@ -57,7 +57,7 @@ describe('shownSections', () => {
   const data = { galleryItems: 2, videos: 0, services: 4, staff: 3 };
 
   it('keeps sections that have something to show, in config order', () => {
-    expect(shownSections(carUpholstery.config, data)).toEqual(['hero', 'gallery', 'services', 'process', 'cta', 'contact']);
+    expect(shownSections(carUpholstery.config, data)).toEqual(['hero', 'services', 'gallery', 'process', 'cta', 'contact']);
     expect(shownSections(barber.config, data)).toEqual(['hero', 'priceList', 'team', 'cta', 'contact']);
   });
 
@@ -90,7 +90,7 @@ describe('shownSections', () => {
         reviews: [{ quote: 'Odlično.', author: 'A. B.', detail: '' }],
       },
     };
-    expect(shownSections(filled, data)).toEqual(['hero', 'stats', 'gallery', 'services', 'process', 'reviews', 'cta', 'contact']);
+    expect(shownSections(filled, data)).toEqual(['hero', 'stats', 'services', 'gallery', 'process', 'reviews', 'cta', 'contact']);
   });
 });
 
