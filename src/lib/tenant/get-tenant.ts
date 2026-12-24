@@ -83,22 +83,30 @@ export const getStaff = cache(async (tenantId: string): Promise<PublicStaff[]> =
 
 export interface GalleryPhotoItem extends GalleryItem {
   caption: string;
+  car: string;
+  service: string;
+  duration: string;
 }
 
 export const getGalleryItems = cache(async (tenantId: string): Promise<GalleryPhotoItem[]> => {
   const client = publicClient();
   const [files, captions] = await Promise.all([
     client.storage.from('gallery').list(tenantId, { limit: 200 }),
-    client.from('gallery_captions').select('key, caption').eq('tenant_id', tenantId),
+    client.from('gallery_captions').select('key, caption, car, service, duration').eq('tenant_id', tenantId),
   ]);
   if (files.error) throw files.error;
   if (captions.error) throw captions.error;
-  const byKey = new Map((captions.data ?? []).map((c: { key: string; caption: string }) => [c.key, c.caption]));
+  const byKey = new Map(
+    (captions.data ?? []).map((c: { key: string; caption: string; car: string; service: string; duration: string }) => [c.key, c]),
+  );
   return galleryItems((files.data ?? []).map((f) => f.name)).map((p) => ({
     key: p.key,
     before: p.before ? `${tenantId}/${p.before}` : null,
     after: `${tenantId}/${p.after}`,
-    caption: byKey.get(p.key) ?? '',
+    caption: byKey.get(p.key)?.caption ?? '',
+    car: byKey.get(p.key)?.car ?? '',
+    service: byKey.get(p.key)?.service ?? '',
+    duration: byKey.get(p.key)?.duration ?? '',
   }));
 });
 

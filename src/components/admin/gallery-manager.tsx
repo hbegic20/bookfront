@@ -3,17 +3,18 @@
 import { useId, useState, useTransition, type ChangeEvent } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ImagePlus } from 'lucide-react';
+import { ImagePlus, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { deleteGalleryItem, galleryAdded, saveGalleryCaption, setGalleryVisible } from '@/app/admin/[tenant]/(panel)/gallery/actions';
-import { CaptionEditor, DeleteButton, VisibilitySwitch, mediaCard } from '@/components/admin/media-controls';
+import { deleteGalleryItem, galleryAdded, saveGalleryDetails, setGalleryVisible } from '@/app/admin/[tenant]/(panel)/gallery/actions';
+import { DeleteButton, VisibilitySwitch, mediaCard } from '@/components/admin/media-controls';
 import { Field, inputClass } from '@/components/booking/field';
 import { Alert } from '@/components/ui/alert';
 import { bigButton, quietLinkButton } from '@/components/ui/styles';
-import { CAPTION_MAX, GALLERY_MAX_ITEMS, checkPhotoFile, galleryPath } from '@/lib/admin/gallery';
+import { CAPTION_MAX, GALLERY_MAX_ITEMS, checkPhotoFile, emptyDetails, galleryPath, type GalleryDetails } from '@/lib/admin/gallery';
 import { resizePhoto } from '@/lib/admin/resize-photo';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { publicStorageUrl } from '@/lib/supabase/storage-url';
+import { galleryMeta, galleryTitle } from '@/lib/tenant/display';
 import type { GalleryPhotoItem } from '@/lib/tenant/get-tenant';
 
 type Picked = { file: File; url: string } | null;
@@ -37,7 +38,7 @@ export function GalleryManager({
   const router = useRouter();
   const [after, setAfter] = useState<Picked>(null);
   const [before, setBefore] = useState<Picked>(null);
-  const [caption, setCaption] = useState('');
+  const [details, setDetails] = useState<GalleryDetails>(emptyDetails);
   const [busy, setBusy] = useState<'resizing' | 'uploading' | null>(null);
   const [error, setError] = useState<UploadError | null>(null);
   const [added, setAdded] = useState(false);
@@ -101,10 +102,10 @@ export function GalleryManager({
       done.push(path);
     }
 
-    const saved = await galleryAdded(slug, key, caption);
+    const saved = await galleryAdded(slug, key, details);
     clear(setAfter, after);
     clear(setBefore, before);
-    setCaption('');
+    setDetails(emptyDetails);
     if (!saved.ok) setError('errorCaption');
     setBusy(null);
     setAdded(true);
@@ -150,18 +151,7 @@ export function GalleryManager({
                 disabled={busy !== null}
               />
             </div>
-            <Field label={t('add.caption')} htmlFor="new-caption" hint={t('add.captionHint')}>
-              <input
-                id="new-caption"
-                value={caption}
-                maxLength={CAPTION_MAX}
-                placeholder={t('add.captionPlaceholder')}
-                aria-describedby="new-caption-hint"
-                onChange={(e) => setCaption(e.target.value)}
-                disabled={busy !== null}
-                className={inputClass}
-              />
-            </Field>
+            <DetailsFields idPrefix="new" details={details} onChange={setDetails} disabled={busy !== null} />
             {error ? <Alert>{t(`add.${error}`)}</Alert> : null}
             {added ? <Alert role="status">{t('add.done')}</Alert> : null}
             <div className="flex flex-wrap gap-3">
@@ -284,20 +274,7 @@ function GalleryTile({ slug, item, n, inHero }: { slug: string; item: GalleryPho
         ) : null}
       </div>
       <div className="border-b border-border px-3 py-2">
-        <CaptionEditor
-          id={`caption-${item.key}`}
-          caption={item.caption}
-          maxLength={CAPTION_MAX}
-          labels={{
-            caption: t('caption'),
-            add: t('addCaption'),
-            edit: t('editCaption', { n }),
-            save: t('saveCaption'),
-            cancel: t('cancel'),
-            failed: t('captionFailed'),
-          }}
-          onSave={(caption) => saveGalleryCaption(slug, item.key, caption)}
-        />
+        <DetailsEditor slug={slug} item={item} n={n} />
       </div>
       <div className="flex min-h-14 items-center justify-between gap-2 px-3 py-2">
         <span className="text-sm text-muted">{item.before ? t('pair') : t('single')}</span>
@@ -309,5 +286,111 @@ function GalleryTile({ slug, item, n, inHero }: { slug: string; item: GalleryPho
         </p>
       ) : null}
     </li>
+  );
+}
+
+const DETAIL_FIELDS = [
+  { name: 'car', max: 60 },
+  { name: 'service', max: 80 },
+  { name: 'duration', max: 40 },
+  { name: 'caption', max: CAPTION_MAX },
+] as const;
+
+function DetailsFields({
+  idPrefix,
+  details,
+  onChange,
+  disabled,
+}: {
+  idPrefix: string;
+  details: GalleryDetails;
+  onChange: (details: GalleryDetails) => void;
+  disabled?: boolean;
+}) {
+  const t = useTranslations('admin.gallery.details');
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {DETAIL_FIELDS.map(({ name, max }) => (
+        <Field key={name} label={t(name)} htmlFor={`${idPrefix}-${name}`} hint={t(`${name}Hint`)}>
+          <input
+            id={`${idPrefix}-${name}`}
+            value={details[name]}
+            maxLength={max}
+            placeholder={t(`${name}Placeholder`)}
+            aria-describedby={`${idPrefix}-${name}-hint`}
+            onChange={(e) => onChange({ ...details, [name]: e.target.value })}
+            disabled={disabled}
+            className={inputClass}
+          />
+        </Field>
+      ))}
+    </div>
+  );
+}
+
+function DetailsEditor({ slug, item, n }: { slug: string; item: GalleryPhotoItem; n: number }) {
+  const t = useTranslations('admin.gallery.list');
+  const router = useRouter();
+  const saved: GalleryDetails = { caption: item.caption, car: item.car, service: item.service, duration: item.duration };
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(saved);
+  const [failed, setFailed] = useState(false);
+  const [pending, start] = useTransition();
+  const title = galleryTitle(saved);
+  const meta = galleryMeta(saved);
+
+  function save() {
+    start(async () => {
+      const result = await saveGalleryDetails(slug, item.key, draft);
+      setFailed(!result.ok);
+      if (!result.ok) return;
+      setEditing(false);
+      router.refresh();
+    });
+  }
+
+  if (!editing) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setDraft(saved);
+          setEditing(true);
+        }}
+        aria-label={t('editCaption', { n })}
+        className="flex min-h-11 w-full items-center justify-between gap-2 text-left hover:text-primary"
+      >
+        <span className="min-w-0">
+          <span className={`block ${title ? 'font-medium' : 'text-sm text-muted'}`}>{title || t('addCaption')}</span>
+          {meta.length > 0 ? <span className="block text-sm text-muted">{meta.join(' · ')}</span> : null}
+        </span>
+        <Pencil aria-hidden="true" size={16} className="shrink-0" />
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3 py-2">
+      <DetailsFields idPrefix={`details-${item.key}`} details={draft} onChange={setDraft} disabled={pending} />
+      <span className="flex gap-1">
+        <button
+          type="button"
+          onClick={save}
+          disabled={pending}
+          className="min-h-11 rounded-brand bg-primary px-3 text-sm font-semibold text-primary-fg hover:bg-primary/90"
+        >
+          {t('saveCaption')}
+        </button>
+        <button type="button" onClick={() => setEditing(false)} className="min-h-11 px-2 text-sm font-semibold text-fg hover:underline">
+          {t('cancel')}
+        </button>
+      </span>
+      {failed ? (
+        <p role="alert" className="text-sm font-medium">
+          {t('captionFailed')}
+        </p>
+      ) : null}
+    </div>
   );
 }

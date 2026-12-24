@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { MobileActionBar } from '@/components/layout/mobile-action-bar';
 import { SiteHeader } from '@/components/layout/site-header';
 import { sectionRegistry } from '@/components/sections/registry';
 import { getBasePath } from '@/lib/tenant/base-path';
@@ -21,6 +22,7 @@ export default async function TenantHome({ params }: { params: Promise<{ tenant:
           return Section ? <Section key={id} tenant={tenant} basePath={basePath} /> : null;
         })}
       </main>
+      <MobileActionBar config={tenant.config} basePath={basePath} />
     </>
   );
 }

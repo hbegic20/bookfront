@@ -13,8 +13,8 @@ export const instant = false;
 
 type Props = { params: Promise<{ tenant: string }> };
 
-export default async function BookPage({ params }: Props) {
-  const { tenant: slug } = await params;
+export default async function BookPage({ params, searchParams }: Props & { searchParams: Promise<{ service?: string }> }) {
+  const [{ tenant: slug }, query] = await Promise.all([params, searchParams]);
   const tenant = await getTenant(slug);
   if (!tenant) notFound();
 
@@ -62,6 +62,7 @@ export default async function BookPage({ params }: Props) {
         dropOffTime={config.booking.mode === 'day_capacity' ? config.booking.dropOffTime : ''}
         showStaffPicker={config.features.staffPicker}
         services={services}
+        initialServiceId={services.some((s) => s.id === query.service) ? query.service! : null}
         staff={staff.map((s) => ({ id: s.id, name: s.name, bio: s.bio }))}
         dayData={dayData}
         slotData={slotData}

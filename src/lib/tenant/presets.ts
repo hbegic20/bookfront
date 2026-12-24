@@ -52,7 +52,7 @@ export const carUpholstery: Preset = {
       maxDaysAhead: 60,
     },
     features: { quoteRequests: true, staffPicker: false, statusPage: true, gallery: true },
-    sections: ['hero', 'stats', 'process', 'services', 'gallery', 'reviews', 'cta', 'contact'],
+    sections: ['hero', 'stats', 'gallery', 'services', 'process', 'videos', 'reviews', 'cta', 'contact'],
     content: {
       eyebrow: 'Auto tapetarija',
       headline: 'Unutrašnjost vašeg auta, kao nova.',

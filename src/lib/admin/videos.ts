@@ -40,6 +40,12 @@ export const newVideoSchema = z.object({
   height: z.number().int().min(1).max(10000),
 });
 
+export const SHARP_VIDEO_SIDE = 720;
+
+export function isLowResolution(video: { width: number; height: number }): boolean {
+  return Math.min(video.width, video.height) < SHARP_VIDEO_SIDE;
+}
+
 export function moveKey(keys: string[], key: string, direction: -1 | 1): string[] {
   const from = keys.indexOf(key);
   const to = from + direction;

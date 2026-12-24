@@ -1,7 +1,7 @@
 'use server';
 
 import { z } from 'zod';
-import { applyContent } from '@/lib/admin/content';
+import { applyContact, applyContent } from '@/lib/admin/content';
 import { ownerTenant, refreshTenant } from '../owner';
 
 export type ContentSaveState =
@@ -15,8 +15,10 @@ export async function saveContent(_prev: ContentSaveState, form: FormData): Prom
   const slug = slugSchema.safeParse(form.get('slug'));
   if (!slug.success) return { status: 'error', reason: 'invalid' };
   let patch: unknown;
+  let contact: unknown;
   try {
     patch = JSON.parse(String(form.get('content') ?? ''));
+    contact = JSON.parse(String(form.get('contact') ?? ''));
   } catch {
     return { status: 'error', reason: 'invalid' };
   }
@@ -25,7 +27,9 @@ export async function saveContent(_prev: ContentSaveState, form: FormData): Prom
   if (!owner) return { status: 'error', reason: 'forbidden' };
   const { supabase, tenant } = owner;
 
-  const result = applyContent(tenant.config, patch);
+  const withContact = applyContact(tenant.config, contact);
+  if (!withContact.ok) return { status: 'error', reason: 'invalid' };
+  const result = applyContent(withContact.config, patch);
   if (!result.ok) return { status: 'error', reason: 'invalid' };
 
   const { error } = await supabase.from('tenants').update({ config: result.config }).eq('id', tenant.id);

@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { barber, carUpholstery } from './presets';
-import { galleryItems, linkableSections, mapHref, priceLabel, shownSections, splitHeadline, telHref } from './display';
+import {
+  galleryItems,
+  galleryMeta,
+  galleryTitle,
+  linkableSections,
+  mapHref,
+  priceLabel,
+  shownSections,
+  splitHeadline,
+  telHref,
+  viberHref,
+} from './display';
 
 describe('splitHeadline', () => {
   it('highlights the part after the last comma', () => {
@@ -46,7 +57,7 @@ describe('shownSections', () => {
   const data = { galleryItems: 2, videos: 0, services: 4, staff: 3 };
 
   it('keeps sections that have something to show, in config order', () => {
-    expect(shownSections(carUpholstery.config, data)).toEqual(['hero', 'process', 'services', 'gallery', 'cta', 'contact']);
+    expect(shownSections(carUpholstery.config, data)).toEqual(['hero', 'gallery', 'services', 'process', 'cta', 'contact']);
     expect(shownSections(barber.config, data)).toEqual(['hero', 'priceList', 'team', 'cta', 'contact']);
   });
 
@@ -57,10 +68,10 @@ describe('shownSections', () => {
   });
 
   it('shows videos only when the section is on and has videos', () => {
-    const on = { ...carUpholstery.config, sections: [...carUpholstery.config.sections, 'videos' as const] };
-    expect(shownSections(on, data)).not.toContain('videos');
-    expect(shownSections(on, { ...data, videos: 3 })).toContain('videos');
-    expect(shownSections(carUpholstery.config, { ...data, videos: 3 })).not.toContain('videos');
+    const off = { ...carUpholstery.config, sections: carUpholstery.config.sections.filter((s) => s !== 'videos') };
+    expect(shownSections(carUpholstery.config, data)).not.toContain('videos');
+    expect(shownSections(carUpholstery.config, { ...data, videos: 3 })).toContain('videos');
+    expect(shownSections(off, { ...data, videos: 3 })).not.toContain('videos');
   });
 
   it('hides services, price list and team without rows', () => {
@@ -79,7 +90,7 @@ describe('shownSections', () => {
         reviews: [{ quote: 'Odlično.', author: 'A. B.', detail: '' }],
       },
     };
-    expect(shownSections(filled, data)).toEqual(['hero', 'stats', 'process', 'services', 'gallery', 'reviews', 'cta', 'contact']);
+    expect(shownSections(filled, data)).toEqual(['hero', 'stats', 'gallery', 'services', 'process', 'reviews', 'cta', 'contact']);
   });
 });
 
@@ -103,5 +114,33 @@ describe('contact links', () => {
     );
     expect(mapHref({ address: '', city: '', mapUrl: 'https://maps.app.goo.gl/x' })).toBe('https://maps.app.goo.gl/x');
     expect(mapHref({ address: '', city: '', mapUrl: '' })).toBe('');
+  });
+});
+
+describe('viberHref', () => {
+  it('opens a Viber chat with the international number', () => {
+    expect(viberHref('+387 61 234-567')).toBe('viber://chat?number=%2B38761234567');
+  });
+});
+
+describe('gallery captions', () => {
+  const empty = { caption: '', car: '', service: '', duration: '' };
+
+  it('uses the car as the title and lists service and duration', () => {
+    const d = { ...empty, car: 'Passat CC', service: 'Presvlačenje sjedišta', duration: '3 dana' };
+    expect(galleryTitle(d)).toBe('Passat CC');
+    expect(galleryMeta(d)).toEqual(['Presvlačenje sjedišta', '3 dana']);
+  });
+
+  it('falls back to the free caption and leaves out missing values', () => {
+    const d = { ...empty, caption: 'Kompletna unutrašnjost' };
+    expect(galleryTitle(d)).toBe('Kompletna unutrašnjost');
+    expect(galleryMeta(d)).toEqual([]);
+  });
+
+  it('does not repeat the service when it is the title', () => {
+    const d = { ...empty, service: 'Zamjena neba' };
+    expect(galleryTitle(d)).toBe('Zamjena neba');
+    expect(galleryMeta(d)).toEqual([]);
   });
 });

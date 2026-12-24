@@ -38,9 +38,11 @@ export async function SiteHeader({
           </ul>
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          <ButtonLink href={`${basePath}/book`} className="px-4 md:px-5">
-            {tNav(bookLabelKey(config.booking.mode))}
-          </ButtonLink>
+          <span className="hidden md:block">
+            <ButtonLink href={`${basePath}/book`} className="px-5">
+              {tNav(bookLabelKey(config.booking.mode))}
+            </ButtonLink>
+          </span>
           <MobileMenu links={links} navLabel={tNav('menu')} openLabel={tNav('openMenu')} closeLabel={tNav('closeMenu')} />
         </div>
       </div>

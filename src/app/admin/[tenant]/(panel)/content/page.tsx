@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { ContentForm } from '@/components/admin/content-form';
 import { pageTitle } from '@/components/ui/styles';
+import { contactPatch } from '@/lib/admin/content';
 import { getAdminSession, getMemberRole } from '@/lib/admin/session';
 import { getTenant } from '@/lib/tenant/get-tenant';
 
@@ -29,7 +30,7 @@ export default async function ContentPage({ params }: { params: Promise<{ tenant
         <p className="mt-2 max-w-2xl text-muted">{t('intro')}</p>
       </div>
       <NextIntlClientProvider locale={locale} messages={{ admin: { content: (messages.admin as { content: object }).content } }}>
-        <ContentForm slug={slug} publicHref={`/${slug}`} initial={tenant.config.content} />
+        <ContentForm slug={slug} publicHref={`/${slug}`} initial={tenant.config.content} initialContact={contactPatch(tenant.config.contact)} />
       </NextIntlClientProvider>
     </div>
   );

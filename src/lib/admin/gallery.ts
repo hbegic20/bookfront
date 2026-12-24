@@ -9,6 +9,20 @@ export const CAPTION_MAX = 120;
 
 export const captionSchema = z.string().trim().max(CAPTION_MAX);
 
+export const detailsSchema = z.object({
+  caption: captionSchema,
+  car: z.string().trim().max(60),
+  service: z.string().trim().max(80),
+  duration: z.string().trim().max(40),
+});
+export type GalleryDetails = z.infer<typeof detailsSchema>;
+
+export const emptyDetails: GalleryDetails = { caption: '', car: '', service: '', duration: '' };
+
+export function hasDetails(d: GalleryDetails): boolean {
+  return Object.values(d).some(Boolean);
+}
+
 export type PhotoCheck = 'ok' | 'type' | 'size';
 
 export function checkPhotoFile(file: { type: string; size: number }): PhotoCheck {

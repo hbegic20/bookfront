@@ -1,35 +1,35 @@
 'use server';
 
-import { applyGalleryVisibility, captionSchema, galleryFileKey, isGalleryKey } from '@/lib/admin/gallery';
+import { applyGalleryVisibility, detailsSchema, galleryFileKey, hasDetails, isGalleryKey, type GalleryDetails } from '@/lib/admin/gallery';
 import { ownerTenant, refreshTenant, type OwnerTenant } from '../owner';
 
 export type GalleryActionResult = { ok: true } | { ok: false; reason: 'invalid' | 'forbidden' | 'failed' };
 
-async function writeCaption(owner: OwnerTenant, key: string, caption: string) {
+async function writeDetails(owner: OwnerTenant, key: string, details: GalleryDetails) {
   const { supabase, tenant } = owner;
-  const query = caption
-    ? supabase.from('gallery_captions').upsert({ tenant_id: tenant.id, key, caption, updated_at: new Date().toISOString() })
+  const query = hasDetails(details)
+    ? supabase.from('gallery_captions').upsert({ tenant_id: tenant.id, key, ...details, updated_at: new Date().toISOString() })
     : supabase.from('gallery_captions').delete().eq('tenant_id', tenant.id).eq('key', key);
   const { error } = await query;
   return !error;
 }
 
-export async function galleryAdded(slug: string, key: string, caption: string): Promise<GalleryActionResult> {
-  const text = captionSchema.safeParse(caption);
-  if (!isGalleryKey(key) || !text.success) return { ok: false, reason: 'invalid' };
+export async function galleryAdded(slug: string, key: string, details: GalleryDetails): Promise<GalleryActionResult> {
+  const parsed = detailsSchema.safeParse(details);
+  if (!isGalleryKey(key) || !parsed.success) return { ok: false, reason: 'invalid' };
   const owner = await ownerTenant(slug);
   if (!owner) return { ok: false, reason: 'forbidden' };
-  if (text.data && !(await writeCaption(owner, key, text.data))) return { ok: false, reason: 'failed' };
+  if (hasDetails(parsed.data) && !(await writeDetails(owner, key, parsed.data))) return { ok: false, reason: 'failed' };
   refreshTenant(owner.tenant.slug);
   return { ok: true };
 }
 
-export async function saveGalleryCaption(slug: string, key: string, caption: string): Promise<GalleryActionResult> {
-  const text = captionSchema.safeParse(caption);
-  if (!isGalleryKey(key) || !text.success) return { ok: false, reason: 'invalid' };
+export async function saveGalleryDetails(slug: string, key: string, details: GalleryDetails): Promise<GalleryActionResult> {
+  const parsed = detailsSchema.safeParse(details);
+  if (!isGalleryKey(key) || !parsed.success) return { ok: false, reason: 'invalid' };
   const owner = await ownerTenant(slug);
   if (!owner) return { ok: false, reason: 'forbidden' };
-  if (!(await writeCaption(owner, key, text.data))) return { ok: false, reason: 'failed' };
+  if (!(await writeDetails(owner, key, parsed.data))) return { ok: false, reason: 'failed' };
   refreshTenant(owner.tenant.slug);
   return { ok: true };
 }

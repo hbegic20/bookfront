@@ -61,10 +61,10 @@ export interface IconRequest {
   kind: AppKind;
 }
 
-const ALLOWED_SIZES = new Set([180, 192, 512]);
+const ALLOWED_SIZES = new Set([32, 180, 192, 512]);
 
 export function parseIconFile(file: string): IconRequest | null {
-  const m = /^(admin-)?(maskable-)?(\d{3})\.png$/.exec(file);
+  const m = /^(admin-)?(maskable-)?(\d{2,3})\.png$/.exec(file);
   if (!m) return null;
   const size = Number(m[3]);
   if (!ALLOWED_SIZES.has(size)) return null;

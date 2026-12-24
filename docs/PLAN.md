@@ -64,6 +64,7 @@ About 10 weeks part-time. One PR per checkbox. Tick boxes as you go.
 - [x] Bookings from accepted quote offers start confirmed
 - [x] Owner sets the drop-off time when approving a day booking
 - [x] Quote photos open in a lightbox in the admin
+- [x] Mobile-first landing: sticky call/Viber/book bar, gallery carousel with car/service/duration captions, services link to booking, contact details in admin, OG image + tenant favicon
 
 ## Weeks 9–10: Launch + portfolio
 - [ ] Accessibility pass, Lighthouse ≥ 90, phone testing
